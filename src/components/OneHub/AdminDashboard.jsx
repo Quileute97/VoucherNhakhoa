@@ -1,20 +1,72 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, Plus, Layers, Activity } from 'lucide-react';
+import {
+  Shield,
+  Plus,
+  Layers,
+  Package,
+  FileText,
+  Activity,
+  ExternalLink,
+  Trash2,
+  Edit3,
+  CheckCircle2,
+  Clock,
+  Sparkles,
+} from 'lucide-react';
 import { useOneHub, DEMO_WORKSPACE_ACCOUNTS } from '../../context/OneHubContext.jsx';
 import {
   getPlatformAdminOverview,
   createServiceCategory,
+  createAdminServicePackage,
+  deleteAdminServicePackage,
+  saveBlogPost,
+  deleteBlogPost,
 } from '../../services/onehubService.js';
+import { CategoryIcon } from './shared/CategoryGrid.jsx';
+import { formatVnd } from './shared/BusinessCard.jsx';
+import SeoBlogEditor from './admin/SeoBlogEditor.jsx';
 
-export default function AdminDashboard() {
+const ICON_OPTIONS = [
+  { value: 'Layers', label: 'Đa lĩnh vực (Layers)' },
+  { value: 'Stethoscope', label: 'Y tế / Nha khoa (Stethoscope)' },
+  { value: 'Activity', label: 'Sức khỏe / Fitness (Activity)' },
+  { value: 'Mic', label: 'Studio / Sáng tạo (Mic)' },
+  { value: 'Music', label: 'Âm nhạc / Sự kiện (Music)' },
+  { value: 'Briefcase', label: 'Kinh doanh / Đào tạo (Briefcase)' },
+];
+
+export default function AdminDashboard({ onNavigate }) {
   const { user, switchDemoAccount, refreshEcosystem, version } = useOneHub();
   const [overview, setOverview] = useState(null);
+  const [activeTab, setActiveTab] = useState('categories'); // 'categories' | 'services' | 'blog' | 'audit'
+  const [notice, setNotice] = useState({ type: 'success', text: '' });
+
+  // Form 1: Thêm Ngành mới
   const [catForm, setCatForm] = useState({
     name: '',
     nameVi: '',
+    slug: '',
+    iconName: 'Layers',
+    coverImageUrl: '',
     shortDescription: '',
   });
-  const [notice, setNotice] = useState('');
+
+  // Form 2: Thêm Gói dịch vụ mới
+  const [srvForm, setSrvForm] = useState({
+    categoryId: 'cat-dental-care',
+    businessId: '',
+    name: '',
+    defaultPrice: '0',
+    priceUnit: 'lượt',
+    durationMinutes: '60',
+    imageUrl: '',
+    description: '',
+    isFeatured: true,
+  });
+  const [srvFilterCat, setSrvFilterCat] = useState('all');
+
+  // Form 3: Blog SEO Editor editing target
+  const [editingPost, setEditingPost] = useState(null);
 
   const isAdmin = user && ['super_admin', 'platform_admin'].includes(user.role);
 
@@ -24,22 +76,30 @@ export default function AdminDashboard() {
     }
   }, [isAdmin, user, version]);
 
+  const showNotice = (text, type = 'success') => {
+    setNotice({ text, type });
+    setTimeout(() => setNotice({ type: 'success', text: '' }), 4200);
+  };
+
   if (!isAdmin) {
     const adminAcc = DEMO_WORKSPACE_ACCOUNTS.find((a) => a.role === 'platform_admin');
     return (
-      <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
-        <Shield className="size-10 text-slate-100 mx-auto" aria-hidden="true" />
-        <h1 className="text-xl font-bold text-white">Khu vực Quản trị viên Nền tảng ONE HUB</h1>
-        <p className="text-sm text-slate-300">
-          Chỉ vai trò <strong>Super Admin</strong> hoặc <strong>Platform Admin</strong> mới được phép cấu hình danh mục toàn hệ thống và kiểm tra nhật ký bảo mật.
+      <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-5">
+        <div className="size-14 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center mx-auto">
+          <Shield className="size-7 text-[#FF5722]" aria-hidden="true" />
+        </div>
+        <h1 className="text-2xl font-bold text-white">Khu vực Quản trị viên Nền tảng ONE HUB</h1>
+        <p className="text-sm text-slate-300 leading-relaxed">
+          Chỉ vai trò <strong>Super Admin</strong> hoặc <strong>Platform Admin</strong> mới được phép thêm ngành hàng mới, cấu hình gói dịch vụ và soạn thảo Blog chuẩn SEO.
         </p>
         {adminAcc && (
           <button
             type="button"
             onClick={() => switchDemoAccount(adminAcc)}
-            className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white text-slate-950 px-5 py-2 text-sm font-medium  hover:bg-slate-200"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white text-slate-950 px-6 py-2.5 text-sm font-bold hover:bg-slate-200 transition-colors shadow-xl"
           >
-            Chuyển sang tài khoản Platform Admin
+            <Sparkles className="size-4 text-[#FF5722]" aria-hidden="true" />
+            <span>Đăng nhập nhanh vai trò Platform Admin</span>
           </button>
         )}
       </div>
@@ -50,137 +110,675 @@ export default function AdminDashboard() {
     e.preventDefault();
     try {
       const created = await createServiceCategory(user, catForm);
-      setCatForm({ name: '', nameVi: '', shortDescription: '' });
+      setCatForm({
+        name: '',
+        nameVi: '',
+        slug: '',
+        iconName: 'Layers',
+        coverImageUrl: '',
+        shortDescription: '',
+      });
       refreshEcosystem();
-      setNotice(`Đã thêm danh mục mới "${created.name}" mà không cần sửa mã nguồn!`);
-      setTimeout(() => setNotice(''), 3500);
+      showNotice(`Đã kích hoạt ngành mới "${created.name}" — có thể mở chuyên trang ngay!`);
     } catch (err) {
-      setNotice(err.message);
+      showNotice(err.message, 'error');
     }
   };
 
+  const handleAddService = async (e) => {
+    e.preventDefault();
+    try {
+      const created = await createAdminServicePackage(user, {
+        ...srvForm,
+        defaultPrice: Number(srvForm.defaultPrice || 0),
+        durationMinutes: Number(srvForm.durationMinutes || 60),
+      });
+      setSrvForm((prev) => ({
+        ...prev,
+        name: '',
+        defaultPrice: '0',
+        description: '',
+        imageUrl: '',
+      }));
+      refreshEcosystem();
+      showNotice(`Đã thêm gói dịch vụ "${created.name}" thành công!`);
+    } catch (err) {
+      showNotice(err.message, 'error');
+    }
+  };
+
+  const handleDeleteService = async (serviceId) => {
+    try {
+      await deleteAdminServicePackage(user, serviceId);
+      refreshEcosystem();
+      showNotice('Đã xóa gói dịch vụ khỏi hệ thống.');
+    } catch (err) {
+      showNotice(err.message, 'error');
+    }
+  };
+
+  const handleSaveBlog = async (payload) => {
+    try {
+      const saved = await saveBlogPost(user, payload);
+      setEditingPost(null);
+      refreshEcosystem();
+      showNotice(
+        saved.status === 'published'
+          ? `Đã xuất bản bài viết "${saved.title}" lên trang Blog!`
+          : `Đã lưu bản nháp "${saved.title}".`
+      );
+    } catch (err) {
+      showNotice(err.message, 'error');
+    }
+  };
+
+  const handleDeleteBlog = async (postId) => {
+    try {
+      await deleteBlogPost(user, postId);
+      if (editingPost?.id === postId) setEditingPost(null);
+      refreshEcosystem();
+      showNotice('Đã xóa bài viết Blog.');
+    } catch (err) {
+      showNotice(err.message, 'error');
+    }
+  };
+
+  const matchingBusinessesForSelectedCat = overview
+    ? overview.businesses.filter((b) => (b.categoryIds || []).includes(srvForm.categoryId))
+    : [];
+
+  const filteredAdminServices = overview
+    ? (overview.services || []).filter((s) =>
+        srvFilterCat === 'all' ? true : s.categoryId === srvFilterCat
+      )
+    : [];
+
   return (
     <div className="min-h-[82vh] bg-transparent py-8 sm:py-12">
-      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            ONE HUB Platform Governance
-          </span>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
-            Bảng Điều Hành Tổng &amp; Cấu Hình Hệ Sinh Thái
-          </h1>
+      <div className="max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-10 space-y-7">
+        {/* Top Header */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/15 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-teal-300">
+              ONE HUB Admin Studio
+            </span>
+            <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-white">
+              Quản trị Ngành hàng, Gói dịch vụ &amp; Blog chuẩn SEO
+            </h1>
+            <p className="mt-1 text-sm text-slate-400">
+              Mọi thay đổi được đồng bộ trực tiếp lên thanh điều hướng, chuyên trang ngành và trang Blog ONE HUB.
+            </p>
+          </div>
+
+          {onNavigate && (
+            <button
+              type="button"
+              onClick={() => onNavigate('blog')}
+              className="inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 hover:bg-white/15 px-4 py-2 text-xs font-semibold text-white transition-colors"
+            >
+              <ExternalLink className="size-3.5 text-teal-300" aria-hidden="true" />
+              <span>Xem trang Blog công khai</span>
+            </button>
+          )}
         </div>
 
-        {notice && (
-          <div className="rounded-xl border border-white/25 bg-[#0F172A]/75 backdrop-blur-xl px-4 py-3 text-sm font-medium text-white">
-            {notice}
+        {/* Notice Toast */}
+        {notice.text && (
+          <div
+            className={`rounded-xl border px-4 py-3 text-sm font-medium flex items-center gap-2 ${
+              notice.type === 'error'
+                ? 'border-rose-500/40 bg-rose-950/60 text-rose-200'
+                : 'border-teal-500/40 bg-teal-950/60 text-teal-200'
+            }`}
+          >
+            <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
+            <span>{notice.text}</span>
           </div>
         )}
 
         {overview && (
           <>
+            {/* KPI Summary Row */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-5">
-                <span className="text-xs text-slate-400">Danh mục hoạt động</span>
-                <span className="mt-1 block text-2xl font-bold text-white tabular-nums">
+                <span className="text-xs text-slate-400">Ngành hàng đang bật</span>
+                <span className="mt-1 block text-2xl font-bold text-white font-mono tabular-nums">
                   {overview.categories.length}
                 </span>
               </div>
               <div className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-5">
-                <span className="text-xs text-slate-400">Tổng Doanh nghiệp</span>
-                <span className="mt-1 block text-2xl font-bold text-white tabular-nums">
-                  {overview.businesses.length}
+                <span className="text-xs text-slate-400">Tổng Gói dịch vụ</span>
+                <span className="mt-1 block text-2xl font-bold text-white font-mono tabular-nums">
+                  {overview.services?.length || 0}
                 </span>
               </div>
               <div className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-5">
-                <span className="text-xs text-slate-400">Cộng tác viên toàn sàn</span>
-                <span className="mt-1 block text-2xl font-bold text-white tabular-nums">
-                  {overview.collaborators.length}
+                <span className="text-xs text-slate-400">Bài viết Blog SEO</span>
+                <span className="mt-1 block text-2xl font-bold text-teal-300 font-mono tabular-nums">
+                  {overview.blogPosts?.length || 0}
                 </span>
               </div>
               <div className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-5">
-                <span className="text-xs text-slate-400">Lịch hẹn trên ONE HUB</span>
-                <span className="mt-1 block text-2xl font-bold text-white tabular-nums">
+                <span className="text-xs text-slate-400">Lịch hẹn toàn hệ thống</span>
+                <span className="mt-1 block text-2xl font-bold text-[#FF5722] font-mono tabular-nums">
                   {overview.bookings.length}
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              {/* Dynamic Service Category Configuration */}
-              <section className="lg:col-span-5 rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-6 space-y-4">
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <Layers className="size-4" aria-hidden="true" />
-                  <span>Mở rộng Danh mục Dịch vụ Mới</span>
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Thêm ngành hàng mới (VD: Spa &amp; Skincare, Thể thao, Tư vấn pháp lý) động ngay lập tức trên toàn nền tảng.
-                </p>
-
-                <form onSubmit={handleAddCategory} className="space-y-3">
-                  <input
-                    type="text"
-                    required
-                    value={catForm.name}
-                    onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
-                    placeholder="Tên danh mục (VD: Wellness & Spa)"
-                    className="w-full h-10 rounded-xl border border-white/15 px-3.5 text-sm outline-none focus:border-[#FF5722]"
-                  />
-                  <input
-                    type="text"
-                    required
-                    value={catForm.nameVi}
-                    onChange={(e) => setCatForm({ ...catForm, nameVi: e.target.value })}
-                    placeholder="Tên tiếng Việt (VD: Chăm sóc da & Thư giãn)"
-                    className="w-full h-10 rounded-xl border border-white/15 px-3.5 text-sm outline-none focus:border-[#FF5722]"
-                  />
-                  <textarea
-                    rows={2}
-                    required
-                    value={catForm.shortDescription}
-                    onChange={(e) => setCatForm({ ...catForm, shortDescription: e.target.value })}
-                    placeholder="Mô tả ngắn hiển thị trên thẻ danh mục..."
-                    className="w-full rounded-xl border border-white/15 px-3.5 py-2 text-sm outline-none focus:border-[#FF5722]"
-                  />
+            {/* 4-Tab Navigation Bar */}
+            <div
+              role="tablist"
+              aria-label="Phân khu quản trị ONE HUB"
+              className="flex items-center gap-1.5 overflow-x-auto scrollbar-clean glass-pill rounded-2xl p-1.5 w-fit max-w-full"
+            >
+              {[
+                { id: 'categories', label: 'Thêm Ngành mới', icon: Layers, count: overview.categories.length },
+                { id: 'services', label: 'Gói dịch vụ mới', icon: Package, count: overview.services?.length || 0 },
+                { id: 'blog', label: 'Blog (Soạn thảo SEO)', icon: FileText, count: overview.blogPosts?.length || 0 },
+                { id: 'audit', label: 'Nhật ký hệ thống', icon: Activity, count: overview.auditLogs.length },
+              ].map((tab) => {
+                const Icon = tab.icon;
+                const active = activeTab === tab.id;
+                return (
                   <button
-                    type="submit"
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white text-slate-950 px-4 py-2 text-sm font-medium  hover:bg-slate-200"
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-4 text-xs sm:text-sm font-semibold whitespace-nowrap outline-none transition-all ${
+                      active
+                        ? 'bg-white text-slate-950 shadow-sm'
+                        : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                    }`}
                   >
-                    <Plus className="size-4" aria-hidden="true" />
-                    <span>Kích hoạt danh mục</span>
-                  </button>
-                </form>
-
-                <div className="pt-4 border-t border-white/10 space-y-2">
-                  {overview.categories.map((c) => (
-                    <div
-                      key={c.id}
-                      className="flex items-center justify-between rounded-xl bg-black/40 px-3.5 py-2 text-sm"
+                    <Icon className="size-4 shrink-0" aria-hidden="true" />
+                    <span>{tab.label}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[11px] font-mono tabular-nums ${
+                        active ? 'bg-slate-900/10 text-slate-900' : 'bg-white/10 text-slate-300'
+                      }`}
                     >
-                      <span className="font-medium text-slate-100">{c.name}</span>
-                      <span className="text-xs text-slate-400 tabular-nums">{c.providerCount} cơ sở</span>
-                    </div>
-                  ))}
-                </div>
-              </section>
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
 
-              {/* Security & Operational Audit Logs */}
-              <section className="lg:col-span-7 rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-6 space-y-4">
+            {/* ================= TAB 1: THÊM NGÀNH MỚI ================= */}
+            {activeTab === 'categories' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <section className="lg:col-span-5 rounded-2xl border border-white/10 bg-[#0F172A]/80 backdrop-blur-xl p-6 space-y-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white flex items-center gap-2">
+                      <Layers className="size-4 text-[#FF5722]" aria-hidden="true" />
+                      <span>Tạo Ngành / Chuyên mục mới</span>
+                    </h2>
+                    <p className="mt-1 text-xs text-slate-400">
+                      Ngành mới sẽ tự động hiển thị trên thanh điều hướng ONE HUB và có ngay chuyên trang riêng tại `/chuyen-muc/[slug]`.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleAddCategory} className="space-y-3.5">
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-slate-300">
+                        Tên ngành (Tiếng Anh / Thương hiệu) <span className="text-[#FF5722]">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={catForm.name}
+                        onChange={(e) => setCatForm({ ...catForm, name: e.target.value })}
+                        placeholder="VD: Wellness & Spa"
+                        className="w-full h-10 rounded-xl border border-white/15 bg-black/40 px-3.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-slate-300">
+                        Tên tiếng Việt <span className="text-[#FF5722]">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={catForm.nameVi}
+                        onChange={(e) => setCatForm({ ...catForm, nameVi: e.target.value })}
+                        placeholder="VD: Chăm sóc da & Thư giãn"
+                        className="w-full h-10 rounded-xl border border-white/15 bg-black/40 px-3.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-slate-300">Slug URL (tùy chọn)</label>
+                        <input
+                          type="text"
+                          value={catForm.slug}
+                          onChange={(e) => setCatForm({ ...catForm, slug: e.target.value })}
+                          placeholder="wellness-spa"
+                          className="w-full h-10 rounded-xl border border-white/15 bg-black/40 px-3.5 text-xs font-mono text-teal-300 placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-slate-300">Biểu tượng ngành</label>
+                        <select
+                          value={catForm.iconName}
+                          onChange={(e) => setCatForm({ ...catForm, iconName: e.target.value })}
+                          className="w-full h-10 rounded-xl border border-white/15 bg-[#090D14] px-3 text-xs text-white outline-none focus:border-[#FF5722]"
+                        >
+                          {ICON_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value} className="bg-[#090D14] text-white">
+                              {opt.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-slate-300">Ảnh đại diện ngành (URL)</label>
+                      <input
+                        type="text"
+                        value={catForm.coverImageUrl}
+                        onChange={(e) => setCatForm({ ...catForm, coverImageUrl: e.target.value })}
+                        placeholder="https://images.unsplash.com/..."
+                        className="w-full h-10 rounded-xl border border-white/15 bg-black/40 px-3.5 text-xs text-slate-200 placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-slate-300">
+                        Mô tả ngắn <span className="text-[#FF5722]">*</span>
+                      </label>
+                      <textarea
+                        rows={3}
+                        required
+                        value={catForm.shortDescription}
+                        onChange={(e) => setCatForm({ ...catForm, shortDescription: e.target.value })}
+                        placeholder="Mô tả giá trị cốt lõi của ngành hàng hiển thị trên Trang chủ ONE HUB..."
+                        className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#FF5722] hover:bg-[#F4511E] px-4 py-2.5 text-sm font-bold text-white shadow-lg transition-colors"
+                    >
+                      <Plus className="size-4" aria-hidden="true" />
+                      <span>Kích hoạt Ngành mới ngay</span>
+                    </button>
+                  </form>
+                </section>
+
+                <section className="lg:col-span-7 rounded-2xl border border-white/10 bg-[#0F172A]/80 backdrop-blur-xl p-6 space-y-4">
+                  <h2 className="text-base font-bold text-white">
+                    Danh sách Ngành đang hoạt động ({overview.categories.length})
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {overview.categories.map((c) => (
+                      <div
+                        key={c.id}
+                        className="rounded-xl border border-white/10 bg-black/40 p-4 flex flex-col justify-between gap-3"
+                      >
+                        <div className="flex items-start gap-3">
+                          <div className="size-10 rounded-xl bg-white/10 border border-white/10 text-teal-300 flex items-center justify-center shrink-0">
+                            <CategoryIcon iconName={c.iconName} className="size-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold text-white truncate">{c.name}</p>
+                            <p className="text-xs text-slate-400 truncate">{c.nameVi}</p>
+                            <p className="mt-1 text-[11px] font-mono text-teal-300/80 truncate">
+                              /{c.slug === 'dental-care' ? 'nha-khoa' : c.slug}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
+                          <span className="text-slate-400 tabular-nums">{c.providerCount} cơ sở</span>
+                          {onNavigate && (
+                            <button
+                              type="button"
+                              onClick={() => onNavigate('category-vertical', { category: c.slug })}
+                              className="inline-flex items-center gap-1 font-semibold text-white hover:text-[#FF5722] transition-colors"
+                            >
+                              <span>Mở chuyên trang</span>
+                              <ExternalLink className="size-3" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ================= TAB 2: GÓI DỊCH VỤ MỚI ================= */}
+            {activeTab === 'services' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <section className="lg:col-span-5 rounded-2xl border border-white/10 bg-[#0F172A]/80 backdrop-blur-xl p-6 space-y-4">
+                  <div>
+                    <h2 className="text-base font-bold text-white flex items-center gap-2">
+                      <Package className="size-4 text-[#FF5722]" aria-hidden="true" />
+                      <span>Tạo Gói dịch vụ mới</span>
+                    </h2>
+                    <p className="mt-1 text-xs text-slate-400">
+                      Gói dịch vụ mới tự động xuất hiện trong danh mục đặt lịch và trang Khám phá của ngành tương ứng.
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleAddService} className="space-y-3.5">
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-slate-300">
+                        Chọn Ngành áp dụng <span className="text-[#FF5722]">*</span>
+                      </label>
+                      <select
+                        value={srvForm.categoryId}
+                        onChange={(e) =>
+                          setSrvForm({ ...srvForm, categoryId: e.target.value, businessId: '' })
+                        }
+                        className="w-full h-10 rounded-xl border border-white/15 bg-[#090D14] px-3.5 text-sm text-white outline-none focus:border-[#FF5722]"
+                      >
+                        {overview.categories.map((cat) => (
+                          <option key={cat.id} value={cat.id} className="bg-[#090D14] text-white">
+                            {cat.name} — {cat.nameVi}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    {matchingBusinessesForSelectedCat.length > 0 && (
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-slate-300">
+                          Cơ sở cung cấp (tùy chọn)
+                        </label>
+                        <select
+                          value={srvForm.businessId}
+                          onChange={(e) => setSrvForm({ ...srvForm, businessId: e.target.value })}
+                          className="w-full h-10 rounded-xl border border-white/15 bg-[#090D14] px-3.5 text-sm text-white outline-none focus:border-[#FF5722]"
+                        >
+                          <option value="" className="bg-[#090D14] text-white">
+                            Tự động gán cơ sở đại diện của ngành
+                          </option>
+                          {matchingBusinessesForSelectedCat.map((biz) => (
+                            <option key={biz.id} value={biz.id} className="bg-[#090D14] text-white">
+                              {biz.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-slate-300">
+                        Tên gói dịch vụ <span className="text-[#FF5722]">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={srvForm.name}
+                        onChange={(e) => setSrvForm({ ...srvForm, name: e.target.value })}
+                        placeholder="VD: Gói Khám Tổng Quát & Lấy Cao Răng 0đ"
+                        className="w-full h-10 rounded-xl border border-white/15 bg-black/40 px-3.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between">
+                          <label className="text-xs font-semibold text-slate-300">Giá (VNĐ)</label>
+                          <button
+                            type="button"
+                            onClick={() => setSrvForm({ ...srvForm, defaultPrice: '0' })}
+                            className="text-[11px] font-semibold text-teal-300 hover:text-teal-200"
+                          >
+                            Đặt 0đ
+                          </button>
+                        </div>
+                        <input
+                          type="number"
+                          min="0"
+                          step="10000"
+                          value={srvForm.defaultPrice}
+                          onChange={(e) => setSrvForm({ ...srvForm, defaultPrice: e.target.value })}
+                          className="w-full h-10 rounded-xl border border-white/15 bg-black/40 px-3 text-sm font-mono text-white outline-none focus:border-[#FF5722]"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-slate-300">Đơn vị</label>
+                        <input
+                          type="text"
+                          value={srvForm.priceUnit}
+                          onChange={(e) => setSrvForm({ ...srvForm, priceUnit: e.target.value })}
+                          placeholder="lượt / gói / giờ"
+                          className="w-full h-10 rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-white outline-none focus:border-[#FF5722]"
+                        />
+                      </div>
+
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-slate-300">Thời lượng (phút)</label>
+                        <input
+                          type="number"
+                          min="15"
+                          step="15"
+                          value={srvForm.durationMinutes}
+                          onChange={(e) => setSrvForm({ ...srvForm, durationMinutes: e.target.value })}
+                          className="w-full h-10 rounded-xl border border-white/15 bg-black/40 px-3 text-sm font-mono text-white outline-none focus:border-[#FF5722]"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-slate-300">Ảnh minh họa gói (URL)</label>
+                      <input
+                        type="text"
+                        value={srvForm.imageUrl}
+                        onChange={(e) => setSrvForm({ ...srvForm, imageUrl: e.target.value })}
+                        placeholder="Để trống để dùng ảnh mặc định của ngành"
+                        className="w-full h-10 rounded-xl border border-white/15 bg-black/40 px-3.5 text-xs text-slate-200 placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-slate-300">Mô tả quyền lợi gói</label>
+                      <textarea
+                        rows={3}
+                        value={srvForm.description}
+                        onChange={(e) => setSrvForm({ ...srvForm, description: e.target.value })}
+                        placeholder="Nêu rõ quyền lợi, quy trình và ưu đãi đi kèm..."
+                        className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#FF5722] hover:bg-[#F4511E] px-4 py-2.5 text-sm font-bold text-white shadow-lg transition-colors"
+                    >
+                      <Plus className="size-4" aria-hidden="true" />
+                      <span>Lưu Gói dịch vụ mới</span>
+                    </button>
+                  </form>
+                </section>
+
+                <section className="lg:col-span-7 rounded-2xl border border-white/10 bg-[#0F172A]/80 backdrop-blur-xl p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-base font-bold text-white">
+                      Danh sách Gói dịch vụ ({filteredAdminServices.length})
+                    </h2>
+                    <select
+                      value={srvFilterCat}
+                      onChange={(e) => setSrvFilterCat(e.target.value)}
+                      className="h-9 rounded-xl border border-white/15 bg-[#090D14] px-3 text-xs text-white outline-none"
+                    >
+                      <option value="all" className="bg-[#090D14]">Tất cả các ngành</option>
+                      {overview.categories.map((cat) => (
+                        <option key={cat.id} value={cat.id} className="bg-[#090D14]">
+                          {cat.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="max-h-[540px] overflow-y-auto space-y-2.5 pr-1">
+                    {filteredAdminServices.map((srv) => {
+                      const cat = overview.categories.find((c) => c.id === srv.categoryId);
+                      return (
+                        <div
+                          key={srv.id}
+                          className="rounded-xl border border-white/10 bg-black/40 p-3.5 flex items-center justify-between gap-3"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="text-sm font-bold text-white truncate">
+                                {srv.name}
+                              </span>
+                              {cat && (
+                                <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-teal-300">
+                                  {cat.name}
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                              <span className="font-mono font-semibold text-amber-300">
+                                {formatVnd(srv.defaultPrice)}
+                                {srv.defaultPrice > 0 && srv.priceUnit ? ` / ${srv.priceUnit}` : ''}
+                              </span>
+                              <span className="inline-flex items-center gap-1 tabular-nums">
+                                <Clock className="size-3" aria-hidden="true" />
+                                {srv.durationMinutes} phút
+                              </span>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteService(srv.id)}
+                            title="Xóa gói dịch vụ"
+                            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-slate-400 hover:border-rose-500/40 hover:bg-rose-500/15 hover:text-rose-300 transition-colors"
+                          >
+                            <Trash2 className="size-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ================= TAB 3: BLOG CHUẨN SEO ================= */}
+            {activeTab === 'blog' && (
+              <div className="space-y-6">
+                <SeoBlogEditor
+                  key={editingPost?.id || 'new-post'}
+                  categories={overview.categories}
+                  initialPost={editingPost}
+                  onSave={handleSaveBlog}
+                  onResetEditing={() => setEditingPost(null)}
+                />
+
+                {/* Existing Blog Posts Management List */}
+                <section className="rounded-2xl border border-white/10 bg-[#0F172A]/80 backdrop-blur-xl p-6 space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-base font-bold text-white">
+                      Thư viện bài viết Blog ({overview.blogPosts?.length || 0})
+                    </h2>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {(overview.blogPosts || []).map((post) => (
+                      <article
+                        key={post.id}
+                        className="rounded-xl border border-white/10 bg-black/40 p-4 flex flex-col justify-between gap-3"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2 text-[11px]">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                                post.status === 'published'
+                                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                                  : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
+                              }`}
+                            >
+                              {post.status === 'published' ? 'Đã xuất bản' : 'Bản nháp'}
+                            </span>
+                            <span className="font-mono text-slate-400">
+                              {post.readingMinutes || 2} phút đọc
+                            </span>
+                          </div>
+
+                          <h3 className="text-sm font-bold text-white line-clamp-2 leading-snug">
+                            {post.title}
+                          </h3>
+                          <p className="text-xs text-slate-400 line-clamp-2">{post.excerpt}</p>
+                          {post.focusKeyword && (
+                            <p className="text-[11px] font-mono text-teal-300 truncate">
+                              KW: {post.focusKeyword}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 pt-3 border-t border-white/10">
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingPost(post);
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                              }}
+                              className="inline-flex h-8 items-center gap-1 rounded-lg bg-white/10 hover:bg-white/20 px-2.5 text-xs font-semibold text-white transition-colors"
+                            >
+                              <Edit3 className="size-3.5" aria-hidden="true" />
+                              <span>Sửa</span>
+                            </button>
+                            {onNavigate && (
+                              <button
+                                type="button"
+                                onClick={() => onNavigate('blog-post', { slug: post.slug })}
+                                className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/15 px-2.5 text-xs font-medium text-slate-200 hover:bg-white/10 transition-colors"
+                              >
+                                <ExternalLink className="size-3.5" aria-hidden="true" />
+                                <span>Xem</span>
+                              </button>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteBlog(post.id)}
+                            title="Xóa bài viết"
+                            className="inline-flex size-8 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-500/15 hover:text-rose-300 transition-colors"
+                          >
+                            <Trash2 className="size-4" aria-hidden="true" />
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ================= TAB 4: NHẬT KÝ HỆ THỐNG ================= */}
+            {activeTab === 'audit' && (
+              <section className="rounded-2xl border border-white/10 bg-[#0F172A]/80 backdrop-blur-xl p-6 space-y-4">
                 <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <Activity className="size-4" aria-hidden="true" />
-                  <span>Nhật ký Kiểm toán &amp; Bảo mật (Audit Logs)</span>
+                  <Activity className="size-4 text-teal-300" aria-hidden="true" />
+                  <span>Nhật ký Kiểm toán &amp; Hoạt động Quản trị (Audit Logs)</span>
                 </h2>
 
-                <div className="max-h-[420px] overflow-y-auto divide-y divide-white/10">
+                <div className="max-h-[520px] overflow-y-auto divide-y divide-white/10">
                   {overview.auditLogs.length === 0 ? (
                     <p className="py-6 text-sm text-slate-400">Chưa có bản ghi kiểm toán nào.</p>
                   ) : (
                     overview.auditLogs.map((log, idx) => (
                       <div key={log.id || idx} className="py-3 flex items-start justify-between gap-4 text-xs">
                         <div className="min-w-0">
-                          <span className="font-mono font-semibold text-slate-100">
-                            {log.action}
-                          </span>{' '}
+                          <span className="font-mono font-semibold text-white">{log.action}</span>{' '}
                           <span className="text-slate-400">trên `{log.entity}`</span>
                           <p className="mt-0.5 text-slate-400 truncate font-mono">
                             Actor: {log.actor || 'system'}
@@ -194,7 +792,7 @@ export default function AdminDashboard() {
                   )}
                 </div>
               </section>
-            </div>
+            )}
           </>
         )}
       </div>

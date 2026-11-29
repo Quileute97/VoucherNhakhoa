@@ -55,6 +55,75 @@ function slugify(input) {
     .replace(/^-+|-+$/g, '') || `biz-${Date.now().toString(36)}`;
 }
 
+const INITIAL_BLOG_POSTS = [
+  {
+    id: 'blog-dental-ct-3d',
+    slug: 'kham-tong-quat-chup-phim-ct-3d-mien-phi-tai-hh-dental',
+    title: 'Khám tổng quát & Chụp phim CT Cone Beam 3D miễn phí tại Nha Khoa HH Dental Quận 10',
+    excerpt:
+      'Tìm hiểu quy trình thăm khám nha khoa kỹ thuật số 0đ, phân tích cấu trúc xương hàm 3D và lập phác đồ điều trị chuẩn Sở Y Tế tại Chung cư Kingdom, Quận 10.',
+    content: `## Tại sao nên chụp phim CT Cone Beam 3D trước khi điều trị nha khoa?
+
+Chụp phim **CT Cone Beam 3D** giúp bác sĩ quan sát chính xác mật độ xương hàm, vị trí dây thần kinh và chân răng chỉ trong 15 giây với liều tia cực thấp.
+
+### 3 lợi ích nổi bật cho khách hàng tại ONE HUB
+- **Miễn phí 100% (0đ)** chi phí khám tổng quát và đọc phim cùng Bác sĩ CKI.
+- **Phác đồ minh bạch** kèm bảng giá niêm yết rõ ràng trước khi thực hiện.
+- **Đặt lịch trực tuyến 30 giây** trên hệ sinh thái ONE HUB, không cần chờ đợi tại quầy lễ tân.
+
+## Quy trình đặt lịch khám 0đ tại Chung cư Kingdom, Quận 10
+
+1. Truy cập chuyên trang **Dental Care** trên ONE HUB.
+2. Chọn khung giờ phù hợp từ 08:30 – 19:30 (Thứ 2 – Thứ 7).
+3. Nhận mã xác nhận ưu tiên tiếp đón đồng bộ trực tiếp tới Quầy Lễ Tân HH Dental CRM.`,
+    coverImageUrl: '/hhdental/hero-implant.webp',
+    categorySlug: 'dental-care',
+    tags: ['Nha khoa Quận 10', 'CT Cone Beam 3D', 'Khám răng miễn phí'],
+    focusKeyword: 'chụp phim CT 3D',
+    metaTitle: 'Khám tổng quát & Chụp phim CT 3D miễn phí 0đ | HH Dental ONE HUB',
+    metaDescription:
+      'Đăng ký khám răng tổng quát & chụp phim CT 3D miễn phí 0đ tại Nha Khoa HH Dental Chung cư Kingdom, Quận 10. Đặt lịch nhanh 30 giây trên ONE HUB.',
+    canonicalUrl: '',
+    status: 'published',
+    authorName: 'Ban Biên Tập ONE HUB',
+    readingMinutes: 3,
+    publishedAt: '2026-11-28T09:00:00Z',
+    updatedAt: '2026-11-28T09:00:00Z',
+  },
+  {
+    id: 'blog-onehub-ecosystem',
+    slug: 'one-hub-he-sinh-thai-da-dich-vu-mot-diem-cham',
+    title: 'ONE HUB — Hệ sinh thái đa dịch vụ Một điểm chạm tại TP. Hồ Chí Minh',
+    excerpt:
+      'Khám phá 5 chuyên ngành nổi bật trên ONE HUB: Dental Care, Weight Control, Studio, Live Music và Business Training với trải nghiệm đặt lịch thống nhất.',
+    content: `## Một tài khoản duy nhất cho mọi nhu cầu sống & phát triển
+
+**ONE HUB** được xây dựng với triết lý *Một điểm chạm. Mọi trải nghiệm.* giúp kết nối trực tiếp khách hàng với các đối tác chuyên môn đã được xác thực.
+
+### 5 chuyên ngành tiêu biểu hiện có trên ONE HUB
+- **Dental Care:** Nha khoa HH Dental chuẩn Sở Y Tế tích hợp CRM trực tiếp.
+- **Weight Control:** Tư vấn dinh dưỡng, kiểm soát cân nặng và đo chỉ số InBody miễn phí.
+- **Studio:** Không gian thu âm, podcast và chụp ảnh sáng tạo miễn phí trải nghiệm.
+- **Live Music:** Đêm nhạc acoustic, sân khấu nghệ thuật và kết nối cộng đồng.
+- **Business Training:** Workshop kỹ năng quản trị, bán hàng và tư duy hệ thống.
+
+> Mọi lịch hẹn đều được quản lý tập trung, minh bạch và hoàn toàn chủ động ngay trên điện thoại của bạn.`,
+    coverImageUrl: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80',
+    categorySlug: 'business-training',
+    tags: ['ONE HUB', 'Hệ sinh thái dịch vụ', 'Đặt lịch trực tuyến'],
+    focusKeyword: 'ONE HUB',
+    metaTitle: 'ONE HUB — Hệ sinh thái đa dịch vụ Một điểm chạm tại TP.HCM',
+    metaDescription:
+      'ONE HUB kết nối 5 chuyên ngành Dental Care, Weight Control, Studio, Live Music & Business Training. Đặt lịch dễ dàng chỉ trong 30 giây.',
+    canonicalUrl: '',
+    status: 'published',
+    authorName: 'Ban Biên Tập ONE HUB',
+    readingMinutes: 2,
+    publishedAt: '2026-11-29T08:00:00Z',
+    updatedAt: '2026-11-29T08:00:00Z',
+  },
+];
+
 function createInitialState() {
   return {
     categories: structuredClone(INITIAL_CATEGORIES),
@@ -64,6 +133,7 @@ function createInitialState() {
     businessMembers: structuredClone(INITIAL_BUSINESS_MEMBERS),
     commissionRules: structuredClone(INITIAL_COMMISSION_RULES),
     reviews: structuredClone(INITIAL_REVIEWS),
+    blogPosts: structuredClone(INITIAL_BLOG_POSTS),
     collaborators: [
       {
         id: 'collab-p102',
@@ -100,6 +170,9 @@ export function loadEcosystemState() {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.categories) && Array.isArray(parsed.businesses)) {
+          if (!Array.isArray(parsed.blogPosts)) {
+            parsed.blogPosts = structuredClone(INITIAL_BLOG_POSTS);
+          }
           return parsed;
         }
       }
@@ -1103,6 +1176,233 @@ export function getCustomerBookings(userOrPhone) {
   );
 }
 
+export async function createAdminServicePackage(actorUser, payload) {
+  if (!actorUser || !['super_admin', 'platform_admin'].includes(actorUser.role)) {
+    throw new Error('FORBIDDEN: Chỉ quản trị viên mới có quyền thêm gói dịch vụ mới.');
+  }
+  if (!payload?.name?.trim()) {
+    throw new Error('Vui lòng nhập tên gói dịch vụ.');
+  }
+  if (!payload?.categoryId) {
+    throw new Error('Vui lòng chọn ngành áp dụng cho gói dịch vụ.');
+  }
+
+  const state = loadEcosystemState();
+  const category = state.categories.find(
+    (c) => c.id === payload.categoryId || c.slug === payload.categoryId
+  );
+  if (!category) {
+    throw new Error('Không tìm thấy ngành hàng đã chọn.');
+  }
+
+  let business = payload.businessId
+    ? state.businesses.find((b) => b.id === payload.businessId)
+    : state.businesses.find((b) => (b.categoryIds || []).includes(category.id));
+
+  // If this is a brand-new industry with no business yet, auto-provision a flagship ONE HUB unit
+  if (!business) {
+    const newBizId = makeId('biz');
+    business = {
+      id: newBizId,
+      slug: `${category.slug}-hub`,
+      name: `ONE HUB ${category.name}`,
+      tagline: category.shortDescription || `Đơn vị đại diện chuyên ngành ${category.name}`,
+      description: `Cơ sở dịch vụ chính thức thuộc chuyên ngành ${category.name} trên hệ sinh thái ONE HUB.`,
+      logoUrl: '',
+      coverImageUrl: category.coverImageUrl,
+      ownerUserId: actorUser.id,
+      categoryIds: [category.id],
+      phone: '0938 033 032',
+      email: 'ngodinhbao007@gmail.com',
+      websiteUrl: '',
+      city: 'TP. Hồ Chí Minh',
+      district: 'Quận 10',
+      address: 'Chung cư Kingdom, Quận 10, TP. Hồ Chí Minh',
+      ratingAvg: 5.0,
+      reviewCount: 0,
+      isVerified: true,
+      isFeatured: true,
+      status: 'active',
+      legacyCrmMode: null,
+      defaultCommissionRate: 10,
+      metadata: {},
+    };
+    state.businesses.push(business);
+  }
+
+  const priceNum = Math.max(0, Number(payload.defaultPrice || 0));
+  const durationNum = Math.max(15, Number(payload.durationMinutes || 60));
+
+  const newService = {
+    id: makeId('srv'),
+    code: payload.code?.trim() || `PKG-${Math.floor(100 + Math.random() * 900)}`,
+    businessId: business.id,
+    categoryId: category.id,
+    name: payload.name.trim(),
+    description: (
+      payload.description ||
+      `Gói dịch vụ ${payload.name.trim()} thuộc chuyên ngành ${category.name} trên ONE HUB.`
+    ).trim(),
+    defaultPrice: priceNum,
+    priceUnit: (payload.priceUnit || 'gói').trim(),
+    durationMinutes: durationNum,
+    imageUrl: payload.imageUrl?.trim() || category.coverImageUrl,
+    active: payload.active !== false,
+    isFeatured: Boolean(payload.isFeatured),
+  };
+
+  state.services.unshift(newService);
+  saveEcosystemState(state);
+
+  await recordAuditLog({
+    action: 'ADMIN_SERVICE_CREATED',
+    entity: 'services',
+    payload: { id: newService.id, name: newService.name, categoryId: category.id, price: priceNum },
+    actor: actorUser.id,
+  });
+
+  return newService;
+}
+
+export async function deleteAdminServicePackage(actorUser, serviceId) {
+  if (!actorUser || !['super_admin', 'platform_admin'].includes(actorUser.role)) {
+    throw new Error('FORBIDDEN: Chỉ quản trị viên mới có quyền xóa gói dịch vụ.');
+  }
+  const state = loadEcosystemState();
+  const target = state.services.find((s) => s.id === serviceId);
+  if (!target) throw new Error('Không tìm thấy gói dịch vụ cần xóa.');
+
+  state.services = state.services.filter((s) => s.id !== serviceId);
+  saveEcosystemState(state);
+
+  await recordAuditLog({
+    action: 'ADMIN_SERVICE_DELETED',
+    entity: 'services',
+    payload: { id: serviceId, name: target.name },
+    actor: actorUser.id,
+  });
+  return true;
+}
+
+// =============================================================================
+// MODULE 10: SEO BLOG MANAGEMENT (Admin Studio + Public Reader)
+// =============================================================================
+export function getBlogPosts({ status = 'all', categorySlug = 'all', search = '' } = {}) {
+  const state = loadEcosystemState();
+  const posts = Array.isArray(state.blogPosts) ? state.blogPosts : [];
+  const q = String(search || '').trim().toLowerCase();
+
+  return posts
+    .filter((p) => (status === 'all' ? true : p.status === status))
+    .filter((p) => (categorySlug === 'all' ? true : p.categorySlug === categorySlug))
+    .filter((p) => {
+      if (!q) return true;
+      return (
+        (p.title || '').toLowerCase().includes(q) ||
+        (p.excerpt || '').toLowerCase().includes(q) ||
+        (p.focusKeyword || '').toLowerCase().includes(q) ||
+        (p.tags || []).some((t) => t.toLowerCase().includes(q))
+      );
+    })
+    .sort((a, b) => new Date(b.updatedAt || b.publishedAt || 0) - new Date(a.updatedAt || a.publishedAt || 0));
+}
+
+export function getBlogPostBySlug(slug) {
+  const state = loadEcosystemState();
+  const posts = Array.isArray(state.blogPosts) ? state.blogPosts : [];
+  return posts.find((p) => p.slug === slug || p.id === slug) || null;
+}
+
+export async function saveBlogPost(actorUser, payload) {
+  if (!actorUser || !['super_admin', 'platform_admin'].includes(actorUser.role)) {
+    throw new Error('FORBIDDEN: Chỉ quản trị viên mới có quyền soạn thảo và xuất bản bài Blog.');
+  }
+  if (!payload?.title?.trim()) {
+    throw new Error('Vui lòng nhập tiêu đề bài viết (H1).');
+  }
+  if (!payload?.content?.trim()) {
+    throw new Error('Vui lòng nhập nội dung bài viết.');
+  }
+
+  const state = loadEcosystemState();
+  if (!Array.isArray(state.blogPosts)) state.blogPosts = [];
+
+  const isUpdate = Boolean(payload.id && state.blogPosts.some((p) => p.id === payload.id));
+  const rawSlug = slugify(payload.slug || payload.title);
+  const slugExists = state.blogPosts.some((p) => p.slug === rawSlug && p.id !== payload.id);
+  const finalSlug = slugExists ? `${rawSlug}-${Math.floor(100 + Math.random() * 900)}` : rawSlug;
+
+  const words = payload.content.trim().split(/\s+/).filter(Boolean).length;
+  const readingMinutes = Math.max(1, Math.ceil(words / 200));
+  const now = new Date().toISOString();
+  const cleanTags = Array.isArray(payload.tags)
+    ? payload.tags.map((t) => String(t).trim()).filter(Boolean)
+    : String(payload.tags || '')
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+  const postObj = {
+    id: isUpdate ? payload.id : makeId('blog'),
+    slug: finalSlug,
+    title: payload.title.trim(),
+    excerpt: (payload.excerpt || payload.metaDescription || payload.content.slice(0, 155)).trim(),
+    content: payload.content.trim(),
+    coverImageUrl:
+      payload.coverImageUrl?.trim() ||
+      'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80',
+    categorySlug: payload.categorySlug || 'dental-care',
+    tags: cleanTags,
+    focusKeyword: (payload.focusKeyword || '').trim(),
+    metaTitle: (payload.metaTitle || payload.title).trim(),
+    metaDescription: (payload.metaDescription || payload.excerpt || '').trim(),
+    canonicalUrl: (payload.canonicalUrl || '').trim(),
+    status: payload.status === 'draft' ? 'draft' : 'published',
+    authorName: (payload.authorName || actorUser.fullName || 'Ban Biên Tập ONE HUB').trim(),
+    readingMinutes,
+    publishedAt: isUpdate
+      ? state.blogPosts.find((p) => p.id === payload.id)?.publishedAt || now
+      : now,
+    updatedAt: now,
+  };
+
+  if (isUpdate) {
+    state.blogPosts = state.blogPosts.map((p) => (p.id === postObj.id ? postObj : p));
+  } else {
+    state.blogPosts.unshift(postObj);
+  }
+
+  saveEcosystemState(state);
+  await recordAuditLog({
+    action: isUpdate ? 'BLOG_UPDATED' : 'BLOG_CREATED',
+    entity: 'blog_posts',
+    payload: { id: postObj.id, slug: postObj.slug, status: postObj.status },
+    actor: actorUser.id,
+  });
+
+  return postObj;
+}
+
+export async function deleteBlogPost(actorUser, postId) {
+  if (!actorUser || !['super_admin', 'platform_admin'].includes(actorUser.role)) {
+    throw new Error('FORBIDDEN: Chỉ quản trị viên mới có quyền xóa bài Blog.');
+  }
+  const state = loadEcosystemState();
+  const target = (state.blogPosts || []).find((p) => p.id === postId);
+  if (!target) throw new Error('Không tìm thấy bài viết.');
+
+  state.blogPosts = (state.blogPosts || []).filter((p) => p.id !== postId);
+  saveEcosystemState(state);
+
+  await recordAuditLog({
+    action: 'BLOG_DELETED',
+    entity: 'blog_posts',
+    payload: { id: postId, title: target.title },
+    actor: actorUser.id,
+  });
+  return true;
+}
+
 export async function getPlatformAdminOverview(user) {
   if (!user || !['super_admin', 'platform_admin'].includes(user.role)) {
     throw new Error('FORBIDDEN: Chỉ Super Admin hoặc Platform Admin mới được xem bảng điều hành tổng.');
@@ -1124,6 +1424,8 @@ export async function getPlatformAdminOverview(user) {
   return {
     categories: getCategories({ includeInactive: true }),
     businesses: state.businesses.map((b) => enrichBusiness(b, state)),
+    services: state.services,
+    blogPosts: getBlogPosts({ status: 'all' }),
     collaborators: state.collaborators,
     bookings: state.bookings,
     commissions: state.commissionTransactions,

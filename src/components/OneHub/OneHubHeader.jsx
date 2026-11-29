@@ -117,6 +117,18 @@ export default function OneHubHeader({
             >
               Khám phá
             </button>
+
+            <button
+              type="button"
+              onClick={() => go('blog')}
+              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${
+                currentRoute === 'blog' || currentRoute === 'blog-post'
+                  ? 'bg-white text-slate-950 shadow-sm'
+                  : 'text-white/75 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              Blog
+            </button>
           </nav>
 
           {/* Right Action Bar */}
@@ -311,6 +323,18 @@ export default function OneHubHeader({
               }`}
             >
               Khám phá tất cả dịch vụ
+            </button>
+            <button
+              type="button"
+              tabIndex={mobileOpen ? 0 : -1}
+              onClick={() => go('blog')}
+              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${
+                currentRoute === 'blog' || currentRoute === 'blog-post'
+                  ? 'bg-white text-slate-950 font-semibold'
+                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              Blog kiến thức
             </button>
             <button
               type="button"

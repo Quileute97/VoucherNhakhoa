@@ -8,6 +8,7 @@ import CategoryVerticalPage from './components/OneHub/CategoryVerticalPage.jsx';
 import BusinessProfilePage from './components/OneHub/BusinessProfilePage.jsx';
 import AccountPage from './components/OneHub/AccountPage.jsx';
 import AdminDashboard from './components/OneHub/AdminDashboard.jsx';
+import BlogPage from './components/OneHub/BlogPage.jsx';
 
 // Existing Preserved Dental Care Modules (100% Intact)
 import MainLanding from './components/Website/MainLanding.jsx';
@@ -66,6 +67,13 @@ function parseLocationToRoute() {
   }
   if (pathname.includes('/tai-khoan') || pathname.includes('/login') || pathname.includes('/profile')) {
     return { route: 'account', slug: '', category, ref, service, serviceId };
+  }
+  if (pathname.startsWith('/blog/')) {
+    const slug = pathname.replace('/blog/', '').split('/')[0] || '';
+    return { route: slug ? 'blog-post' : 'blog', slug, category, ref, service, serviceId };
+  }
+  if (pathname === '/blog') {
+    return { route: 'blog', slug: '', category, ref, service, serviceId };
   }
   if (pathname.includes('/quan-tri') || pathname.includes('/admin')) {
     return { route: 'admin', slug: '', category, ref, service, serviceId };
@@ -147,6 +155,10 @@ function OneHubRouterShell() {
         path = '/le-tan';
       } else if (resolvedRoute === 'account') {
         path = '/tai-khoan';
+      } else if (resolvedRoute === 'blog-post') {
+        path = nextSlug ? `/blog/${nextSlug}` : '/blog';
+      } else if (resolvedRoute === 'blog') {
+        path = '/blog';
       } else if (resolvedRoute === 'admin') {
         path = '/quan-tri';
       } else {
@@ -293,6 +305,12 @@ function OneHubRouterShell() {
         )}
         {navState.route === 'account' && <AccountPage onNavigate={navigateTo} />}
         {navState.route === 'admin' && <AdminDashboard onNavigate={navigateTo} />}
+        {(navState.route === 'blog' || navState.route === 'blog-post') && (
+          <BlogPage
+            postSlug={navState.route === 'blog-post' ? navState.slug : ''}
+            onNavigate={navigateTo}
+          />
+        )}
       </main>
 
       <OneHubFooter onNavigate={navigateTo} />
