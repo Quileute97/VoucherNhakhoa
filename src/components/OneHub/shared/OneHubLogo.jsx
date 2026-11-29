@@ -1,18 +1,19 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 /**
- * ONE HUB Geometric Brand Mark
- * Concept: 1 central touchpoint ("Một điểm chạm") connected to 5 orbital ecosystem nodes
- * inside a precision minimalist ring. Sharp from 16px favicon to large display sizes.
+ * ONE HUB Portal Brand Mark
+ * Concept: Bold open geometric "O" ecosystem ring + signature #FF5722 central touchpoint ("Một điểm chạm")
+ * + #14B8A6 orbital accent spark on a dark-glass obsidian tile. Razor-sharp from 16px favicon to hero display.
  */
 export default function OneHubLogo({
-  variant = 'dark', // 'dark' (black tile on white bg) | 'light' (white tile on dark bg)
+  variant = 'dark', // 'dark' (obsidian glass tile) | 'light' (obsidian glass tile tuned for dark navbar)
   size = 36,
   className = '',
 }) {
-  const isLightTile = variant === 'light';
-  const tileFill = isLightTile ? '#FFFFFF' : '#09090B';
-  const strokeColor = isLightTile ? '#09090B' : '#FFFFFF';
+  const uid = useId().replace(/:/g, '');
+  const bgId = `oh-bg-${uid}`;
+  const ringId = `oh-ring-${uid}`;
+  const coreId = `oh-core-${uid}`;
 
   return (
     <svg
@@ -24,27 +25,40 @@ export default function OneHubLogo({
       aria-hidden="true"
       className={`shrink-0 ${className}`}
     >
-      <rect width="64" height="64" rx="16" fill={tileFill} />
-      <circle
-        cx="32"
-        cy="32"
-        r="19"
-        stroke={strokeColor}
-        strokeWidth="2.75"
-        strokeOpacity="0.92"
+      <defs>
+        <linearGradient id={bgId} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor={variant === 'light' ? '#182235' : '#141C2B'} />
+          <stop offset="100%" stopColor="#090D14" />
+        </linearGradient>
+        <linearGradient id={ringId} x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="#CBD5E1" />
+        </linearGradient>
+        <linearGradient id={coreId} x1="25" y1="25" x2="39" y2="39" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FF7849" />
+          <stop offset="100%" stopColor="#FF5722" />
+        </linearGradient>
+      </defs>
+
+      <rect
+        x="1"
+        y="1"
+        width="62"
+        height="62"
+        rx="16"
+        fill={`url(#${bgId})`}
+        stroke="#FFFFFF"
+        strokeOpacity="0.18"
+        strokeWidth="2"
       />
-      <line x1="32" y1="32" x2="32" y2="13" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" strokeOpacity="0.5" />
-      <line x1="32" y1="32" x2="50.07" y2="26.13" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" strokeOpacity="0.5" />
-      <line x1="32" y1="32" x2="43.17" y2="47.37" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" strokeOpacity="0.5" />
-      <line x1="32" y1="32" x2="20.83" y2="47.37" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" strokeOpacity="0.5" />
-      <line x1="32" y1="32" x2="13.93" y2="26.13" stroke={strokeColor} strokeWidth="2" strokeLinecap="round" strokeOpacity="0.5" />
-      <circle cx="32" cy="13" r="3.4" fill={strokeColor} />
-      <circle cx="50.07" cy="26.13" r="3.4" fill={strokeColor} />
-      <circle cx="43.17" cy="47.37" r="3.4" fill={strokeColor} />
-      <circle cx="20.83" cy="47.37" r="3.4" fill={strokeColor} />
-      <circle cx="13.93" cy="26.13" r="3.4" fill={strokeColor} />
-      <circle cx="32" cy="32" r="6.5" fill={tileFill} stroke={strokeColor} strokeWidth="3" />
-      <circle cx="32" cy="32" r="2.6" fill={strokeColor} />
+      <path
+        d="M 48.2 26.8 A 17 17 0 1 1 37.2 15.8"
+        stroke={`url(#${ringId})`}
+        strokeWidth="6.5"
+        strokeLinecap="round"
+      />
+      <circle cx="44.2" cy="19.8" r="4.2" fill="#14B8A6" />
+      <circle cx="32" cy="32" r="7.2" fill={`url(#${coreId})`} />
     </svg>
   );
 }

@@ -157,8 +157,8 @@ function CustomSelect({ id, labelId, value, options, onChange, icon: RightIcon =
         aria-labelledby={labelId}
         aria-hidden={!open}
         className={`absolute left-0 right-0 top-[calc(100%+8px)] z-50 rounded-2xl border border-border bg-surface-overlay p-1 shadow-popover origin-top transition-[opacity,transform,scale,translate] ${open
-            ? 'visible opacity-100 scale-100 translate-y-0 duration-150 ease-out pointer-events-auto'
-            : 'invisible opacity-0 scale-95 -translate-y-1 duration-100 ease-in pointer-events-none'
+          ? 'visible opacity-100 scale-100 translate-y-0 duration-150 ease-out pointer-events-auto'
+          : 'invisible opacity-0 scale-95 -translate-y-1 duration-100 ease-in pointer-events-none'
           }`}
       >
         <div className="max-h-[304px] overflow-y-auto pr-0.5 flex flex-col gap-1">
@@ -304,8 +304,8 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
         aria-label="Chọn ngày khám"
         aria-hidden={!open}
         className={`absolute left-0 top-[calc(100%+8px)] z-50 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface-overlay p-3.5 shadow-popover origin-top-left transition-[opacity,transform,scale,translate] ${open
-            ? 'visible opacity-100 scale-100 translate-y-0 duration-150 ease-out pointer-events-auto'
-            : 'invisible opacity-0 scale-95 -translate-y-1 duration-100 ease-in pointer-events-none'
+          ? 'visible opacity-100 scale-100 translate-y-0 duration-150 ease-out pointer-events-auto'
+          : 'invisible opacity-0 scale-95 -translate-y-1 duration-100 ease-in pointer-events-none'
           }`}
       >
         {/* Header lịch */}
@@ -375,12 +375,12 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
                       setOpen(false);
                     }}
                     className={`relative flex h-9 w-full flex-col items-center justify-center rounded-xl text-xs tabular-nums outline-none transition-colors ${isDisabled
-                        ? 'text-muted opacity-40 cursor-not-allowed'
-                        : isSelected
-                          ? 'bg-primary text-primary-foreground font-semibold'
-                          : cell.inMonth
-                            ? `text-foreground hover:bg-item-hover ${isToday ? 'font-semibold' : ''}`
-                            : 'text-muted hover:bg-item-hover'
+                      ? 'text-muted opacity-40 cursor-not-allowed'
+                      : isSelected
+                        ? 'bg-primary text-primary-foreground font-semibold'
+                        : cell.inMonth
+                          ? `text-foreground hover:bg-item-hover ${isToday ? 'font-semibold' : ''}`
+                          : 'text-muted hover:bg-item-hover'
                       }`}
                   >
                     <span>{cell.day}</span>
@@ -411,8 +411,8 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
                       setMode('days');
                     }}
                     className={`h-10 rounded-xl text-xs font-medium outline-none transition-colors ${isCurrentMonth
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-foreground hover:bg-item-hover'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-foreground hover:bg-item-hover'
                       }`}
                   >
                     Th{idx + 1}
@@ -436,8 +436,8 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
                       setMode('months');
                     }}
                     className={`h-10 rounded-xl text-xs font-medium tabular-nums outline-none transition-colors ${isCurrentYear
-                        ? 'bg-primary text-primary-foreground'
-                        : 'text-foreground hover:bg-item-hover'
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-foreground hover:bg-item-hover'
                       }`}
                   >
                     {yr}
@@ -860,8 +860,8 @@ export default function BookingPage({
                           type="button"
                           onClick={() => setFormData({ ...formData, appointmentDate: tomorrowIso })}
                           className={`inline-flex h-8 items-center rounded-full px-3 font-medium whitespace-nowrap outline-none transition-colors ${formData.appointmentDate === tomorrowIso
-                              ? 'bg-primary text-primary-foreground'
-                              : 'bg-secondary/70 text-foreground/80 hover:bg-secondary hover:text-foreground'
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-secondary/70 text-foreground/80 hover:bg-secondary hover:text-foreground'
                             }`}
                         >
                           Ngày mai
@@ -870,8 +870,8 @@ export default function BookingPage({
                           type="button"
                           onClick={() => setFormData({ ...formData, appointmentDate: dayAfterIso })}
                           className={`inline-flex h-8 items-center rounded-full px-3 font-medium whitespace-nowrap outline-none transition-colors ${formData.appointmentDate === dayAfterIso
-                              ? 'bg-primary text-primary-foreground'
-                              : 'bg-secondary/70 text-foreground/80 hover:bg-secondary hover:text-foreground'
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-secondary/70 text-foreground/80 hover:bg-secondary hover:text-foreground'
                             }`}
                         >
                           Ngày kia

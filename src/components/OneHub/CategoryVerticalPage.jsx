@@ -57,27 +57,27 @@ export default function CategoryVerticalPage({
   // Merge rich showcase services into the booking widget options so every card can be booked directly!
   const bookingBusiness = activeBusiness
     ? {
-        ...activeBusiness,
-        services:
-          activeBusiness.services?.length >= 4
-            ? activeBusiness.services
-            : [
-                ...(activeBusiness.services || []),
-                ...showcase.services
-                  .filter(
-                    (sc) =>
-                      !(activeBusiness.services || []).some(
-                        (bs) => bs.name.toLowerCase() === sc.title.toLowerCase()
-                      )
+      ...activeBusiness,
+      services:
+        activeBusiness.services?.length >= 4
+          ? activeBusiness.services
+          : [
+            ...(activeBusiness.services || []),
+            ...showcase.services
+              .filter(
+                (sc) =>
+                  !(activeBusiness.services || []).some(
+                    (bs) => bs.name.toLowerCase() === sc.title.toLowerCase()
                   )
-                  .map((sc) => ({
-                    id: sc.id,
-                    name: sc.title,
-                    defaultPrice: Number(String(sc.price).replace(/[^\d]/g, '')) || 0,
-                    durationMinutes: 60,
-                  })),
-              ],
-      }
+              )
+              .map((sc) => ({
+                id: sc.id,
+                name: sc.title,
+                defaultPrice: Number(String(sc.price).replace(/[^\d]/g, '')) || 0,
+                durationMinutes: 60,
+              })),
+          ],
+    }
     : null;
 
   const activeSlide = showcase.heroSlides[heroIndex] || showcase.heroSlides[0];
@@ -126,10 +126,9 @@ export default function CategoryVerticalPage({
                           role="tab"
                           aria-selected={isSelected}
                           onClick={() => setHeroIndex(idx)}
-                          className={`h-8 shrink-0 rounded-lg px-3 text-xs sm:text-sm font-medium whitespace-nowrap outline-none transition-colors ${
-                            isSelected ? 'bg-white text-slate-950 font-bold'
-                              : 'text-white/80 hover:bg-white/10 hover:text-white'
-                          }`}
+                          className={`h-8 shrink-0 rounded-lg px-3 text-xs sm:text-sm font-medium whitespace-nowrap outline-none transition-colors ${isSelected ? 'bg-white text-slate-950 font-bold'
+                            : 'text-white/80 hover:bg-white/10 hover:text-white'
+                            }`}
                         >
                           {item.tabLabel}
                         </button>
@@ -240,11 +239,10 @@ export default function CategoryVerticalPage({
                       key={cat.id}
                       type="button"
                       onClick={() => setActiveFilter(cat.id)}
-                      className={`inline-flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap outline-none transition-colors ${
-                        isActive
-                          ? 'bg-white text-slate-950 font-semibold'
-                          : 'bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white'
-                      }`}
+                      className={`inline-flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap outline-none transition-colors ${isActive
+                        ? 'bg-white text-slate-950 font-semibold'
+                        : 'bg-white/10 text-slate-300 hover:bg-white/20 hover:text-white'
+                        }`}
                     >
                       {cat.name}
                     </button>
@@ -402,11 +400,9 @@ export default function CategoryVerticalPage({
                 {showcase.steps.map((st, index) => (
                   <div
                     key={st.num}
-                    className={`p-5 flex flex-col gap-1.5 ${
-                      index % 2 === 1 ? 'md:border-l md:border-white/10 lg:border-l-0' : ''
-                    } ${index % 3 !== 0 ? 'lg:border-l lg:border-white/10' : ''} ${
-                      index >= 2 ? 'md:border-t md:border-white/10 lg:border-t-0' : ''
-                    } ${index >= 3 ? 'lg:border-t lg:border-white/10' : ''}`}
+                    className={`p-5 flex flex-col gap-1.5 ${index % 2 === 1 ? 'md:border-l md:border-white/10 lg:border-l-0' : ''
+                      } ${index % 3 !== 0 ? 'lg:border-l lg:border-white/10' : ''} ${index >= 2 ? 'md:border-t md:border-white/10 lg:border-t-0' : ''
+                      } ${index >= 3 ? 'lg:border-t lg:border-white/10' : ''}`}
                   >
                     <span className="font-mono text-xs font-bold text-slate-400 tabular-nums">
                       Bước {st.num}
@@ -516,11 +512,10 @@ export default function CategoryVerticalPage({
                               setSelectedBizId(biz.id);
                               setSelectedServiceId(biz.services?.[0]?.id || '');
                             }}
-                            className={`rounded-xl border p-3.5 text-left transition-colors outline-none ${
-                              active
-                                ? 'border-[#FF5722] bg-white text-slate-950 font-semibold'
-                                : 'border-white/15 bg-[#0F172A]/75 backdrop-blur-xl text-slate-100 hover:bg-black/40'
-                            }`}
+                            className={`rounded-xl border p-3.5 text-left transition-colors outline-none ${active
+                              ? 'border-[#FF5722] bg-white text-slate-950 font-semibold'
+                              : 'border-white/15 bg-[#0F172A]/75 backdrop-blur-xl text-slate-100 hover:bg-black/40'
+                              }`}
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-sm font-semibold truncate">{biz.name}</span>
