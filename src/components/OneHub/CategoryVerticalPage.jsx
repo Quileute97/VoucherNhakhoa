@@ -107,39 +107,6 @@ export default function CategoryVerticalPage({
 
   return (
     <div className="min-h-screen bg-[#090D14] text-white pb-16 md:pb-0" data-version={version}>
-      {/* 0. THANH CHUYỂN NHANH HỆ SINH THÁI ONE HUB */}
-      <div className="bg-[#06090F] text-white text-xs border-b border-white/10">
-        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 py-2 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigate('home')}
-            className="inline-flex items-center gap-1.5 font-medium text-white hover:text-zinc-300 whitespace-nowrap outline-none shrink-0"
-          >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
-            <span>Quay về ONE HUB</span>
-          </button>
-
-          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-clean">
-            {categories.map((cat) => {
-              const isCurrent = cat.slug === category?.slug;
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => onNavigate('category-vertical', { category: cat.slug })}
-                  className={`inline-flex h-7 shrink-0 items-center rounded-full px-3 text-xs font-medium whitespace-nowrap outline-none transition-colors ${
-                    isCurrent ? 'bg-white text-slate-950 font-bold'
-                      : 'bg-white/10 text-zinc-300 hover:bg-white/20 hover:text-white'
-                  }`}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-
       {/* 1. HEADER CHUYÊN NGÀNH (ĐỒNG BỘ CẤU TRÚC NHƯ TRANG NHA KHOA) */}
       <header className="sticky top-0 z-40 w-full bg-[#0F172A]/75 backdrop-blur-xl border-b border-white/10">
         {/* Thanh thông tin cơ sở (Desktop) */}

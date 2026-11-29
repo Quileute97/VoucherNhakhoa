@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { ArrowLeft } from 'lucide-react';
 import { OneHubProvider, useOneHub } from './context/OneHubContext.jsx';
 import OneHubHeader from './components/OneHub/OneHubHeader.jsx';
 import OneHubFooter from './components/OneHub/OneHubFooter.jsx';
+import OneHubGlobalBar from './components/OneHub/shared/OneHubGlobalBar.jsx';
 import OneHubHome from './components/OneHub/OneHubHome.jsx';
 import ExplorePage from './components/OneHub/ExplorePage.jsx';
 import CategoryVerticalPage from './components/OneHub/CategoryVerticalPage.jsx';
@@ -184,42 +184,15 @@ function OneHubRouterShell() {
     [activeRefCode, setActiveRefCode, refreshEcosystem]
   );
 
-  // Standalone full-screen vertical / operational views (Preserved 100%)
+  // Standalone full-screen vertical / operational views (All include unified OneHubGlobalBar!)
   if (navState.route === 'dental-vertical') {
     return (
-      <div>
-        <div className="bg-zinc-950 text-white text-xs border-b border-white/10">
-          <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 py-2 flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => navigateTo('home')}
-              className="inline-flex items-center gap-1.5 font-medium text-white hover:text-zinc-300 whitespace-nowrap outline-none shrink-0"
-            >
-              <ArrowLeft className="size-3.5" aria-hidden="true" />
-              <span>Quay về ONE HUB</span>
-            </button>
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-clean">
-              {categories.map((cat) => {
-                const isCurrent = cat.slug === 'dental-care';
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => navigateTo('category-vertical', { category: cat.slug })}
-                    className={`inline-flex h-7 shrink-0 items-center rounded-full px-3 text-xs font-medium whitespace-nowrap outline-none transition-colors ${
-                      isCurrent
-                        ? 'bg-white text-zinc-950'
-                        : 'bg-white/10 text-zinc-300 hover:bg-white/20 hover:text-white'
-                    }`}
-                  >
-                    {cat.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
+      <div className="min-h-screen bg-[#090D14]">
+        <OneHubGlobalBar
+          activeCategorySlug="dental-care"
+          activeRoute="dental-vertical"
+          onNavigate={navigateTo}
+        />
         <MainLanding
           onNavigate={(r) => navigateTo(r === 'website' ? 'dental-vertical' : r)}
           onBookService={(srvName) => navigateTo('booking', { service: srvName })}
@@ -230,44 +203,68 @@ function OneHubRouterShell() {
 
   if (navState.route === 'category-vertical') {
     return (
-      <CategoryVerticalPage
-        categorySlug={navState.category}
-        initialServiceId={navState.serviceId}
-        onNavigate={navigateTo}
-      />
+      <div className="min-h-screen bg-[#090D14]">
+        <OneHubGlobalBar
+          activeCategorySlug={navState.category}
+          activeRoute="category-vertical"
+          onNavigate={navigateTo}
+        />
+        <CategoryVerticalPage
+          categorySlug={navState.category}
+          initialServiceId={navState.serviceId}
+          onNavigate={navigateTo}
+        />
+      </div>
     );
   }
 
   if (navState.route === 'generator') {
     return (
-      <div className="bg-[#090D14] text-slate-100 min-h-screen">
-        <VoucherGenerator
-          onNavigateToBooking={(ref) => navigateTo('booking', { ref })}
-          onNavigateToWebsite={() => navigateTo('dental-vertical')}
-          onNavigateToReception={() => navigateTo('reception')}
-        />
+      <div className="bg-[#090D14] text-slate-100 min-h-screen flex flex-col">
+        <OneHubGlobalBar activeRoute="generator" onNavigate={navigateTo} />
+        <div className="flex-1">
+          <VoucherGenerator
+            onNavigateToBooking={(ref) => navigateTo('booking', { ref })}
+            onNavigateToWebsite={() => navigateTo('dental-vertical')}
+            onNavigateToReception={() => navigateTo('reception')}
+          />
+        </div>
       </div>
     );
   }
 
   if (navState.route === 'booking') {
     return (
-      <BookingPage
-        initialRefCode={navState.ref || activeRefCode}
-        initialService={navState.service}
-        onBackToWebsite={() => navigateTo('dental-vertical')}
-        onGoToReception={() => navigateTo('reception')}
-      />
+      <div className="min-h-screen bg-[#090D14]">
+        <OneHubGlobalBar
+          activeCategorySlug="dental-care"
+          activeRoute="booking"
+          onNavigate={navigateTo}
+        />
+        <BookingPage
+          initialRefCode={navState.ref || activeRefCode}
+          initialService={navState.service}
+          onBackToWebsite={() => navigateTo('dental-vertical')}
+          onGoToReception={() => navigateTo('reception')}
+        />
+      </div>
     );
   }
 
   if (navState.route === 'reception') {
     return (
-      <ReceptionDesk
-        onNavigateToWebsite={() => navigateTo('dental-vertical')}
-        onNavigateToGenerator={() => navigateTo('generator')}
-        onNavigateToBooking={() => navigateTo('booking')}
-      />
+      <div className="min-h-screen bg-[#090D14]">
+        <OneHubGlobalBar
+          activeCategorySlug="dental-care"
+          activeRoute="reception"
+          onNavigate={navigateTo}
+        />
+        <ReceptionDesk
+          onNavigateToWebsite={() => navigateTo('dental-vertical')}
+          onNavigateToGenerator={() => navigateTo('generator')}
+          onNavigateToBooking={() => navigateTo('booking')}
+        />
+      </div>
     );
   }
 
