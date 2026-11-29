@@ -99,24 +99,6 @@ export default function AccountPage({ onNavigate }) {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                {user.role === 'business_owner' && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('partner-portal')}
-                    className="h-9 rounded-xl bg-white text-slate-950 px-4 text-xs font-medium  hover:bg-slate-200"
-                  >
-                    Mở Cổng Doanh nghiệp
-                  </button>
-                )}
-                {user.role === 'collaborator' && (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('collaborator')}
-                    className="h-9 rounded-xl bg-white text-slate-950 px-4 text-xs font-medium  hover:bg-slate-200"
-                  >
-                    Mở Bảng CTV
-                  </button>
-                )}
                 {['super_admin', 'platform_admin'].includes(user.role) && (
                   <button
                     type="button"

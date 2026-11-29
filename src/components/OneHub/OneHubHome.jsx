@@ -119,10 +119,10 @@ export default function OneHubHome({ onNavigate }) {
 
                 <button
                   type="button"
-                  onClick={() => onNavigate('partner-portal')}
+                  onClick={() => onNavigate('dental-vertical')}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 backdrop-blur-md px-6 py-3 text-sm font-semibold text-white whitespace-nowrap outline-none hover:bg-white/20 transition-colors"
                 >
-                  <span>Trở thành đối tác</span>
+                  <span>Chuyên trang Nha khoa</span>
                 </button>
               </div>
 
@@ -326,58 +326,6 @@ export default function OneHubHome({ onNavigate }) {
                 </p>
               </div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* F. PARTNER & COLLABORATOR SECTION */}
-      <section className="py-16 sm:py-20">
-        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
-          <div className="glass-panel-glow rounded-3xl p-6 sm:p-10 lg:p-12">
-            <div className="max-w-2xl">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#FF5722]">
-                Hợp tác tăng trưởng bền vững
-              </span>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-white text-balance">
-                Mở rộng doanh thu cùng mạng lưới Doanh nghiệp &amp; Cộng tác viên ONE HUB
-              </h2>
-              <p className="mt-2.5 text-sm sm:text-base text-slate-300 leading-relaxed text-pretty">
-                Kiến trúc đa doanh nghiệp phân tách dữ liệu độc lập, ghi nhận nguồn giới thiệu xuyên suốt và tự động tính toán hoa hồng minh bạch.
-              </p>
-            </div>
-
-            <div className="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {PARTNER_PILLARS.map((pillar) => {
-                const IconComp = pillar.icon;
-                return (
-                  <div
-                    key={pillar.title}
-                    className="rounded-2xl border border-white/10 bg-black/35 p-5 flex flex-col justify-between gap-5"
-                  >
-                    <div>
-                      <div className="size-9 rounded-xl bg-white/10 text-teal-300 border border-white/10 flex items-center justify-center mb-3">
-                        <IconComp className="size-4" aria-hidden="true" />
-                      </div>
-                      <h3 className="text-base font-semibold text-white">
-                        {pillar.title}
-                      </h3>
-                      <p className="mt-1.5 text-sm text-slate-400 leading-relaxed line-clamp-3 text-pretty">
-                        {pillar.desc}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(pillar.targetRoute)}
-                      className="inline-flex min-h-9 w-fit items-center gap-1.5 text-xs font-semibold text-white hover:text-[#FF5722] outline-none whitespace-nowrap transition-colors"
-                    >
-                      <span>{pillar.actionLabel}</span>
-                      <ArrowRight className="size-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
           </div>
         </div>
       </section>

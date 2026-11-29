@@ -730,10 +730,10 @@ export default function CategoryVerticalPage({
                     </p>
                     <button
                       type="button"
-                      onClick={() => onNavigate('partner-portal')}
-                      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white text-slate-950 px-5 py-2 text-sm font-medium "
+                      onClick={() => onNavigate('home')}
+                      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white text-slate-950 px-5 py-2 text-sm font-medium"
                     >
-                      Đăng ký Doanh nghiệp
+                      Quay về ONE HUB
                     </button>
                   </div>
                 )}
@@ -829,19 +829,19 @@ export default function CategoryVerticalPage({
               <div className="space-y-2.5">
                 <button
                   type="button"
-                  onClick={() => onNavigate('collaborator')}
+                  onClick={() => onNavigate('home')}
                   className="w-full p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.09] border border-white/15 text-zinc-200 flex items-center justify-between gap-3 text-xs outline-none transition-colors text-left"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="size-9 rounded-lg bg-black/50 text-amber-300 border border-white/10 flex items-center justify-center shrink-0">
-                      <Users className="size-4" aria-hidden="true" />
+                      <Building2 className="size-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
                       <span className="block font-semibold text-white truncate">
-                        Cổng Cộng tác viên (Affiliate &amp; QR)
+                        Trang chủ Hệ sinh thái ONE HUB
                       </span>
                       <span className="block text-xs text-slate-400 truncate">
-                        Lấy link &amp; mã QR giới thiệu nhận hoa hồng
+                        Khám phá đủ 5 chuyên trang dịch vụ
                       </span>
                     </div>
                   </div>
@@ -850,19 +850,19 @@ export default function CategoryVerticalPage({
 
                 <button
                   type="button"
-                  onClick={() => onNavigate('partner-portal')}
+                  onClick={() => onNavigate('generator')}
                   className="w-full p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.09] border border-white/15 text-zinc-200 flex items-center justify-between gap-3 text-xs outline-none transition-colors text-left"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="size-9 rounded-lg bg-black/50 text-zinc-300 border border-white/10 flex items-center justify-center shrink-0">
-                      <Building2 className="size-4" aria-hidden="true" />
+                    <div className="size-9 rounded-lg bg-black/50 text-teal-300 border border-white/10 flex items-center justify-center shrink-0">
+                      <Sparkles className="size-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
                       <span className="block font-semibold text-white truncate">
-                        Cổng Doanh nghiệp ONE HUB
+                        Tạo thẻ QR Voucher CTV
                       </span>
                       <span className="block text-xs text-slate-400 truncate">
-                        Quản lý lịch hẹn, doanh thu &amp; đối tác
+                        Thiết kế thẻ ưu đãi &amp; mã QR đặt lịch 4K
                       </span>
                     </div>
                   </div>

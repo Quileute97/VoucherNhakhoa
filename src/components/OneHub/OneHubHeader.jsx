@@ -87,8 +87,6 @@ export default function OneHubHeader({ currentRoute, onNavigate }) {
             {[
               { id: 'home', label: 'Trang chủ', onClick: () => go('home') },
               { id: 'explore', label: 'Khám phá dịch vụ', onClick: () => go('explore') },
-              { id: 'partner-portal', label: 'Doanh nghiệp', onClick: () => go('partner-portal') },
-              { id: 'collaborator', label: 'Cộng đồng & CTV', onClick: () => go('collaborator') },
               { id: 'about', label: 'Về chúng tôi', onClick: () => scrollOrGoHome('#ve-onehub') },
             ].map((item) => (
               <button
@@ -164,28 +162,6 @@ export default function OneHubHeader({ currentRoute, onNavigate }) {
                     >
                       <User className="size-4 shrink-0" aria-hidden="true" />
                       <span>Hồ sơ &amp; Lịch hẹn của tôi</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      role="menuitem"
-                      tabIndex={userMenuOpen ? 0 : -1}
-                      onClick={() => go('partner-portal')}
-                      className="flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-sm text-slate-200 hover:bg-white/10 hover:text-white outline-none text-left"
-                    >
-                      <Building2 className="size-4 shrink-0" aria-hidden="true" />
-                      <span>Cổng Doanh nghiệp</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      role="menuitem"
-                      tabIndex={userMenuOpen ? 0 : -1}
-                      onClick={() => go('collaborator')}
-                      className="flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-sm text-slate-200 hover:bg-white/10 hover:text-white outline-none text-left"
-                    >
-                      <Share2 className="size-4 shrink-0" aria-hidden="true" />
-                      <span>Hệ sinh thái CTV</span>
                     </button>
 
                     {['super_admin', 'platform_admin'].includes(user.role) && (
@@ -284,8 +260,6 @@ export default function OneHubHeader({ currentRoute, onNavigate }) {
               { label: 'Trang chủ', onClick: () => go('home') },
               { label: 'Khám phá dịch vụ', onClick: () => go('explore') },
               { label: 'Chuyên trang Dental Care (/nha-khoa)', onClick: () => go('dental-vertical') },
-              { label: 'Cổng Doanh nghiệp', onClick: () => go('partner-portal') },
-              { label: 'Cộng đồng & Cộng tác viên', onClick: () => go('collaborator') },
               { label: 'Tài khoản & Phân quyền', onClick: () => go('account') },
             ].map((item) => (
               <button

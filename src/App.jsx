@@ -7,8 +7,6 @@ import OneHubHome from './components/OneHub/OneHubHome.jsx';
 import ExplorePage from './components/OneHub/ExplorePage.jsx';
 import CategoryVerticalPage from './components/OneHub/CategoryVerticalPage.jsx';
 import BusinessProfilePage from './components/OneHub/BusinessProfilePage.jsx';
-import PartnerDashboard from './components/OneHub/PartnerDashboard.jsx';
-import CollaboratorDashboard from './components/OneHub/CollaboratorDashboard.jsx';
 import AccountPage from './components/OneHub/AccountPage.jsx';
 import AdminDashboard from './components/OneHub/AdminDashboard.jsx';
 
@@ -66,12 +64,6 @@ function parseLocationToRoute() {
   }
   if (pathname.includes('/kham-pha') || pathname.includes('/explore')) {
     return { route: 'explore', slug: '', category, ref, service, serviceId };
-  }
-  if (pathname.includes('/doi-tac') || pathname.includes('/business-portal')) {
-    return { route: 'partner-portal', slug: '', category, ref, service, serviceId };
-  }
-  if (pathname.includes('/cong-tac-vien') || pathname.includes('/collaborator')) {
-    return { route: 'collaborator', slug: '', category, ref, service, serviceId };
   }
   if (pathname.includes('/tai-khoan') || pathname.includes('/login') || pathname.includes('/profile')) {
     return { route: 'account', slug: '', category, ref, service, serviceId };
@@ -153,10 +145,6 @@ function OneHubRouterShell() {
         path = '/tao-voucher';
       } else if (resolvedRoute === 'reception') {
         path = '/le-tan';
-      } else if (resolvedRoute === 'partner-portal') {
-        path = '/doi-tac';
-      } else if (resolvedRoute === 'collaborator') {
-        path = '/cong-tac-vien';
       } else if (resolvedRoute === 'account') {
         path = '/tai-khoan';
       } else if (resolvedRoute === 'admin') {
@@ -285,8 +273,6 @@ function OneHubRouterShell() {
             onNavigate={navigateTo}
           />
         )}
-        {navState.route === 'partner-portal' && <PartnerDashboard onNavigate={navigateTo} />}
-        {navState.route === 'collaborator' && <CollaboratorDashboard onNavigate={navigateTo} />}
         {navState.route === 'account' && <AccountPage onNavigate={navigateTo} />}
         {navState.route === 'admin' && <AdminDashboard onNavigate={navigateTo} />}
       </main>
