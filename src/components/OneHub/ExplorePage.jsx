@@ -35,20 +35,20 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
       : null;
 
   return (
-    <div className="min-h-[80vh] bg-zinc-50/70 py-10 sm:py-14" data-version={version}>
+    <div className="min-h-[80vh] bg-transparent py-10 sm:py-14" data-version={version}>
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 space-y-8">
         {/* Header & Search */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               ONE HUB Discovery
             </span>
-            <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold text-zinc-950">
+            <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white">
               {activeCategoryObj
                 ? `${activeCategoryObj.name} · ${activeCategoryObj.nameVi}`
                 : 'Khám phá dịch vụ & Đối tác trên ONE HUB'}
             </h1>
-            <p className="mt-2 text-sm text-zinc-600 text-pretty">
+            <p className="mt-2 text-sm text-slate-300 text-pretty">
               {activeCategoryObj
                 ? activeCategoryObj.shortDescription
                 : 'Chọn lĩnh vực nhu cầu, đối chiếu bảng giá công khai và đặt lịch trực tiếp chỉ với một điểm chạm.'}
@@ -62,10 +62,10 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm dịch vụ, cơ sở, khu vực..."
-                className="w-full h-11 md:h-10 rounded-xl border border-zinc-200 bg-white pl-4 pr-10 text-base md:text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition-colors focus:border-zinc-900"
+                className="w-full h-11 md:h-10 rounded-xl border border-white/15 bg-[#0F172A]/75 backdrop-blur-xl pl-4 pr-10 text-base md:text-sm text-slate-100 placeholder:text-slate-400 outline-none transition-colors focus:border-[#FF5722]"
               />
               <Search
-                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-zinc-400"
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-400"
                 aria-hidden="true"
               />
             </div>
@@ -73,7 +73,7 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
             <div
               role="tablist"
               aria-label="Kiểu hiển thị"
-              className="inline-flex rounded-xl bg-zinc-200/70 p-1 shrink-0"
+              className="inline-flex rounded-xl bg-white/10 p-1 shrink-0"
             >
               <button
                 type="button"
@@ -82,8 +82,8 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
                 onClick={() => setViewMode('businesses')}
                 className={`h-8 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap outline-none transition-colors ${
                   viewMode === 'businesses'
-                    ? 'bg-white text-zinc-950 shadow-sm'
-                    : 'text-zinc-600 hover:text-zinc-950'
+                    ? 'bg-[#0F172A]/75 backdrop-blur-xl text-white shadow-sm'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 Cơ sở ({filteredBusinesses.length})
@@ -95,8 +95,8 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
                 onClick={() => setViewMode('services')}
                 className={`h-8 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap outline-none transition-colors ${
                   viewMode === 'services'
-                    ? 'bg-white text-zinc-950 shadow-sm'
-                    : 'text-zinc-600 hover:text-zinc-950'
+                    ? 'bg-[#0F172A]/75 backdrop-blur-xl text-white shadow-sm'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 Dịch vụ ({flattenedServices.length})
@@ -112,8 +112,8 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
             onClick={() => setSelectedCategory('all')}
             className={`inline-flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap outline-none transition-colors ${
               selectedCategory === 'all'
-                ? 'bg-zinc-950 text-white'
-                : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                ? 'bg-white text-slate-950 font-semibold'
+                : 'bg-[#0F172A]/75 backdrop-blur-xl border border-white/15 text-slate-300 hover:bg-white/10'
             }`}
           >
             Tất cả danh mục
@@ -128,12 +128,12 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
                 onClick={() => setSelectedCategory(cat.slug)}
                 className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap outline-none transition-colors ${
                   active
-                    ? 'bg-zinc-950 text-white'
-                    : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                    ? 'bg-white text-slate-950 font-semibold'
+                    : 'bg-[#0F172A]/75 backdrop-blur-xl border border-white/15 text-slate-300 hover:bg-white/10'
                 }`}
               >
                 <span>{cat.name}</span>
-                <span className={`text-xs tabular-nums ${active ? 'text-zinc-300' : 'text-zinc-400'}`}>
+                <span className={`text-xs tabular-nums ${active ? 'text-zinc-300' : 'text-slate-400'}`}>
                   {cat.providerCount}
                 </span>
               </button>
@@ -144,11 +144,11 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
         {/* Subcategory Chips & Dental Care Flagship Banner */}
         {activeCategoryObj?.subcategories?.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-zinc-500 mr-1">Chuyên mục con:</span>
+            <span className="text-xs font-medium text-slate-400 mr-1">Chuyên mục con:</span>
             {activeCategoryObj.subcategories.map((sub) => (
               <span
                 key={sub}
-                className="rounded-full bg-zinc-200/60 px-3 py-1 text-xs font-medium text-zinc-700"
+                className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-slate-300"
               >
                 {sub}
               </span>
@@ -157,9 +157,9 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
         )}
 
         {activeCategoryObj && (
-          <div className="rounded-2xl border border-zinc-200 bg-zinc-950 text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="rounded-2xl border border-white/15 bg-white text-slate-950 font-semibold p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
                 <Stethoscope className="size-4" aria-hidden="true" />
                 <span>Chuyên trang riêng · ONE HUB {activeCategoryObj.name}</span>
               </div>
@@ -175,7 +175,7 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
               <button
                 type="button"
                 onClick={() => onNavigate('category-vertical', { category: activeCategoryObj.slug })}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-zinc-950 whitespace-nowrap outline-none hover:bg-zinc-100 transition-colors"
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#0F172A]/75 backdrop-blur-xl px-4 py-2 text-sm font-semibold text-white whitespace-nowrap outline-none hover:bg-white/10 transition-colors"
               >
                 <span>Mở chuyên trang {activeCategoryObj.name}</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
@@ -187,7 +187,7 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
         {/* Listing Grid */}
         {viewMode === 'businesses' ? (
           filteredBusinesses.length === 0 ? (
-            <div className="rounded-2xl border border-zinc-200 bg-white p-10 text-center text-sm text-zinc-500">
+            <div className="rounded-2xl border border-white/15 bg-[#0F172A]/75 backdrop-blur-xl p-10 text-center text-sm text-slate-400">
               Không tìm thấy cơ sở phù hợp với bộ lọc hiện tại.
             </div>
           ) : (
@@ -207,7 +207,7 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
             </div>
           )
         ) : flattenedServices.length === 0 ? (
-          <div className="rounded-2xl border border-zinc-200 bg-white p-10 text-center text-sm text-zinc-500">
+          <div className="rounded-2xl border border-white/15 bg-[#0F172A]/75 backdrop-blur-xl p-10 text-center text-sm text-slate-400">
             Không tìm thấy dịch vụ nào khớp từ khoá.
           </div>
         ) : (

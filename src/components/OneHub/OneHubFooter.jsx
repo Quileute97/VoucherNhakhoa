@@ -6,7 +6,7 @@ export default function OneHubFooter({ onNavigate }) {
   const { categories } = useOneHub();
 
   return (
-    <footer className="bg-zinc-950 text-zinc-300 border-t border-zinc-900">
+    <footer className="bg-[#06090F] text-slate-300 border-t border-white/10">
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* About ONE HUB */}
@@ -15,15 +15,15 @@ export default function OneHubFooter({ onNavigate }) {
               <OneHubLogo variant="light" size={38} />
               <div>
                 <p className="text-base font-extrabold tracking-tight text-white">ONE HUB</p>
-                <p className="text-xs text-zinc-400">Một điểm chạm. Mọi trải nghiệm.</p>
+                <p className="text-xs text-white/55">Một điểm chạm. Mọi trải nghiệm.</p>
               </div>
             </div>
 
-            <p className="text-sm text-zinc-400 leading-relaxed text-pretty">
+            <p className="text-sm text-slate-400 leading-relaxed text-pretty">
               Nền tảng số đa dịch vụ kết nối khách hàng, cơ sở chuyên môn, doanh nghiệp và mạng lưới cộng tác viên trong một hệ sinh thái đặt lịch và chia sẻ giá trị minh bạch.
             </p>
 
-            <div className="text-xs text-zinc-400 space-y-1.5">
+            <div className="text-xs text-slate-400 space-y-1.5">
               <p>Trụ sở: 251 Vĩnh Viễn, Quận 10, TP. Hồ Chí Minh</p>
               <p className="tabular-nums">Hotline hỗ trợ đối tác: 093 398 9918</p>
               <p>Email: hello@onehub.vn</p>
@@ -33,9 +33,9 @@ export default function OneHubFooter({ onNavigate }) {
           {/* Service Categories */}
           <div className="lg:col-span-3 space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
-              Danh mục dịch vụ
+              Chuyên mục dịch vụ
             </h3>
-            <ul className="flex flex-col gap-1 text-sm text-zinc-400">
+            <ul className="flex flex-col gap-1 text-sm text-slate-400">
               {categories.map((cat) => (
                 <li key={cat.id}>
                   <button
@@ -55,7 +55,7 @@ export default function OneHubFooter({ onNavigate }) {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
               Đối tác &amp; Hệ sinh thái
             </h3>
-            <ul className="flex flex-col gap-1 text-sm text-zinc-400">
+            <ul className="flex flex-col gap-1 text-sm text-slate-400">
               <li>
                 <button
                   type="button"
@@ -89,7 +89,7 @@ export default function OneHubFooter({ onNavigate }) {
                   onClick={() => onNavigate('generator')}
                   className="flex min-h-9 w-full items-center rounded-lg px-2 -mx-2 hover:bg-white/5 hover:text-white text-left outline-none transition-colors"
                 >
-                  Tạo thẻ QR Voucher CTV
+                  Tạo thẻ QR Voucher CTV (1Human Studio)
                 </button>
               </li>
               <li>
@@ -107,9 +107,9 @@ export default function OneHubFooter({ onNavigate }) {
           {/* Legal & Support */}
           <div className="lg:col-span-2 space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
-              Chính sách &amp; Bảo mật
+              Quản trị &amp; Pháp lý
             </h3>
-            <ul className="flex flex-col gap-1 text-sm text-zinc-400">
+            <ul className="flex flex-col gap-1 text-sm text-slate-400">
               <li>
                 <button
                   type="button"
@@ -147,7 +147,7 @@ export default function OneHubFooter({ onNavigate }) {
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-zinc-900 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} ONE HUB Digital Ecosystem. Bảo lưu mọi quyền.</p>
           <p>Khám phá dịch vụ – Kết nối cộng đồng – Đặt lịch dễ dàng.</p>
         </div>

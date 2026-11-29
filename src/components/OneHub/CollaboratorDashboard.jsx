@@ -61,18 +61,18 @@ export default function CollaboratorDashboard({ onNavigate }) {
   const joinedIds = new Set((dashData?.joinedBusinesses || []).map((b) => b.id));
 
   return (
-    <div className="min-h-[82vh] bg-zinc-50/70 py-8 sm:py-12">
+    <div className="min-h-[82vh] bg-transparent py-8 sm:py-12">
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 space-y-8">
         {/* Header & Collaborator Code Lookup / Registration */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
               ONE HUB Collaborator Ecosystem
             </span>
-            <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-zinc-950">
+            <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
               Hệ Sinh Thái Cộng Tác Viên Đa Doanh Nghiệp
             </h1>
-            <p className="mt-1 text-sm text-zinc-600">
+            <p className="mt-1 text-sm text-slate-300">
               Đăng ký một lần – Hợp tác nhiều thương hiệu – Tạo link &amp; QR giới thiệu và theo dõi hoa hồng tập trung.
             </p>
           </div>
@@ -90,11 +90,11 @@ export default function CollaboratorDashboard({ onNavigate }) {
                 value={lookupInput}
                 onChange={(e) => setLookupInput(e.target.value.toUpperCase())}
                 placeholder="Nhập mã CTV (VD: P102)"
-                className="h-10 w-44 rounded-xl border border-zinc-200 bg-white px-3.5 text-sm font-mono text-zinc-900 outline-none focus:border-zinc-900"
+                className="h-10 w-44 rounded-xl border border-white/15 bg-[#0F172A]/75 backdrop-blur-xl px-3.5 text-sm font-mono text-slate-100 outline-none focus:border-[#FF5722]"
               />
               <button
                 type="submit"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-3.5 py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-50 outline-none"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/15 bg-[#0F172A]/75 backdrop-blur-xl px-3.5 py-2 text-sm font-medium text-slate-100 hover:bg-black/40 outline-none"
               >
                 <Search className="size-4" aria-hidden="true" />
                 <span>Tra cứu</span>
@@ -104,7 +104,7 @@ export default function CollaboratorDashboard({ onNavigate }) {
             <button
               type="button"
               onClick={() => setShowRegister((p) => !p)}
-              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2 text-sm font-medium text-white whitespace-nowrap outline-none hover:bg-zinc-800"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white text-slate-950 px-4 py-2 text-sm font-medium  whitespace-nowrap outline-none hover:bg-slate-200"
             >
               <PlusCircle className="size-4" aria-hidden="true" />
               <span>Đăng ký CTV mới</span>
@@ -113,7 +113,7 @@ export default function CollaboratorDashboard({ onNavigate }) {
         </div>
 
         {notice && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 flex items-center gap-2">
+          <div className="rounded-xl border border-teal-500/30 bg-teal-950/80 border-teal-500/30 px-4 py-3 text-sm font-medium text-teal-200 flex items-center gap-2">
             <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
             <span>{notice}</span>
           </div>
@@ -122,43 +122,43 @@ export default function CollaboratorDashboard({ onNavigate }) {
         {showRegister && (
           <form
             onSubmit={handleRegisterCollab}
-            className="rounded-2xl border border-zinc-200 bg-white p-6 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+            className="rounded-2xl border border-white/15 bg-[#0F172A]/75 backdrop-blur-xl p-6 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
           >
             <div className="space-y-1">
-              <label className="text-xs font-medium text-zinc-700">Họ và tên</label>
+              <label className="text-xs font-medium text-slate-300">Họ và tên</label>
               <input
                 type="text"
                 required
                 value={regForm.fullName}
                 onChange={(e) => setRegForm({ ...regForm, fullName: e.target.value })}
                 placeholder="Trần Minh Anh"
-                className="w-full h-10 rounded-xl border border-zinc-200 px-3.5 text-sm outline-none focus:border-zinc-900"
+                className="w-full h-10 rounded-xl border border-white/15 px-3.5 text-sm outline-none focus:border-[#FF5722]"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-zinc-700">Số điện thoại</label>
+              <label className="text-xs font-medium text-slate-300">Số điện thoại</label>
               <input
                 type="tel"
                 required
                 value={regForm.phone}
                 onChange={(e) => setRegForm({ ...regForm, phone: e.target.value })}
                 placeholder="0912 345 678"
-                className="w-full h-10 rounded-xl border border-zinc-200 px-3.5 text-sm tabular-nums outline-none focus:border-zinc-900"
+                className="w-full h-10 rounded-xl border border-white/15 px-3.5 text-sm tabular-nums outline-none focus:border-[#FF5722]"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-xs font-medium text-zinc-700">Email nhận thông báo</label>
+              <label className="text-xs font-medium text-slate-300">Email nhận thông báo</label>
               <input
                 type="email"
                 value={regForm.email}
                 onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
                 placeholder="ctv@onehub.vn"
-                className="w-full h-10 rounded-xl border border-zinc-200 px-3.5 text-sm outline-none focus:border-zinc-900"
+                className="w-full h-10 rounded-xl border border-white/15 px-3.5 text-sm outline-none focus:border-[#FF5722]"
               />
             </div>
             <button
               type="submit"
-              className="h-10 rounded-xl bg-zinc-950 px-4 text-sm font-semibold text-white hover:bg-zinc-800 outline-none"
+              className="h-10 rounded-xl bg-white text-slate-950 px-4 text-sm font-semibold  hover:bg-slate-200 outline-none"
             >
               Cấp mã CTV ngay
             </button>
@@ -169,27 +169,27 @@ export default function CollaboratorDashboard({ onNavigate }) {
           <>
             {/* KPI Summary Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="rounded-2xl border border-zinc-200/80 bg-white p-5">
-                <span className="text-xs text-zinc-500">Tổng lượt khách giới thiệu</span>
-                <span className="mt-1 block text-2xl font-bold text-zinc-950 tabular-nums">
+              <div className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-5">
+                <span className="text-xs text-slate-400">Tổng lượt khách giới thiệu</span>
+                <span className="mt-1 block text-2xl font-bold text-white tabular-nums">
                   {dashData.summary.totalReferrals}
                 </span>
               </div>
-              <div className="rounded-2xl border border-zinc-200/80 bg-white p-5">
-                <span className="text-xs text-zinc-500">Lịch hẹn đã hoàn tất</span>
-                <span className="mt-1 block text-2xl font-bold text-zinc-950 tabular-nums">
+              <div className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-5">
+                <span className="text-xs text-slate-400">Lịch hẹn đã hoàn tất</span>
+                <span className="mt-1 block text-2xl font-bold text-white tabular-nums">
                   {dashData.summary.completedBookings}
                 </span>
               </div>
-              <div className="rounded-2xl border border-zinc-200/80 bg-white p-5">
-                <span className="text-xs text-zinc-500">Hoa hồng đã duyệt / chờ chi</span>
-                <span className="mt-1 block text-2xl font-bold text-zinc-950 tabular-nums">
+              <div className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-5">
+                <span className="text-xs text-slate-400">Hoa hồng đã duyệt / chờ chi</span>
+                <span className="mt-1 block text-2xl font-bold text-white tabular-nums">
                   {formatVnd(dashData.summary.pendingCommission)}
                 </span>
               </div>
-              <div className="rounded-2xl border border-zinc-200/80 bg-white p-5">
-                <span className="text-xs text-zinc-500">Doanh nghiệp đang hợp tác</span>
-                <span className="mt-1 block text-2xl font-bold text-zinc-950 tabular-nums">
+              <div className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-5">
+                <span className="text-xs text-slate-400">Doanh nghiệp đang hợp tác</span>
+                <span className="mt-1 block text-2xl font-bold text-white tabular-nums">
                   {dashData.joinedBusinesses.length}
                 </span>
               </div>
@@ -205,12 +205,12 @@ export default function CollaboratorDashboard({ onNavigate }) {
             />
 
             {/* Join Additional Multi-Category Businesses */}
-            <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 space-y-4">
+            <section className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-6 space-y-4">
               <div>
-                <h2 className="text-lg font-bold text-zinc-950">
+                <h2 className="text-lg font-bold text-white">
                   Mở rộng danh mục doanh nghiệp hợp tác
                 </h2>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-slate-400">
                   Bấm tham gia để kích hoạt mã giới thiệu <span className="font-mono">#{dashData.collaborator.referralCode}</span> cho bất kỳ doanh nghiệp nào trên ONE HUB.
                 </p>
               </div>
@@ -221,30 +221,30 @@ export default function CollaboratorDashboard({ onNavigate }) {
                   return (
                     <div
                       key={biz.id}
-                      className="rounded-xl border border-zinc-200/80 p-4 flex items-center justify-between gap-3"
+                      className="rounded-xl border border-white/10 p-4 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <Building2 className="size-4 text-zinc-600 shrink-0" aria-hidden="true" />
-                          <p className="text-sm font-semibold text-zinc-950 truncate">{biz.name}</p>
+                          <Building2 className="size-4 text-slate-300 shrink-0" aria-hidden="true" />
+                          <p className="text-sm font-semibold text-white truncate">{biz.name}</p>
                         </div>
-                        <p className="mt-0.5 text-xs text-zinc-500">
+                        <p className="mt-0.5 text-xs text-slate-400">
                           Hoa hồng mặc định:{' '}
-                          <strong className="text-zinc-900 tabular-nums">
+                          <strong className="text-slate-100 tabular-nums">
                             {biz.defaultCommissionRate || 10}%
                           </strong>
                         </p>
                       </div>
 
                       {isJoined ? (
-                        <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700 shrink-0">
+                        <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-slate-300 shrink-0">
                           Đang hợp tác
                         </span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => handleJoinBusiness(biz.id)}
-                          className="h-8 rounded-lg bg-zinc-950 px-3 text-xs font-medium text-white hover:bg-zinc-800 shrink-0"
+                          className="h-8 rounded-lg bg-white text-slate-950 px-3 text-xs font-medium  hover:bg-slate-200 shrink-0"
                         >
                           Tham gia
                         </button>
@@ -256,21 +256,21 @@ export default function CollaboratorDashboard({ onNavigate }) {
             </section>
 
             {/* Commission Ledger History */}
-            <section className="rounded-2xl border border-zinc-200/80 bg-white overflow-hidden">
-              <div className="px-6 py-4 border-b border-zinc-100">
-                <h2 className="text-base font-bold text-zinc-950">
+            <section className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl overflow-hidden">
+              <div className="px-6 py-4 border-b border-white/10">
+                <h2 className="text-base font-bold text-white">
                   Sổ cái hoa hồng &amp; Thanh toán ({dashData.commissions.length})
                 </h2>
               </div>
 
               {dashData.commissions.length === 0 ? (
-                <div className="p-8 text-center text-sm text-zinc-500">
+                <div className="p-8 text-center text-sm text-slate-400">
                   Các khoản hoa hồng sẽ tự động hiển thị tại đây ngay khi doanh nghiệp đánh dấu hoàn tất lịch hẹn của khách.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-zinc-50 text-xs font-medium text-zinc-500 border-b border-zinc-100">
+                    <thead className="bg-black/40 text-xs font-medium text-slate-400 border-b border-white/10">
                       <tr>
                         <th className="px-5 py-3">Mã hẹn</th>
                         <th className="px-5 py-3">Doanh nghiệp</th>
@@ -280,20 +280,20 @@ export default function CollaboratorDashboard({ onNavigate }) {
                         <th className="px-5 py-3">Trạng thái</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-zinc-100">
+                    <tbody className="divide-y divide-white/10">
                       {dashData.commissions.map((tx) => (
                         <tr key={tx.id}>
-                          <td className="px-5 py-3.5 font-mono text-xs font-semibold text-zinc-900">
+                          <td className="px-5 py-3.5 font-mono text-xs font-semibold text-slate-100">
                             {tx.bookingCode}
                           </td>
-                          <td className="px-5 py-3.5 text-zinc-800">{tx.businessName}</td>
-                          <td className="px-5 py-3.5 text-right tabular-nums text-zinc-600">
+                          <td className="px-5 py-3.5 text-slate-200">{tx.businessName}</td>
+                          <td className="px-5 py-3.5 text-right tabular-nums text-slate-300">
                             {formatVnd(tx.grossBookingAmount)}
                           </td>
-                          <td className="px-5 py-3.5 text-right tabular-nums text-zinc-600">
+                          <td className="px-5 py-3.5 text-right tabular-nums text-slate-300">
                             {tx.commissionRate ? `${tx.commissionRate}%` : 'Cố định'}
                           </td>
-                          <td className="px-5 py-3.5 text-right font-bold text-zinc-950 tabular-nums">
+                          <td className="px-5 py-3.5 text-right font-bold text-white tabular-nums">
                             {formatVnd(tx.commissionAmount)}
                           </td>
                           <td className="px-5 py-3.5">

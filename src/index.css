@@ -2,60 +2,53 @@
 @tailwind components;
 @tailwind utilities;
 
-:root,
-.force-light {
-  color-scheme: light;
+:root {
+  color-scheme: dark;
 
-  /* ===== FONT DUY NHẤT CHO TOÀN HỆ THỐNG WEBSITE ===== */
+  /* ===== FONT DUY NHẤT CHO TOÀN HỆ THỐNG ONE HUB ===== */
   --app-font: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 
-  /* ===== MÀU NHẤN THƯƠNG HIỆU HH DENTAL (WCAG AA >= 5.4:1 với #ffffff) ===== */
-  --primary: #0f766e;
-  --primary-rgb: 15 118 110;
-  --primary-hover: #115e59;
+  /* ===== ĐỒNG BỘ MÀU NHẤN & BỀ MẶT KÍNH MỜ TỐI CHUẨN /TAO-VOUCHER (1HUMAN.AT) ===== */
+  --primary: #ff5722;
+  --primary-rgb: 255 87 34;
+  --primary-hover: #ff6d3d;
   --primary-foreground: #ffffff;
-  --primary-light: #0f766e12;
+  --primary-light: rgba(20, 184, 166, 0.14);
 
-  /* ===== HỆ MÀU BỀ MẶT & CHỮ CHUẨN Y KHOA ===== */
-  --background: #f4f5f7;
-  --background-hover: #e7e9ee;
-  --surface: #ffffff;
-  --surface-hover: #f8f9fb;
-  --surface-overlay: #ffffff;
-  --foreground: #182230;
-  --foreground-rgb: 24 34 48;
-  --muted: #586474;
-  --muted-rgb: 88 100 116;
+  --accent-teal: #14b8a6;
+  --accent-gold: #cfb06c;
 
-  /* ===== VIỀN HAI BẬC (~1.09:1 trang trí & ~1.25:1 ô nhập) ===== */
-  --border: #f2f3f5;
-  --border-strong: #e1e4ea;
-  --border-focus: var(--primary);
-  --ring-focus: rgba(15, 118, 110, 0.14);
+  /* ===== HỆ MÀU BỀ MẶT TỐI SÂU & CHỮ TƯƠNG PHẢN CAO ===== */
+  --background: #090d14;
+  --background-hover: #111827;
+  --surface: #0f172a;
+  --surface-hover: #162035;
+  --surface-overlay: #111a2e;
+  --foreground: #f8fafc;
+  --foreground-rgb: 248 250 252;
+  --muted: #94a3b8;
+  --muted-rgb: 148 163 184;
+
+  /* ===== VIỀN KÍNH MỜ HAI BẬC ===== */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-focus: #ff5722;
+  --ring-focus: rgba(255, 87, 34, 0.25);
 
   /* ===== LỚP TƯƠNG TÁC & ĐỘ NỔI LỚP PHỦ ===== */
-  --item-hover: #f2f4f7;
-  --secondary: #e6e9ef;
-  --secondary-hover: #dadfe7;
-  --button-hover-surface: #eff1f5;
-  --button-hover-page: #e3e6ec;
-  --button-hover: var(--button-hover-page);
+  --item-hover: rgba(255, 255, 255, 0.07);
+  --secondary: rgba(255, 255, 255, 0.08);
+  --secondary-hover: rgba(255, 255, 255, 0.14);
+  --button-hover-surface: rgba(255, 255, 255, 0.1);
+  --button-hover-page: rgba(255, 255, 255, 0.12);
+  --button-hover: var(--button-hover-surface);
 
-  --elevation-popover: 0 10px 15px -3px rgb(15 23 42 / 0.08), 0 4px 6px -4px rgb(15 23 42 / 0.06);
-  --elevation-modal: 0 20px 25px -5px rgb(15 23 42 / 0.12), 0 8px 10px -6px rgb(15 23 42 / 0.08);
-  --shadow-segment-track: inset 0 0 0 1px rgb(15 23 42 / 0.05), inset 0 1px 2px rgb(15 23 42 / 0.04);
-  --shadow-segment-thumb: 0 0 0 1px rgb(15 23 42 / 0.05), 0 1px 2px rgb(15 23 42 / 0.06), 0 2px 6px -2px rgb(15 23 42 / 0.08);
+  --elevation-popover: 0 20px 40px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --elevation-modal: 0 25px 60px -12px rgba(0, 0, 0, 0.8), 0 0 30px rgba(20, 184, 166, 0.08);
+  --shadow-segment-track: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-segment-thumb: 0 4px 12px rgba(0, 0, 0, 0.4);
 
   --radius: 0.75rem;
-}
-
-.bg-surface *,
-.bg-surface-overlay * {
-  --button-hover: var(--button-hover-surface);
-}
-.bg-surface .bg-background *,
-[class~="hover:bg-item-hover"]:hover * {
-  --button-hover: var(--button-hover-page);
 }
 
 @layer base {
@@ -78,10 +71,7 @@
   --scrollbar-thumb: transparent;
 }
 *:hover {
-  --scrollbar-thumb: color-mix(in srgb, var(--foreground) 18%, transparent);
-}
-.is-scrolling {
-  --scrollbar-thumb: color-mix(in srgb, var(--foreground) 30%, transparent);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.18);
 }
 ::-webkit-scrollbar {
   width: 4px;
@@ -95,17 +85,7 @@
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--foreground) 40%, transparent);
-}
-
-@supports not selector(::-webkit-scrollbar) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
-  }
-  *:hover {
-    scrollbar-color: color-mix(in srgb, var(--foreground) 18%, transparent) transparent;
-  }
+  background: rgba(255, 255, 255, 0.32);
 }
 
 .scrollbar-clean {
@@ -115,27 +95,35 @@
   display: none;
 }
 
-/* ===== GIỮ NGUYÊN UTILITY CHO CỔNG TẠO VOUCHER 1HUMAN (/tao-voucher) ===== */
+/* ===== HỆ THỐNG KÍNH MỜ & ÁNH SÁNG ĐỒNG BỘ 100% VỚI /TAO-VOUCHER (1HUMAN.AT) ===== */
 .bg-ambient-mesh {
-  background-image: 
-    radial-gradient(at 15% 15%, rgba(20, 184, 166, 0.12) 0px, transparent 55%),
-    radial-gradient(at 85% 20%, rgba(207, 176, 108, 0.1) 0px, transparent 50%),
-    radial-gradient(at 50% 80%, rgba(14, 116, 144, 0.08) 0px, transparent 60%);
+  background-color: #090d14;
+  background-image:
+    radial-gradient(at 15% 10%, rgba(20, 184, 166, 0.14) 0px, transparent 50%),
+    radial-gradient(at 85% 15%, rgba(255, 87, 34, 0.09) 0px, transparent 48%),
+    radial-gradient(at 50% 85%, rgba(207, 176, 108, 0.08) 0px, transparent 55%);
 }
 
 .glass-panel {
-  background: rgba(15, 23, 42, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.68);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
 .glass-panel-glow {
-  background: rgba(17, 24, 39, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(20, 184, 166, 0.08);
+}
+
+.glass-pill {
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .card-perspective-container {

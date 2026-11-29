@@ -271,9 +271,9 @@ function OneHubRouterShell() {
     );
   }
 
-  // Standard ONE HUB Ecosystem Shell
+  // Standard ONE HUB Ecosystem Shell (Synchronized with /tao-voucher dark glass aesthetic)
   return (
-    <div className="min-h-screen flex flex-col bg-white text-zinc-950 selection:bg-zinc-950 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-ambient-mesh text-slate-100 selection:bg-[#FF5722] selection:text-white">
       <OneHubHeader currentRoute={navState.route} onNavigate={navigateTo} />
 
       <main className="flex-1">

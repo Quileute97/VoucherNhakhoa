@@ -102,7 +102,7 @@ export default function ReceptionDesk({ onNavigateToWebsite, onNavigateToGenerat
   });
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-800 font-sans selection:bg-teal-600 selection:text-white pb-16">
+    <div className="min-h-screen bg-ambient-mesh text-slate-100 font-sans selection:bg-[#FF5722] selection:text-white pb-16 overflow-x-hidden">
       
       {/* Toast Alert */}
       {toastMessage && (
@@ -119,28 +119,28 @@ export default function ReceptionDesk({ onNavigateToWebsite, onNavigateToGenerat
       )}
 
       {/* Header bar cho User Lễ Tân */}
-      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+      <header className="bg-[#0F172A]/90 backdrop-blur-xl border-b border-white/10 sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={onNavigateToWebsite}
-              className="p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+              className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0"
               title="Về Website HH Dental"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
 
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-extrabold text-base sm:text-lg text-slate-900 font-serif uppercase tracking-tight">
+                <span className="font-extrabold text-sm sm:text-lg text-white uppercase tracking-tight truncate">
                   Quầy Tiếp Nhận Lễ Tân
                 </span>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-100 text-teal-800 font-mono">
+                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-500/20 text-teal-300 border border-teal-500/30 font-mono shrink-0">
                   CRM DENTAL
                 </span>
               </div>
-              <p className="text-[11px] text-slate-500 font-medium">
+              <p className="text-[11px] text-slate-400 font-medium truncate">
                 Nha Khoa HH Dental • 251 Vĩnh Viễn, Q.10, TP.HCM
               </p>
             </div>

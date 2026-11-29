@@ -40,23 +40,23 @@ export default function AccountPage({ onNavigate }) {
   };
 
   return (
-    <div className="min-h-[82vh] bg-zinc-50/70 py-10 sm:py-14" data-version={version}>
+    <div className="min-h-[82vh] bg-transparent py-10 sm:py-14" data-version={version}>
       <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
         <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+          <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             ONE HUB Unified Identity
           </span>
-          <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-zinc-950">
+          <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
             Một tài khoản xuyên suốt toàn hệ sinh thái
           </h1>
-          <p className="mt-1 text-sm text-zinc-600">
+          <p className="mt-1 text-sm text-slate-300">
             Đặt lịch từ nhiều doanh nghiệp khác nhau, quản lý mã giới thiệu CTV hoặc vận hành cơ sở trên cùng một định danh.
           </p>
         </div>
 
         {/* Quick Demo Role Switcher for Testing All 7 RBAC Roles */}
-        <section className="rounded-2xl border border-zinc-200/80 bg-white p-5 space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+        <section className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-5 space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
             Chuyển nhanh vai trò kiểm thử (RBAC &amp; Tenant Isolation)
           </p>
           <div className="flex flex-wrap gap-2">
@@ -69,8 +69,8 @@ export default function AccountPage({ onNavigate }) {
                   onClick={() => switchDemoAccount(acc)}
                   className={`inline-flex h-9 items-center rounded-xl px-3.5 text-xs font-medium border outline-none transition-colors ${
                     active
-                      ? 'border-zinc-950 bg-zinc-950 text-white'
-                      : 'border-zinc-200 bg-zinc-50 text-zinc-800 hover:bg-zinc-100'
+                      ? 'border-[#FF5722] bg-white text-slate-950 font-semibold'
+                      : 'border-white/15 bg-black/40 text-slate-200 hover:bg-white/10'
                   }`}
                 >
                   {acc.fullName}
@@ -82,17 +82,17 @@ export default function AccountPage({ onNavigate }) {
 
         {user ? (
           <div className="space-y-6">
-            <section className="rounded-2xl border border-zinc-200/80 bg-white p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <section className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <div className="size-12 rounded-2xl bg-zinc-950 text-white font-bold text-lg flex items-center justify-center shrink-0">
+                <div className="size-12 rounded-2xl bg-white text-slate-950 font-semibold font-bold text-lg flex items-center justify-center shrink-0">
                   {user.fullName?.charAt(0)?.toUpperCase() || 'U'}
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-bold text-zinc-950">{user.fullName}</h2>
+                    <h2 className="text-lg font-bold text-white">{user.fullName}</h2>
                     <CheckCircle2 className="size-4 text-emerald-600" aria-hidden="true" />
                   </div>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-slate-400">
                     {user.email} · Vai trò: <strong>{ROLE_LABELS[user.role] || user.role}</strong>
                   </p>
                 </div>
@@ -103,7 +103,7 @@ export default function AccountPage({ onNavigate }) {
                   <button
                     type="button"
                     onClick={() => onNavigate('partner-portal')}
-                    className="h-9 rounded-xl bg-zinc-950 px-4 text-xs font-medium text-white hover:bg-zinc-800"
+                    className="h-9 rounded-xl bg-white text-slate-950 px-4 text-xs font-medium  hover:bg-slate-200"
                   >
                     Mở Cổng Doanh nghiệp
                   </button>
@@ -112,7 +112,7 @@ export default function AccountPage({ onNavigate }) {
                   <button
                     type="button"
                     onClick={() => onNavigate('collaborator')}
-                    className="h-9 rounded-xl bg-zinc-950 px-4 text-xs font-medium text-white hover:bg-zinc-800"
+                    className="h-9 rounded-xl bg-white text-slate-950 px-4 text-xs font-medium  hover:bg-slate-200"
                   >
                     Mở Bảng CTV
                   </button>
@@ -121,7 +121,7 @@ export default function AccountPage({ onNavigate }) {
                   <button
                     type="button"
                     onClick={() => onNavigate('admin')}
-                    className="h-9 rounded-xl bg-zinc-950 px-4 text-xs font-medium text-white hover:bg-zinc-800"
+                    className="h-9 rounded-xl bg-white text-slate-950 px-4 text-xs font-medium  hover:bg-slate-200"
                   >
                     Mở Quản trị ONE HUB
                   </button>
@@ -129,7 +129,7 @@ export default function AccountPage({ onNavigate }) {
                 <button
                   type="button"
                   onClick={logout}
-                  className="h-9 rounded-xl border border-zinc-200 bg-white px-4 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+                  className="h-9 rounded-xl border border-white/15 bg-[#0F172A]/75 backdrop-blur-xl px-4 text-xs font-medium text-slate-300 hover:bg-black/40"
                 >
                   Đăng xuất
                 </button>
@@ -137,45 +137,45 @@ export default function AccountPage({ onNavigate }) {
             </section>
 
             {/* Unified Bookings Across Multiple Businesses */}
-            <section className="rounded-2xl border border-zinc-200/80 bg-white overflow-hidden">
-              <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
-                <h3 className="text-base font-bold text-zinc-950 flex items-center gap-2">
+            <section className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl overflow-hidden">
+              <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+                <h3 className="text-base font-bold text-white flex items-center gap-2">
                   <Calendar className="size-4" aria-hidden="true" />
                   <span>Lịch hẹn của tôi trên toàn hệ thống ({myBookings.length})</span>
                 </h3>
                 <button
                   type="button"
                   onClick={() => onNavigate('explore')}
-                  className="text-xs font-semibold text-zinc-900 hover:underline"
+                  className="text-xs font-semibold text-slate-100 hover:underline"
                 >
                   + Đặt lịch dịch vụ mới
                 </button>
               </div>
 
               {myBookings.length === 0 ? (
-                <div className="p-8 text-center text-sm text-zinc-500">
+                <div className="p-8 text-center text-sm text-slate-400">
                   Bạn chưa có lịch hẹn nào gắn với tài khoản này. Khám phá các dịch vụ trên ONE HUB để trải nghiệm ngay.
                 </div>
               ) : (
-                <div className="divide-y divide-zinc-100">
+                <div className="divide-y divide-white/10">
                   {myBookings.map((bk) => (
                     <div
                       key={bk.id}
                       className="px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm"
                     >
                       <div>
-                        <p className="font-semibold text-zinc-950">
+                        <p className="font-semibold text-white">
                           {bk.businessName} · {bk.serviceName}
                         </p>
-                        <p className="text-xs text-zinc-500 tabular-nums">
+                        <p className="text-xs text-slate-400 tabular-nums">
                           Mã {bk.bookingCode} · {bk.appointmentTime} ngày {bk.appointmentDate}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="font-semibold text-zinc-900 tabular-nums">
+                        <span className="font-semibold text-slate-100 tabular-nums">
                           {formatVnd(bk.totalAmount)}
                         </span>
-                        <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-700">
+                        <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-slate-300">
                           {bk.status === 'completed' ? 'Hoàn thành' : 'Đã ghi nhận'}
                         </span>
                       </div>
@@ -187,13 +187,13 @@ export default function AccountPage({ onNavigate }) {
           </div>
         ) : (
           /* Login / Register Unified Form */
-          <section className="max-w-md mx-auto rounded-3xl border border-zinc-200/80 bg-white p-6 sm:p-8 space-y-5">
-            <div className="grid grid-cols-2 rounded-xl bg-zinc-100 p-1">
+          <section className="max-w-md mx-auto rounded-3xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-6 sm:p-8 space-y-5">
+            <div className="grid grid-cols-2 rounded-xl bg-white/10 p-1">
               <button
                 type="button"
                 onClick={() => setMode('login')}
                 className={`h-9 rounded-lg text-sm font-medium outline-none transition-colors ${
-                  mode === 'login' ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-600'
+                  mode === 'login' ? 'bg-[#0F172A]/75 backdrop-blur-xl text-white shadow-sm' : 'text-slate-300'
                 }`}
               >
                 Đăng nhập
@@ -202,7 +202,7 @@ export default function AccountPage({ onNavigate }) {
                 type="button"
                 onClick={() => setMode('register')}
                 className={`h-9 rounded-lg text-sm font-medium outline-none transition-colors ${
-                  mode === 'register' ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-600'
+                  mode === 'register' ? 'bg-[#0F172A]/75 backdrop-blur-xl text-white shadow-sm' : 'text-slate-300'
                 }`}
               >
                 Đăng ký mới
@@ -210,7 +210,7 @@ export default function AccountPage({ onNavigate }) {
             </div>
 
             {feedback && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+              <div className="rounded-xl border border-rose-500/40 bg-rose-950/60 p-3 text-xs text-rose-200">
                 {feedback}
               </div>
             )}
@@ -219,29 +219,29 @@ export default function AccountPage({ onNavigate }) {
               {mode === 'register' && (
                 <>
                   <div className="space-y-1">
-                    <label className="block text-sm font-medium text-zinc-900">Họ và tên</label>
+                    <label className="block text-sm font-medium text-slate-100">Họ và tên</label>
                     <input
                       type="text"
                       required
                       value={form.fullName}
                       onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                       placeholder="Nguyễn Văn An"
-                      className="w-full h-10 rounded-xl border border-zinc-200 px-3.5 text-sm outline-none focus:border-zinc-900"
+                      className="w-full h-10 rounded-xl border border-white/15 px-3.5 text-sm outline-none focus:border-[#FF5722]"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-sm font-medium text-zinc-900">Số điện thoại</label>
+                    <label className="block text-sm font-medium text-slate-100">Số điện thoại</label>
                     <input
                       type="tel"
                       required
                       value={form.phone}
                       onChange={(e) => setForm({ ...form, phone: e.target.value })}
                       placeholder="0912 345 678"
-                      className="w-full h-10 rounded-xl border border-zinc-200 px-3.5 text-sm tabular-nums outline-none focus:border-zinc-900"
+                      className="w-full h-10 rounded-xl border border-white/15 px-3.5 text-sm tabular-nums outline-none focus:border-[#FF5722]"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-sm font-medium text-zinc-900">Loại tài khoản</label>
+                    <label className="block text-sm font-medium text-slate-100">Loại tài khoản</label>
                     <div className="grid grid-cols-3 gap-1.5 text-xs">
                       {[
                         { id: 'customer', label: 'Khách hàng' },
@@ -254,8 +254,8 @@ export default function AccountPage({ onNavigate }) {
                           onClick={() => setForm({ ...form, role: r.id })}
                           className={`h-9 rounded-xl border font-medium ${
                             form.role === r.id
-                              ? 'border-zinc-950 bg-zinc-950 text-white'
-                              : 'border-zinc-200 bg-white text-zinc-700'
+                              ? 'border-[#FF5722] bg-white text-slate-950 font-semibold'
+                              : 'border-white/15 bg-[#0F172A]/75 backdrop-blur-xl text-slate-300'
                           }`}
                         >
                           {r.label}
@@ -267,19 +267,19 @@ export default function AccountPage({ onNavigate }) {
               )}
 
               <div className="space-y-1">
-                <label className="block text-sm font-medium text-zinc-900">Email</label>
+                <label className="block text-sm font-medium text-slate-100">Email</label>
                 <input
                   type="email"
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="ban@onehub.vn"
-                  className="w-full h-10 rounded-xl border border-zinc-200 px-3.5 text-sm outline-none focus:border-zinc-900"
+                  className="w-full h-10 rounded-xl border border-white/15 px-3.5 text-sm outline-none focus:border-[#FF5722]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-sm font-medium text-zinc-900">Mật khẩu</label>
+                <label className="block text-sm font-medium text-slate-100">Mật khẩu</label>
                 <input
                   type="password"
                   required
@@ -287,13 +287,13 @@ export default function AccountPage({ onNavigate }) {
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   placeholder="Tối thiểu 6 ký tự"
-                  className="w-full h-10 rounded-xl border border-zinc-200 px-3.5 text-sm outline-none focus:border-zinc-900"
+                  className="w-full h-10 rounded-xl border border-white/15 px-3.5 text-sm outline-none focus:border-[#FF5722]"
                 />
               </div>
 
               <button
                 type="submit"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white hover:bg-zinc-800 outline-none"
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white text-slate-950 px-5 py-2.5 text-sm font-semibold  hover:bg-slate-200 outline-none"
               >
                 <User className="size-4" aria-hidden="true" />
                 <span>{mode === 'login' ? 'Đăng nhập ONE HUB' : 'Tạo tài khoản thống nhất'}</span>

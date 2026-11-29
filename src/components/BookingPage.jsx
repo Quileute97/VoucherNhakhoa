@@ -609,7 +609,7 @@ export default function BookingPage({
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col">
+    <div className="min-h-screen bg-ambient-mesh text-foreground flex flex-col">
       {/* Header gọn đồng bộ thương hiệu HH Dental */}
       <header className="sticky top-0 z-40 bg-surface border-b border-border">
         <div className="max-w-[880px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -685,13 +685,13 @@ export default function BookingPage({
                     </span>
                   </div>
 
-                  <div className="p-2.5 bg-surface rounded-xl border border-border shrink-0 self-start sm:self-center">
+                  <div className="p-2.5 bg-white rounded-xl border border-white/20 shrink-0 self-start sm:self-center">
                     <QRCodeSVG
                       value={`HH-CHECKIN:${bookingSuccess.bookingCode}:${formData.phone}`}
                       size={88}
                       level="M"
                     />
-                    <span className="mt-1.5 block text-xs font-mono text-center text-muted font-medium">
+                    <span className="mt-1.5 block text-xs font-mono text-center text-slate-700 font-semibold">
                       QR CHECK-IN
                     </span>
                   </div>

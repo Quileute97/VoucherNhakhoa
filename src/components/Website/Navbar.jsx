@@ -119,7 +119,7 @@ export default function Navbar({ currentRoute, onNavigate, onBookService }) {
             <img
               src="/hhdental/logo.webp"
               alt="Nha khoa HH Dental"
-              className="h-9 sm:h-10 w-auto object-contain shrink-0"
+              className="h-9 sm:h-10 w-auto object-contain shrink-0 brightness-0 invert"
               onError={(e) => {
                 e.target.src = '/logo.png';
               }}

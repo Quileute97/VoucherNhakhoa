@@ -59,8 +59,8 @@ const PARTNER_PILLARS = [
     icon: QrCode,
     title: 'Quản lý mã giới thiệu & QR',
     desc: 'Tạo đường dẫn đặt lịch và thẻ QR cá nhân hoá, bảo toàn ghi nhận nguồn khách hàng.',
-    actionLabel: 'Tạo link & mã QR',
-    targetRoute: 'collaborator',
+    actionLabel: 'Tạo thẻ QR 4K',
+    targetRoute: 'generator',
   },
   {
     icon: TrendingUp,
@@ -76,23 +76,34 @@ export default function OneHubHome({ onNavigate }) {
   const featuredBusinesses = businesses.filter((b) => b.isFeatured).slice(0, 6);
 
   return (
-    <div className="bg-white text-zinc-950">
-      {/* B. HERO SECTION — Premium Minimalist ONE HUB Visual Concept */}
-      <section className="border-b border-zinc-200/80 bg-white py-14 sm:py-20 lg:py-24">
-        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
+    <div className="text-slate-100">
+      {/* B. HERO SECTION — Moody Glass Luxury Workspace đồng bộ 100% với /tao-voucher */}
+      <section className="relative overflow-hidden border-b border-white/10 py-14 sm:py-20 lg:py-24">
+        <div
+          className="absolute inset-0 bg-cover bg-center z-0"
+          style={{
+            backgroundImage: "url('/desk-bg.jpg')",
+            filter: 'brightness(0.28) contrast(1.15) saturate(1.1)',
+            transform: 'scale(1.04)',
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#090D14] via-[#090D14]/75 to-black/75 z-0 backdrop-blur-[6px]" />
+
+        <div className="relative z-10 max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-7 flex flex-col items-start">
-              <span className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-zinc-800">
+              <span className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/15 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-teal-300 backdrop-blur-md">
+                <span className="size-1.5 rounded-full bg-[#FF5722]" aria-hidden="true" />
                 <span>ONE HUB DIGITAL ECOSYSTEM</span>
               </span>
 
-              <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight text-zinc-950 leading-[1.1] text-balance">
+              <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight text-white leading-[1.1] text-balance">
                 Một điểm chạm.
                 <br />
                 Mọi trải nghiệm.
               </h1>
 
-              <p className="mt-5 text-base sm:text-lg text-zinc-600 leading-relaxed max-w-xl text-pretty">
+              <p className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl text-pretty">
                 Khám phá dịch vụ – Kết nối cộng đồng – Đặt lịch dễ dàng. Hệ sinh thái hợp nhất kết nối khách hàng, doanh nghiệp uy tín và mạng lưới cộng tác viên trên một nền tảng duy nhất.
               </p>
 
@@ -100,7 +111,7 @@ export default function OneHubHome({ onNavigate }) {
                 <button
                   type="button"
                   onClick={() => onNavigate('explore')}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-zinc-950 px-6 py-3 text-sm font-semibold text-white whitespace-nowrap outline-none hover:bg-zinc-800 transition-colors"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-slate-950 whitespace-nowrap outline-none hover:bg-slate-200 transition-all shadow-xl"
                 >
                   <span>Khám phá dịch vụ</span>
                   <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
@@ -109,37 +120,39 @@ export default function OneHubHome({ onNavigate }) {
                 <button
                   type="button"
                   onClick={() => onNavigate('partner-portal')}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-6 py-3 text-sm font-semibold text-zinc-900 whitespace-nowrap outline-none hover:bg-zinc-50 transition-colors"
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 backdrop-blur-md px-6 py-3 text-sm font-semibold text-white whitespace-nowrap outline-none hover:bg-white/20 transition-colors"
                 >
                   <span>Trở thành đối tác</span>
                 </button>
               </div>
 
-              {/* Quick Ecosystem Metrics */}
-              <div className="mt-10 pt-6 border-t border-zinc-100 grid grid-cols-3 gap-6 w-full max-w-lg">
+              {/* 5-segment progress aesthetic strip inspired by /tao-voucher */}
+              <div className="mt-10 pt-6 border-t border-white/10 grid grid-cols-3 gap-6 w-full max-w-lg">
                 <div>
-                  <span className="block text-2xl font-bold text-zinc-950 tabular-nums">
+                  <span className="block text-2xl font-bold text-white tabular-nums font-mono">
                     {categories.length}
                   </span>
-                  <span className="mt-0.5 block text-xs text-zinc-500">Lĩnh vực dịch vụ</span>
+                  <span className="mt-0.5 block text-xs text-slate-400">Chuyên ngành</span>
                 </div>
                 <div>
-                  <span className="block text-2xl font-bold text-zinc-950 tabular-nums">
+                  <span className="block text-2xl font-bold text-white tabular-nums font-mono">
                     {businesses.length}+
                   </span>
-                  <span className="mt-0.5 block text-xs text-zinc-500">Thương hiệu xác thực</span>
+                  <span className="mt-0.5 block text-xs text-slate-400">Đối tác xác thực</span>
                 </div>
                 <div>
-                  <span className="block text-2xl font-bold text-zinc-950 tabular-nums">1 ID</span>
-                  <span className="mt-0.5 block text-xs text-zinc-500">Tài khoản xuyên suốt</span>
+                  <span className="block text-2xl font-bold text-[#FF5722] tabular-nums font-mono">
+                    1 ID
+                  </span>
+                  <span className="mt-0.5 block text-xs text-slate-400">Tài khoản thống nhất</span>
                 </div>
               </div>
             </div>
 
-            {/* Right Visual Showcase: Flagship Dental Care + Ecosystem Preview */}
+            {/* Right Glassmorphic Flagship Showcase */}
             <div className="lg:col-span-5">
-              <div className="rounded-3xl border border-zinc-200/90 bg-zinc-50 p-4 sm:p-5 space-y-4">
-                <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden bg-zinc-200">
+              <div className="glass-panel-glow rounded-3xl p-4 sm:p-5 space-y-4">
+                <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden bg-slate-900 border border-white/10">
                   <img
                     src="/hhdental/hero-implant.webp"
                     alt="ONE HUB Flagship Dental Care"
@@ -147,16 +160,16 @@ export default function OneHubHome({ onNavigate }) {
                   />
                 </div>
 
-                <div className="rounded-2xl border border-zinc-200/80 bg-white p-4 flex items-center justify-between gap-3">
+                <div className="rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md p-4 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-teal-700">
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-300">
                       <Stethoscope className="size-3.5 shrink-0" aria-hidden="true" />
                       <span>Chuyên mục tiêu điểm · Dental Care</span>
                     </div>
-                    <p className="mt-0.5 text-sm font-bold text-zinc-950 truncate">
+                    <p className="mt-0.5 text-sm font-bold text-white truncate">
                       Nha Khoa HH Dental · Tích hợp CRM trực tiếp
                     </p>
-                    <p className="text-xs text-zinc-500 truncate">
+                    <p className="text-xs text-slate-400 truncate">
                       Khám tổng quát &amp; chụp phim CT 3D 0đ · Quận 10, TP.HCM
                     </p>
                   </div>
@@ -164,7 +177,7 @@ export default function OneHubHome({ onNavigate }) {
                   <button
                     type="button"
                     onClick={() => onNavigate('dental-vertical')}
-                    className="inline-flex min-h-10 items-center justify-center rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap outline-none hover:bg-zinc-800 transition-colors shrink-0"
+                    className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#FF5722] px-4 py-2 text-xs font-bold text-white whitespace-nowrap outline-none hover:bg-[#ff6d3d] transition-colors shrink-0 shadow-lg"
                   >
                     Vào chuyên trang
                   </button>
@@ -176,25 +189,25 @@ export default function OneHubHome({ onNavigate }) {
       </section>
 
       {/* C. SERVICE CATEGORIES (5 Configurable Verticals) */}
-      <section className="py-16 sm:py-20 bg-zinc-50/70 border-b border-zinc-200/80">
+      <section className="py-16 sm:py-20 border-b border-white/10">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-teal-400">
                 Hệ sinh thái đa ngành
               </p>
-              <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-zinc-950 text-balance">
-                Khám phá danh mục dịch vụ trên ONE HUB
+              <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white text-balance">
+                Khám phá 5 chuyên trang dịch vụ trên ONE HUB
               </h2>
-              <p className="mt-2 text-sm sm:text-base text-zinc-600 text-pretty">
-                Từ chăm sóc sức khoẻ nha khoa, kiểm soát cân nặng đến không gian sáng tạo âm nhạc và đào tạo doanh nghiệp.
+              <p className="mt-2 text-sm sm:text-base text-slate-400 text-pretty">
+                Bấm vào bất kỳ ngành nào để mở chuyên trang riêng đầy đủ bảng giá, quy trình và đặt lịch trực tiếp.
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => onNavigate('explore')}
-              className="inline-flex min-h-10 w-fit items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-900 whitespace-nowrap outline-none hover:bg-zinc-50 transition-colors shrink-0"
+              className="inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap outline-none hover:bg-white/15 transition-colors shrink-0"
             >
               <span>Xem tất cả dịch vụ</span>
               <ArrowRight className="size-4" aria-hidden="true" />
@@ -209,17 +222,17 @@ export default function OneHubHome({ onNavigate }) {
       </section>
 
       {/* D. FEATURED BUSINESSES */}
-      <section className="py-16 sm:py-20 bg-white border-b border-zinc-200/80">
+      <section className="py-16 sm:py-20 border-b border-white/10 bg-black/20">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
                 Đối tác tiêu biểu
               </p>
-              <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-zinc-950 text-balance">
+              <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white text-balance">
                 Thương hiệu &amp; Cơ sở dịch vụ nổi bật
               </h2>
-              <p className="mt-2 text-sm sm:text-base text-zinc-600 text-pretty">
+              <p className="mt-2 text-sm sm:text-base text-slate-400 text-pretty">
                 Các đơn vị đã xác thực pháp lý, công khai bảng giá dịch vụ và sẵn sàng nhận lịch hẹn trực tuyến.
               </p>
             </div>
@@ -227,10 +240,10 @@ export default function OneHubHome({ onNavigate }) {
             <button
               type="button"
               onClick={() => onNavigate('dental-vertical')}
-              className="inline-flex min-h-10 w-fit items-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-900 whitespace-nowrap outline-none hover:bg-zinc-50 transition-colors shrink-0"
+              className="inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/15 px-4 py-2 text-xs font-semibold text-teal-300 whitespace-nowrap outline-none hover:bg-teal-500/25 transition-colors shrink-0"
             >
-              <ShieldCheck className="size-4 text-teal-700" aria-hidden="true" />
-              <span>Xem chuyên trang Nha Khoa HH Dental</span>
+              <ShieldCheck className="size-4" aria-hidden="true" />
+              <span>Chuyên trang Nha Khoa HH Dental</span>
             </button>
           </div>
 
@@ -258,16 +271,16 @@ export default function OneHubHome({ onNavigate }) {
       </section>
 
       {/* E. HOW ONE HUB WORKS (5 Steps) */}
-      <section id="ve-onehub" className="py-16 sm:py-20 bg-zinc-50/70 border-b border-zinc-200/80">
+      <section id="ve-onehub" className="py-16 sm:py-20 border-b border-white/10">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
           <div className="max-w-2xl mb-10">
-            <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+            <p className="text-xs font-semibold uppercase tracking-wider text-teal-400">
               Quy trình vận hành
             </p>
-            <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-zinc-950 text-balance">
+            <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white text-balance">
               ONE HUB hoạt động như thế nào?
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-zinc-600">
+            <p className="mt-2 text-sm sm:text-base text-slate-400">
               Năm bước liền mạch từ lúc tìm kiếm dịch vụ đến khi hoàn tất trải nghiệm và kết nối cộng đồng.
             </p>
           </div>
@@ -276,15 +289,20 @@ export default function OneHubHome({ onNavigate }) {
             {HOW_IT_WORKS_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl border border-zinc-200/80 bg-white p-5 flex flex-col gap-2"
+                className="glass-panel rounded-2xl p-5 flex flex-col gap-2.5"
               >
-                <span className="font-mono text-xs font-bold text-zinc-400 tabular-nums">
-                  BƯỚC {item.step}
-                </span>
-                <h3 className="text-base font-semibold text-zinc-950">
+                <div className="flex items-center gap-2">
+                  <span className="size-6 rounded-full bg-white text-slate-950 font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                    {item.step}
+                  </span>
+                  <div className="h-1 flex-1 rounded-full bg-white/10 overflow-hidden">
+                    <div className="h-full w-1/2 rounded-full bg-[#FF5722]" />
+                  </div>
+                </div>
+                <h3 className="text-base font-semibold text-white">
                   {item.title}
                 </h3>
-                <p className="text-sm text-zinc-600 leading-relaxed line-clamp-3 text-pretty">
+                <p className="text-sm text-slate-400 leading-relaxed line-clamp-3 text-pretty">
                   {item.desc}
                 </p>
               </div>
@@ -294,17 +312,17 @@ export default function OneHubHome({ onNavigate }) {
       </section>
 
       {/* F. PARTNER & COLLABORATOR SECTION */}
-      <section className="py-16 sm:py-20 bg-white">
+      <section className="py-16 sm:py-20">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
-          <div className="rounded-3xl border border-zinc-200 bg-zinc-950 text-white p-6 sm:p-10 lg:p-12">
+          <div className="glass-panel-glow rounded-3xl p-6 sm:p-10 lg:p-12">
             <div className="max-w-2xl">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#FF5722]">
                 Hợp tác tăng trưởng bền vững
               </span>
               <h2 className="mt-2 text-2xl sm:text-3xl font-bold text-white text-balance">
                 Mở rộng doanh thu cùng mạng lưới Doanh nghiệp &amp; Cộng tác viên ONE HUB
               </h2>
-              <p className="mt-2.5 text-sm sm:text-base text-zinc-300 leading-relaxed text-pretty">
+              <p className="mt-2.5 text-sm sm:text-base text-slate-300 leading-relaxed text-pretty">
                 Kiến trúc đa doanh nghiệp phân tách dữ liệu độc lập, ghi nhận nguồn giới thiệu xuyên suốt và tự động tính toán hoa hồng minh bạch.
               </p>
             </div>
@@ -315,16 +333,16 @@ export default function OneHubHome({ onNavigate }) {
                 return (
                   <div
                     key={pillar.title}
-                    className="rounded-2xl border border-white/10 bg-white/[0.04] p-5 flex flex-col justify-between gap-5"
+                    className="rounded-2xl border border-white/10 bg-black/35 p-5 flex flex-col justify-between gap-5"
                   >
                     <div>
-                      <div className="size-9 rounded-xl bg-white/10 text-white flex items-center justify-center mb-3">
+                      <div className="size-9 rounded-xl bg-white/10 text-teal-300 border border-white/10 flex items-center justify-center mb-3">
                         <IconComp className="size-4" aria-hidden="true" />
                       </div>
                       <h3 className="text-base font-semibold text-white">
                         {pillar.title}
                       </h3>
-                      <p className="mt-1.5 text-sm text-zinc-300 leading-relaxed line-clamp-3 text-pretty">
+                      <p className="mt-1.5 text-sm text-slate-400 leading-relaxed line-clamp-3 text-pretty">
                         {pillar.desc}
                       </p>
                     </div>
@@ -332,7 +350,7 @@ export default function OneHubHome({ onNavigate }) {
                     <button
                       type="button"
                       onClick={() => onNavigate(pillar.targetRoute)}
-                      className="inline-flex min-h-9 w-fit items-center gap-1.5 text-xs font-semibold text-white hover:text-zinc-300 outline-none whitespace-nowrap"
+                      className="inline-flex min-h-9 w-fit items-center gap-1.5 text-xs font-semibold text-white hover:text-[#FF5722] outline-none whitespace-nowrap transition-colors"
                     >
                       <span>{pillar.actionLabel}</span>
                       <ArrowRight className="size-3.5" aria-hidden="true" />
