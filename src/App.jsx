@@ -72,7 +72,7 @@ function parseLocationToRoute() {
 }
 
 function OneHubRouterShell() {
-  const { activeRefCode, setActiveRefCode, refreshEcosystem } = useOneHub();
+  const { categories, activeRefCode, setActiveRefCode, refreshEcosystem } = useOneHub();
   const [navState, setNavState] = useState(() => parseLocationToRoute());
 
   useEffect(() => {
@@ -173,18 +173,36 @@ function OneHubRouterShell() {
   if (navState.route === 'dental-vertical') {
     return (
       <div>
-        <div className="bg-zinc-950 text-white text-xs py-2 px-4 sm:px-6 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => navigateTo('home')}
-            className="inline-flex items-center gap-1.5 font-medium text-white hover:text-zinc-300 outline-none"
-          >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />
-            <span>Quay về nền tảng ONE HUB</span>
-          </button>
-          <span className="text-zinc-400 truncate">
-            ONE HUB · Chuyên trang đối tác tiêu điểm Dental Care
-          </span>
+        <div className="bg-zinc-950 text-white text-xs border-b border-white/10">
+          <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 py-2 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => navigateTo('home')}
+              className="inline-flex items-center gap-1.5 font-medium text-white hover:text-zinc-300 whitespace-nowrap outline-none shrink-0"
+            >
+              <ArrowLeft className="size-3.5" aria-hidden="true" />
+              <span>Quay về ONE HUB</span>
+            </button>
+            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-clean">
+              {categories.map((cat) => {
+                const isCurrent = cat.slug === 'dental-care';
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => navigateTo('category-vertical', { category: cat.slug })}
+                    className={`inline-flex h-7 shrink-0 items-center rounded-full px-3 text-xs font-medium whitespace-nowrap outline-none transition-colors ${
+                      isCurrent
+                        ? 'bg-white text-zinc-950'
+                        : 'bg-white/10 text-zinc-300 hover:bg-white/20 hover:text-white'
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         <MainLanding
@@ -192,6 +210,16 @@ function OneHubRouterShell() {
           onBookService={(srvName) => navigateTo('booking', { service: srvName })}
         />
       </div>
+    );
+  }
+
+  if (navState.route === 'category-vertical') {
+    return (
+      <CategoryVerticalPage
+        categorySlug={navState.category}
+        initialServiceId={navState.serviceId}
+        onNavigate={navigateTo}
+      />
     );
   }
 
@@ -237,13 +265,6 @@ function OneHubRouterShell() {
         {navState.route === 'home' && <OneHubHome onNavigate={navigateTo} />}
         {navState.route === 'explore' && (
           <ExplorePage initialCategory={navState.category} onNavigate={navigateTo} />
-        )}
-        {navState.route === 'category-vertical' && (
-          <CategoryVerticalPage
-            categorySlug={navState.category}
-            initialServiceId={navState.serviceId}
-            onNavigate={navigateTo}
-          />
         )}
         {navState.route === 'business-profile' && (
           <BusinessProfilePage
