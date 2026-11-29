@@ -89,6 +89,7 @@ function OneHubRouterShell() {
       const parsed = parseLocationToRoute();
       setNavState(parsed);
       if (parsed.ref) setActiveRefCode(parsed.ref);
+      window.scrollTo({ top: 0, behavior: 'auto' });
     };
     window.addEventListener('popstate', onPop);
     window.addEventListener('hashchange', onPop);
@@ -154,7 +155,8 @@ function OneHubRouterShell() {
 
       setNavState({
         route:
-          resolvedRoute === 'category-vertical' && nextCategory === 'dental-care'
+          resolvedRoute === 'category-vertical' &&
+          (nextCategory === 'dental-care' || nextCategory === 'nha-khoa')
             ? 'dental-vertical'
             : resolvedRoute,
         slug: nextSlug,

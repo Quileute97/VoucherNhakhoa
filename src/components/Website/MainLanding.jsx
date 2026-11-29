@@ -31,6 +31,14 @@ export default function MainLanding({ onNavigate }) {
     }
   };
 
+  const handleNavOrScroll = (targetRoute) => {
+    if (targetRoute === 'booking') {
+      handleBookNow('Khám tổng quát & Chụp X-Quang 0đ');
+      return;
+    }
+    if (onNavigate) onNavigate(targetRoute);
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground pb-16 md:pb-0">
       <main>
