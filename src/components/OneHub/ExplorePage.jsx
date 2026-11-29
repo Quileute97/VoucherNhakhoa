@@ -156,28 +156,28 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
           </div>
         )}
 
-        {selectedCategory === 'dental-care' && (
-          <div className="rounded-2xl border border-teal-800/20 bg-[#072b28] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        {activeCategoryObj && (
+          <div className="rounded-2xl border border-zinc-200 bg-zinc-950 text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-300">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">
                 <Stethoscope className="size-4" aria-hidden="true" />
-                <span>Chuyên khoa mũi nhọn · ONE HUB Dental Care</span>
+                <span>Chuyên trang riêng · ONE HUB {activeCategoryObj.name}</span>
               </div>
               <h2 className="text-lg font-bold text-white">
-                Trải nghiệm chuyên trang Nha Khoa HH Dental chuẩn Sở Y Tế
+                Mở chuyên trang {activeCategoryObj.name} ({activeCategoryObj.nameVi})
               </h2>
-              <p className="text-xs sm:text-sm text-teal-100">
-                Xem đầy đủ công nghệ CT Cone Beam 3D, bảng giá 8 nhóm điều trị và kết nối trực tiếp hệ thống Lễ tân CRM.
+              <p className="text-xs sm:text-sm text-zinc-300">
+                Xem đầy đủ bảng giá, quy trình trải nghiệm và đặt lịch trực tiếp ngay bên trong chuyên trang.
               </p>
             </div>
 
             <div className="flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
-                onClick={() => onNavigate('dental-vertical')}
+                onClick={() => onNavigate('category-vertical', { category: activeCategoryObj.slug })}
                 className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-zinc-950 whitespace-nowrap outline-none hover:bg-zinc-100 transition-colors"
               >
-                <span>Mở chuyên trang Nha khoa</span>
+                <span>Mở chuyên trang {activeCategoryObj.name}</span>
                 <ArrowRight className="size-4" aria-hidden="true" />
               </button>
             </div>

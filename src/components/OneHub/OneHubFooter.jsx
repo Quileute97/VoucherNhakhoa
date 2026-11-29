@@ -41,7 +41,7 @@ export default function OneHubFooter({ onNavigate }) {
                 <li key={cat.id}>
                   <button
                     type="button"
-                    onClick={() => onNavigate('explore', { category: cat.slug })}
+                    onClick={() => onNavigate('category-vertical', { category: cat.slug })}
                     className="flex min-h-9 w-full items-center rounded-lg px-2 -mx-2 hover:bg-white/5 hover:text-white text-left outline-none transition-colors whitespace-nowrap"
                   >
                     {cat.name}

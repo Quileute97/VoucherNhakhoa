@@ -203,7 +203,7 @@ export default function OneHubHome({ onNavigate }) {
 
           <CategoryGrid
             categories={categories}
-            onSelectCategory={(cat) => onNavigate('explore', { category: cat.slug })}
+            onSelectCategory={(cat) => onNavigate('category-vertical', { category: cat.slug })}
           />
         </div>
       </section>

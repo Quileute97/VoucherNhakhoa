@@ -73,7 +73,7 @@ export default function CategoryGrid({ categories = [], onSelectCategory }) {
               onClick={() => onSelectCategory && onSelectCategory(cat)}
               className="inline-flex min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-900 whitespace-nowrap outline-none hover:bg-zinc-50 transition-colors"
             >
-              <span>Khám phá</span>
+              <span>Mở chuyên trang</span>
               <ArrowUpRight className="size-4 text-zinc-500 shrink-0" aria-hidden="true" />
             </button>
           </div>

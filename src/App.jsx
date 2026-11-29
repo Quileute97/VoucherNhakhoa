@@ -5,6 +5,7 @@ import OneHubHeader from './components/OneHub/OneHubHeader.jsx';
 import OneHubFooter from './components/OneHub/OneHubFooter.jsx';
 import OneHubHome from './components/OneHub/OneHubHome.jsx';
 import ExplorePage from './components/OneHub/ExplorePage.jsx';
+import CategoryVerticalPage from './components/OneHub/CategoryVerticalPage.jsx';
 import BusinessProfilePage from './components/OneHub/BusinessProfilePage.jsx';
 import PartnerDashboard from './components/OneHub/PartnerDashboard.jsx';
 import CollaboratorDashboard from './components/OneHub/CollaboratorDashboard.jsx';
@@ -28,6 +29,13 @@ function parseLocationToRoute() {
   const category = params.get('category') || 'all';
   const serviceId = params.get('serviceId') || '';
 
+  if (pathname.startsWith('/chuyen-muc/')) {
+    const catSlug = pathname.replace('/chuyen-muc/', '').split('/')[0] || 'dental-care';
+    if (catSlug === 'dental-care') {
+      return { route: 'dental-vertical', slug: 'hh-dental', category: 'dental-care', ref, service, serviceId };
+    }
+    return { route: 'category-vertical', slug: '', category: catSlug, ref, service, serviceId };
+  }
   if (pathname.startsWith('/doanh-nghiep/')) {
     const slug = pathname.replace('/doanh-nghiep/', '').split('/')[0] || 'hh-dental';
     return { route: 'business-profile', slug, category, ref, service, serviceId };
@@ -105,7 +113,15 @@ function OneHubRouterShell() {
       const qs = new URLSearchParams();
       if (nextRef) qs.set('ref', nextRef);
 
-      if (resolvedRoute === 'explore') {
+      if (resolvedRoute === 'category-vertical') {
+        if (nextCategory === 'dental-care') {
+          path = qs.toString() ? `/nha-khoa?${qs.toString()}` : '/nha-khoa';
+        } else {
+          path = qs.toString()
+            ? `/chuyen-muc/${nextCategory}?${qs.toString()}`
+            : `/chuyen-muc/${nextCategory}`;
+        }
+      } else if (resolvedRoute === 'explore') {
         if (nextCategory && nextCategory !== 'all') qs.set('category', nextCategory);
         path = qs.toString() ? `/kham-pha?${qs.toString()}` : '/kham-pha';
       } else if (resolvedRoute === 'business-profile') {
@@ -135,7 +151,10 @@ function OneHubRouterShell() {
       }
 
       setNavState({
-        route: resolvedRoute,
+        route:
+          resolvedRoute === 'category-vertical' && nextCategory === 'dental-care'
+            ? 'dental-vertical'
+            : resolvedRoute,
         slug: nextSlug,
         category: nextCategory,
         ref: nextRef,
@@ -218,6 +237,13 @@ function OneHubRouterShell() {
         {navState.route === 'home' && <OneHubHome onNavigate={navigateTo} />}
         {navState.route === 'explore' && (
           <ExplorePage initialCategory={navState.category} onNavigate={navigateTo} />
+        )}
+        {navState.route === 'category-vertical' && (
+          <CategoryVerticalPage
+            categorySlug={navState.category}
+            initialServiceId={navState.serviceId}
+            onNavigate={navigateTo}
+          />
         )}
         {navState.route === 'business-profile' && (
           <BusinessProfilePage
