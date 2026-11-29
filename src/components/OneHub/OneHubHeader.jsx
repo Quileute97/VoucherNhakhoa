@@ -4,18 +4,19 @@ import {
   X,
   User,
   ChevronDown,
-  Building2,
-  Share2,
   Shield,
   LogOut,
-  Stethoscope,
 } from 'lucide-react';
 import { useOneHub } from '../../context/OneHubContext.jsx';
 import { ROLE_LABELS } from '../../data/onehubSeed.js';
 import OneHubLogo from './shared/OneHubLogo.jsx';
 
-export default function OneHubHeader({ currentRoute, onNavigate }) {
-  const { user, logout } = useOneHub();
+export default function OneHubHeader({
+  currentRoute,
+  activeCategorySlug = '',
+  onNavigate,
+}) {
+  const { user, logout, categories } = useOneHub();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const menuRef = useRef(null);
@@ -44,23 +45,9 @@ export default function OneHubHeader({ currentRoute, onNavigate }) {
     onNavigate(route, options);
   };
 
-  const scrollOrGoHome = (hash) => {
-    setMobileOpen(false);
-    if (currentRoute === 'home') {
-      const el = document.querySelector(hash);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      onNavigate('home');
-      setTimeout(() => {
-        const el = document.querySelector(hash);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 90);
-    }
-  };
-
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-[#090D14]/80 backdrop-blur-xl border-b border-white/10">
+      <header className="sticky top-0 z-40 w-full bg-[#090D14]/85 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 h-16 flex items-center justify-between gap-3">
           {/* ONE HUB Brand Identity */}
           <a
@@ -69,52 +56,71 @@ export default function OneHubHeader({ currentRoute, onNavigate }) {
               e.preventDefault();
               go('home');
             }}
-            className="flex items-center gap-2.5 outline-none min-w-0"
+            className="flex items-center gap-2.5 outline-none min-w-0 shrink-0"
           >
-            <OneHubLogo variant="light" size={38} />
+            <OneHubLogo variant="light" size={36} />
             <div className="min-w-0">
               <span className="block text-sm font-extrabold tracking-tight text-white truncate">
                 ONE HUB
               </span>
-              <span className="hidden sm:block text-xs text-white/55 truncate">
+              <span className="hidden 2xl:block text-xs text-white/55 truncate">
                 Một điểm chạm. Mọi trải nghiệm.
               </span>
             </div>
           </a>
 
-          {/* Primary Navigation (1Human Dark Pill Style) */}
-          <nav aria-label="Điều hướng ONE HUB" className="hidden lg:flex items-center gap-1 glass-pill rounded-full p-1">
-            {[
-              { id: 'home', label: 'Trang chủ', onClick: () => go('home') },
-              { id: 'explore', label: 'Khám phá dịch vụ', onClick: () => go('explore') },
-              { id: 'about', label: 'Về chúng tôi', onClick: () => scrollOrGoHome('#ve-onehub') },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={item.onClick}
-                className={`h-8 px-3.5 rounded-full text-xs font-semibold whitespace-nowrap outline-none transition-all ${
-                  currentRoute === item.id
-                    ? 'bg-white text-slate-950 shadow-sm'
-                    : 'text-white/70 hover:text-white hover:bg-white/10'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
+          {/* Single Unified Navigation (Trang chủ + 5 Chuyên mục + Khám phá) */}
+          <nav
+            aria-label="Điều hướng ONE HUB"
+            className="hidden lg:flex items-center gap-1 glass-pill rounded-full p-1 overflow-x-auto scrollbar-clean"
+          >
+            <button
+              type="button"
+              onClick={() => go('home')}
+              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${
+                currentRoute === 'home'
+                  ? 'bg-white text-slate-950 shadow-sm'
+                  : 'text-white/75 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              Trang chủ
+            </button>
+
+            {categories.map((cat) => {
+              const isCatActive =
+                (currentRoute === 'dental-vertical' && cat.slug === 'dental-care') ||
+                (currentRoute === 'category-vertical' && activeCategorySlug === cat.slug);
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => go('category-vertical', { category: cat.slug })}
+                  className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${
+                    isCatActive
+                      ? 'bg-white text-slate-950 shadow-sm'
+                      : 'text-white/75 hover:text-white hover:bg-white/10'
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              onClick={() => go('explore')}
+              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${
+                currentRoute === 'explore'
+                  ? 'bg-white text-slate-950 shadow-sm'
+                  : 'text-white/75 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              Khám phá
+            </button>
           </nav>
 
           {/* Right Action Bar */}
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => go('dental-vertical')}
-              className="hidden xl:inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/15 px-3.5 py-1.5 text-xs font-semibold text-teal-300 whitespace-nowrap outline-none hover:bg-teal-500/25 transition-colors"
-            >
-              <Stethoscope className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>Dental Care</span>
-            </button>
-
             {user ? (
               <div ref={menuRef} className="relative">
                 <button
@@ -256,22 +262,68 @@ export default function OneHubHeader({ currentRoute, onNavigate }) {
           </div>
 
           <div className="flex-1 overflow-y-auto p-3 flex flex-col gap-1">
-            {[
-              { label: 'Trang chủ', onClick: () => go('home') },
-              { label: 'Khám phá dịch vụ', onClick: () => go('explore') },
-              { label: 'Chuyên trang Dental Care (/nha-khoa)', onClick: () => go('dental-vertical') },
-              { label: 'Tài khoản & Phân quyền', onClick: () => go('account') },
-            ].map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                tabIndex={mobileOpen ? 0 : -1}
-                onClick={item.onClick}
-                className="flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-slate-200 hover:bg-white/10 hover:text-white text-left"
-              >
-                {item.label}
-              </button>
-            ))}
+            <button
+              type="button"
+              tabIndex={mobileOpen ? 0 : -1}
+              onClick={() => go('home')}
+              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-semibold text-left transition-colors ${
+                currentRoute === 'home'
+                  ? 'bg-white text-slate-950'
+                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              Trang chủ ONE HUB
+            </button>
+
+            <p className="px-3.5 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Chuyên mục dịch vụ
+            </p>
+            {categories.map((cat) => {
+              const isCatActive =
+                (currentRoute === 'dental-vertical' && cat.slug === 'dental-care') ||
+                (currentRoute === 'category-vertical' && activeCategorySlug === cat.slug);
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  tabIndex={mobileOpen ? 0 : -1}
+                  onClick={() => go('category-vertical', { category: cat.slug })}
+                  className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${
+                    isCatActive
+                      ? 'bg-white text-slate-950 font-semibold'
+                      : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  {cat.name}
+                </button>
+              );
+            })}
+
+            <hr className="my-2 border-white/10" />
+            <button
+              type="button"
+              tabIndex={mobileOpen ? 0 : -1}
+              onClick={() => go('explore')}
+              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${
+                currentRoute === 'explore'
+                  ? 'bg-white text-slate-950 font-semibold'
+                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              Khám phá tất cả dịch vụ
+            </button>
+            <button
+              type="button"
+              tabIndex={mobileOpen ? 0 : -1}
+              onClick={() => go('account')}
+              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${
+                currentRoute === 'account'
+                  ? 'bg-white text-slate-950 font-semibold'
+                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              Tài khoản &amp; Hồ sơ
+            </button>
           </div>
         </aside>
       </div>

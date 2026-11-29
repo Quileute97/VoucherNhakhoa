@@ -599,43 +599,33 @@ export default function BookingPage({
 
   return (
     <div className="min-h-screen bg-ambient-mesh text-foreground flex flex-col">
-      {/* Header gọn đồng bộ thương hiệu HH Dental */}
-      <header className="sticky top-0 z-40 bg-surface border-b border-border">
-        <div className="max-w-[880px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      {/* Thanh phụ ngữ cảnh trang đặt lịch (không sticky để tránh trùng thanh điều hướng ONE HUB) */}
+      <div className="relative z-20 bg-white/[0.03] border-b border-white/10">
+        <div className="max-w-[880px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={onBackToWebsite}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-border-strong bg-surface px-3.5 py-2 text-sm font-medium text-foreground whitespace-nowrap outline-none hover:bg-button-hover transition-colors shrink-0"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-foreground whitespace-nowrap outline-none hover:bg-button-hover transition-colors shrink-0"
             >
-              <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
-              <span>Trang chủ</span>
+              <ArrowLeft className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>Nha Khoa HH Dental</span>
             </button>
 
-            <div className="hidden sm:flex items-center gap-2.5 min-w-0">
-              <img
-                src="/hhdental/logo.webp"
-                alt="HH Dental"
-                className="h-8 w-auto object-contain shrink-0"
-                onError={(e) => {
-                  e.target.src = '/logo.png';
-                }}
-              />
-              <span className="text-sm font-semibold text-foreground truncate">
-                Nha Khoa HH Dental · Đặt lịch khám
-              </span>
-            </div>
+            <span className="hidden sm:inline text-xs font-semibold text-muted truncate">
+              Đặt lịch khám trực tuyến
+            </span>
           </div>
 
           <a
             href="tel:0938033032"
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border-strong bg-surface px-3.5 py-2 text-sm font-medium text-foreground whitespace-nowrap outline-none hover:bg-button-hover transition-colors tabular-nums shrink-0"
+            className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-foreground whitespace-nowrap outline-none hover:bg-button-hover transition-colors tabular-nums shrink-0"
           >
-            <Phone className="size-4 text-primary shrink-0" aria-hidden="true" />
+            <Phone className="size-3.5 text-primary shrink-0" aria-hidden="true" />
             <span>0938 033 032</span>
           </a>
         </div>
-      </header>
+      </div>
 
       <main className="flex-1 py-6 sm:py-10 px-4 sm:px-6">
         <div className="max-w-[880px] mx-auto">

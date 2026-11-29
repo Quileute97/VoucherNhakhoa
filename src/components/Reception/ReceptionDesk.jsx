@@ -117,8 +117,8 @@ export default function ReceptionDesk({ onNavigateToWebsite, onNavigateToGenerat
         </div>
       )}
 
-      {/* Header bar cho User Lễ Tân */}
-      <header className="bg-[#0F172A]/90 backdrop-blur-xl border-b border-white/10 sticky top-0 z-30">
+      {/* Thanh công cụ Quầy Lễ Tân (không sticky để không đè lên thanh điều hướng ONE HUB) */}
+      <div className="bg-[#0F172A]/90 backdrop-blur-xl border-b border-white/10 relative z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
 
           <div className="flex items-center gap-3 min-w-0">
@@ -188,7 +188,7 @@ export default function ReceptionDesk({ onNavigateToWebsite, onNavigateToGenerat
           </div>
 
         </div>
-      </header>
+      </div>
 
       {/* Main Body */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">

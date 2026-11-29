@@ -38,7 +38,6 @@ export default function CategoryVerticalPage({
 
   const [heroIndex, setHeroIndex] = useState(0);
   const [activeFilter, setActiveFilter] = useState('all');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedBizId, setSelectedBizId] = useState(businesses[0]?.id || '');
   const [selectedServiceId, setSelectedServiceId] = useState(initialServiceId || '');
 
@@ -89,7 +88,6 @@ export default function CategoryVerticalPage({
       : showcase.services.filter((s) => s.category === activeFilter);
 
   const scrollToSection = (hash) => {
-    setMobileMenuOpen(false);
     const el = document.querySelector(hash);
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
@@ -107,162 +105,6 @@ export default function CategoryVerticalPage({
 
   return (
     <div className="min-h-screen bg-[#090D14] text-white pb-16 md:pb-0" data-version={version}>
-      {/* 1. HEADER CHUYÊN NGÀNH (ĐỒNG BỘ CẤU TRÚC NHƯ TRANG NHA KHOA) */}
-      <header className="sticky top-0 z-40 w-full bg-[#0F172A]/75 backdrop-blur-xl border-b border-white/10">
-        {/* Thanh thông tin cơ sở (Desktop) */}
-        <div className={`hidden lg:block ${showcase.heroBg} text-white/90 text-xs`}>
-          <div className="max-w-[1720px] mx-auto px-6 lg:px-10 2xl:px-16 h-9 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-6 min-w-0">
-              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                <MapPin className={`size-3.5 ${showcase.accentText} shrink-0`} aria-hidden="true" />
-                <span>{showcase.shortAddress}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 tabular-nums whitespace-nowrap">
-                <Clock className={`size-3.5 ${showcase.accentText} shrink-0`} aria-hidden="true" />
-                <span>{showcase.hours}</span>
-              </span>
-            </div>
-
-            <div className="flex items-center gap-4 shrink-0 whitespace-nowrap">
-              <span className="inline-flex items-center gap-1.5 text-white/80">
-                <ShieldCheck className={`size-3.5 ${showcase.accentText} shrink-0`} aria-hidden="true" />
-                <span>{showcase.credential}</span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Thanh điều hướng chính */}
-        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 h-16 lg:h-[72px] flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="flex items-center gap-2.5 sm:gap-3 text-left outline-none min-w-0"
-          >
-            <div className="size-9 sm:size-10 rounded-xl bg-white text-slate-950 font-semibold flex items-center justify-center shrink-0">
-              <CategoryIcon iconName={category?.iconName} className="size-5" />
-            </div>
-            <div className="min-w-0">
-              <span className="block text-sm font-bold text-white truncate">
-                {showcase.brandName}
-              </span>
-              <span className="hidden sm:block text-xs text-slate-400 truncate">
-                {showcase.brandSubtitle}
-              </span>
-            </div>
-          </button>
-
-          <nav aria-label="Điều hướng chuyên ngành" className="hidden lg:flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => scrollToSection('#dich-vu')}
-              className="min-h-10 px-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white whitespace-nowrap outline-none transition-colors"
-            >
-              Dịch vụ &amp; Bảng giá
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('#co-so')}
-              className="min-h-10 px-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white whitespace-nowrap outline-none transition-colors"
-            >
-              Cơ sở &amp; Tiêu chuẩn
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('#quy-trinh')}
-              className="min-h-10 px-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white whitespace-nowrap outline-none transition-colors"
-            >
-              Quy trình &amp; Khách hàng
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('#lien-he')}
-              className="min-h-10 px-3 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white whitespace-nowrap outline-none transition-colors"
-            >
-              Liên hệ
-            </button>
-          </nav>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <a
-              href={showcase.phoneHref}
-              className="hidden md:inline-flex lg:hidden xl:inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#0F172A]/75 backdrop-blur-xl px-4 py-2 text-sm font-medium text-slate-100 whitespace-nowrap outline-none hover:bg-black/40 transition-colors tabular-nums"
-            >
-              <Phone className="size-4 text-slate-300 shrink-0" aria-hidden="true" />
-              <span>{showcase.phone}</span>
-            </a>
-
-            <button
-              type="button"
-              onClick={() => scrollToSection('#dat-lich-chuyen-trang')}
-              className="inline-flex min-h-10 items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-white text-slate-950 px-3.5 sm:px-4 py-2 text-sm font-medium  whitespace-nowrap outline-none hover:bg-slate-200 transition-colors"
-            >
-              <Calendar className="hidden sm:block size-4 shrink-0" aria-hidden="true" />
-              <span>Đặt lịch ngay</span>
-            </button>
-
-            <button
-              type="button"
-              aria-label={mobileMenuOpen ? 'Đóng menu' : 'Mở menu'}
-              onClick={() => setMobileMenuOpen((p) => !p)}
-              className="lg:hidden inline-flex size-10 items-center justify-center rounded-xl border border-white/15 bg-[#0F172A]/75 backdrop-blur-xl text-slate-100 outline-none hover:bg-black/40"
-            >
-              {mobileMenuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile Drawer */}
-      <div
-        aria-hidden={!mobileMenuOpen}
-        className={`fixed inset-0 z-50 lg:hidden ${
-          mobileMenuOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
-        }`}
-      >
-        <div
-          onClick={() => setMobileMenuOpen(false)}
-          className={`absolute inset-0 bg-black/25 transition-opacity ${
-            mobileMenuOpen ? 'opacity-100 duration-300' : 'opacity-0 duration-200'
-          }`}
-        />
-        <aside
-          role="dialog"
-          aria-modal="true"
-          className={`absolute inset-y-0 right-0 w-full max-w-xs bg-[#0F172A]/75 backdrop-blur-xl border-l border-white/15 shadow-modal flex flex-col transition-[transform,translate] ${
-            mobileMenuOpen ? 'translate-x-0 duration-300' : 'translate-x-full duration-200'
-          }`}
-        >
-          <div className="flex h-16 items-center justify-between px-5 border-b border-white/10">
-            <span className="text-base font-bold text-white truncate">{showcase.brandName}</span>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(false)}
-              className="inline-flex size-9 items-center justify-center rounded-lg text-slate-400 hover:bg-white/10"
-            >
-              <X className="size-5" aria-hidden="true" />
-            </button>
-          </div>
-          <div className="flex-1 p-3 flex flex-col gap-1">
-            <button type="button" onClick={() => scrollToSection('#dich-vu')} className="h-11 px-3 rounded-xl text-left text-sm font-medium text-slate-100 hover:bg-black/40">
-              Dịch vụ &amp; Bảng giá niêm yết
-            </button>
-            <button type="button" onClick={() => scrollToSection('#co-so')} className="h-11 px-3 rounded-xl text-left text-sm font-medium text-slate-100 hover:bg-black/40">
-              Cơ sở &amp; Tiêu chuẩn
-            </button>
-            <button type="button" onClick={() => scrollToSection('#quy-trinh')} className="h-11 px-3 rounded-xl text-left text-sm font-medium text-slate-100 hover:bg-black/40">
-              Quy trình &amp; Cảm nhận khách hàng
-            </button>
-            <button type="button" onClick={() => scrollToSection('#dat-lich-chuyen-trang')} className="h-11 px-3 rounded-xl text-left text-sm font-medium text-slate-100 hover:bg-black/40">
-              Đặt lịch trực tuyến
-            </button>
-            <button type="button" onClick={() => onNavigate('home')} className="h-11 px-3 rounded-xl text-left text-sm text-slate-300 hover:bg-black/40">
-              ← Quay về Trang chủ ONE HUB
-            </button>
-          </div>
-        </aside>
-      </div>
-
       <main>
         {/* 2. HERO CHUYÊN NGÀNH 3 SLIDE (NHƯ HERO.JSX CỦA NHA KHOA) */}
         <section className={`${showcase.heroBg} text-white py-10 sm:py-14 lg:py-20 border-b ${showcase.heroBorder}`}>

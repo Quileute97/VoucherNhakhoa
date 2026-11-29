@@ -2,7 +2,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { OneHubProvider, useOneHub } from './context/OneHubContext.jsx';
 import OneHubHeader from './components/OneHub/OneHubHeader.jsx';
 import OneHubFooter from './components/OneHub/OneHubFooter.jsx';
-import OneHubGlobalBar from './components/OneHub/shared/OneHubGlobalBar.jsx';
 import OneHubHome from './components/OneHub/OneHubHome.jsx';
 import ExplorePage from './components/OneHub/ExplorePage.jsx';
 import CategoryVerticalPage from './components/OneHub/CategoryVerticalPage.jsx';
@@ -172,13 +171,22 @@ function OneHubRouterShell() {
     [activeRefCode, setActiveRefCode, refreshEcosystem]
   );
 
-  // Standalone full-screen vertical / operational views (All include unified OneHubGlobalBar!)
+  const activeCategorySlug =
+    navState.route === 'dental-vertical' ||
+    navState.route === 'booking' ||
+    navState.route === 'reception'
+      ? 'dental-care'
+      : navState.route === 'category-vertical'
+        ? navState.category
+        : '';
+
+  // Standalone full-screen vertical / operational views (Single unified OneHubHeader — no duplicate navbars!)
   if (navState.route === 'dental-vertical') {
     return (
       <div className="min-h-screen bg-[#090D14]">
-        <OneHubGlobalBar
-          activeCategorySlug="dental-care"
-          activeRoute="dental-vertical"
+        <OneHubHeader
+          currentRoute={navState.route}
+          activeCategorySlug={activeCategorySlug}
           onNavigate={navigateTo}
         />
         <MainLanding
@@ -192,9 +200,9 @@ function OneHubRouterShell() {
   if (navState.route === 'category-vertical') {
     return (
       <div className="min-h-screen bg-[#090D14]">
-        <OneHubGlobalBar
-          activeCategorySlug={navState.category}
-          activeRoute="category-vertical"
+        <OneHubHeader
+          currentRoute={navState.route}
+          activeCategorySlug={activeCategorySlug}
           onNavigate={navigateTo}
         />
         <CategoryVerticalPage
@@ -209,7 +217,11 @@ function OneHubRouterShell() {
   if (navState.route === 'generator') {
     return (
       <div className="bg-[#090D14] text-slate-100 min-h-screen flex flex-col">
-        <OneHubGlobalBar activeRoute="generator" onNavigate={navigateTo} />
+        <OneHubHeader
+          currentRoute={navState.route}
+          activeCategorySlug={activeCategorySlug}
+          onNavigate={navigateTo}
+        />
         <div className="flex-1">
           <VoucherGenerator
             onNavigateToBooking={(ref) => navigateTo('booking', { ref })}
@@ -224,9 +236,9 @@ function OneHubRouterShell() {
   if (navState.route === 'booking') {
     return (
       <div className="min-h-screen bg-[#090D14]">
-        <OneHubGlobalBar
-          activeCategorySlug="dental-care"
-          activeRoute="booking"
+        <OneHubHeader
+          currentRoute={navState.route}
+          activeCategorySlug={activeCategorySlug}
           onNavigate={navigateTo}
         />
         <BookingPage
@@ -242,9 +254,9 @@ function OneHubRouterShell() {
   if (navState.route === 'reception') {
     return (
       <div className="min-h-screen bg-[#090D14]">
-        <OneHubGlobalBar
-          activeCategorySlug="dental-care"
-          activeRoute="reception"
+        <OneHubHeader
+          currentRoute={navState.route}
+          activeCategorySlug={activeCategorySlug}
           onNavigate={navigateTo}
         />
         <ReceptionDesk
@@ -259,7 +271,11 @@ function OneHubRouterShell() {
   // Standard ONE HUB Ecosystem Shell (Synchronized with /tao-voucher dark glass aesthetic)
   return (
     <div className="min-h-screen flex flex-col bg-ambient-mesh text-slate-100 selection:bg-[#FF5722] selection:text-white">
-      <OneHubHeader currentRoute={navState.route} onNavigate={navigateTo} />
+      <OneHubHeader
+        currentRoute={navState.route}
+        activeCategorySlug={activeCategorySlug}
+        onNavigate={navigateTo}
+      />
 
       <main className="flex-1">
         {navState.route === 'home' && <OneHubHome onNavigate={navigateTo} />}
