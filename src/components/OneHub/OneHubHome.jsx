@@ -149,38 +149,57 @@ export default function OneHubHome({ onNavigate }) {
               </div>
             </div>
 
-            {/* Right Glassmorphic Flagship Showcase */}
+            {/* Right Glassmorphic 5-Vertical Bento Photo Showcase (No bottom text lines) */}
             <div className="lg:col-span-5">
-              <div className="glass-panel-glow rounded-3xl p-4 sm:p-5 space-y-4">
-                <div className="aspect-[16/10] w-full rounded-2xl overflow-hidden bg-slate-900 border border-white/10">
-                  <img
-                    src="/hhdental/hero-implant.webp"
-                    alt="ONE HUB Flagship Dental Care"
-                    className="w-full h-full object-cover"
-                  />
+              <div className="glass-panel-glow rounded-3xl p-3.5 sm:p-4 space-y-3">
+                {/* Hàng 1: 2 ảnh lớn (Dental Care & Weight Control) */}
+                <div className="grid grid-cols-2 gap-3">
+                  {categories.slice(0, 2).map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => onNavigate('category-vertical', { category: cat.slug })}
+                      className="group relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-900 border border-white/10 text-left outline-none focus:border-[#FF5722]"
+                    >
+                      <img
+                        src={cat.coverImageUrl}
+                        alt={cat.name}
+                        className="w-full h-full object-cover transition-[transform,scale] duration-300 group-hover:scale-105"
+                        onError={(e) => {
+                          e.target.src = '/hhdental/hero-implant.webp';
+                        }}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
+                      <span className="absolute bottom-2.5 left-2.5 inline-flex items-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-2.5 py-1 text-xs font-semibold text-white">
+                        {cat.name}
+                      </span>
+                    </button>
+                  ))}
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-black/40 backdrop-blur-md p-4 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-300">
-                      <Stethoscope className="size-3.5 shrink-0" aria-hidden="true" />
-                      <span>Chuyên mục tiêu điểm · Dental Care</span>
-                    </div>
-                    <p className="mt-0.5 text-sm font-bold text-white truncate">
-                      Nha Khoa HH Dental · Tích hợp CRM trực tiếp
-                    </p>
-                    <p className="text-xs text-slate-400 truncate">
-                      Khám tổng quát &amp; chụp phim CT 3D 0đ · Quận 10, TP.HCM
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('dental-vertical')}
-                    className="inline-flex min-h-10 items-center justify-center rounded-full bg-[#FF5722] px-4 py-2 text-xs font-bold text-white whitespace-nowrap outline-none hover:bg-[#ff6d3d] transition-colors shrink-0 shadow-lg"
-                  >
-                    Vào chuyên trang
-                  </button>
+                {/* Hàng 2: 3 ảnh (Studio, Live Music & Business Training) */}
+                <div className="grid grid-cols-3 gap-3">
+                  {categories.slice(2, 5).map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => onNavigate('category-vertical', { category: cat.slug })}
+                      className="group relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-900 border border-white/10 text-left outline-none focus:border-[#FF5722]"
+                    >
+                      <img
+                        src={cat.coverImageUrl}
+                        alt={cat.name}
+                        className="w-full h-full object-cover transition-[transform,scale] duration-300 group-hover:scale-105"
+                        onError={(e) => {
+                          e.target.src = '/hhdental/hero-implant.webp';
+                        }}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
+                      <span className="absolute bottom-2 left-2 right-2 truncate inline-flex items-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-2 py-0.5 text-[11px] font-semibold text-white w-fit max-w-[calc(100%-1rem)]">
+                        {cat.name}
+                      </span>
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
