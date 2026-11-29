@@ -1,0 +1,235 @@
+import React, { useState, useEffect } from 'react';
+import { Search, Stethoscope, ArrowRight } from 'lucide-react';
+import { useOneHub } from '../../context/OneHubContext.jsx';
+import { getBusinesses } from '../../services/onehubService.js';
+import BusinessCard from './shared/BusinessCard.jsx';
+import ServiceCard from './shared/ServiceCard.jsx';
+
+export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
+  const { categories, version } = useOneHub();
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory || 'all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState('businesses'); // 'businesses' | 'services'
+
+  useEffect(() => {
+    setSelectedCategory(initialCategory || 'all');
+  }, [initialCategory]);
+
+  const filteredBusinesses = getBusinesses({
+    categorySlug: selectedCategory,
+    search: searchQuery,
+  });
+
+  // Flatten services across matching businesses
+  const flattenedServices = filteredBusinesses.flatMap((biz) =>
+    (biz.services || []).map((srv) => ({
+      ...srv,
+      businessName: biz.name,
+      businessSlug: biz.slug,
+    }))
+  );
+
+  const activeCategoryObj =
+    selectedCategory !== 'all'
+      ? categories.find((c) => c.slug === selectedCategory)
+      : null;
+
+  return (
+    <div className="min-h-[80vh] bg-zinc-50/70 py-10 sm:py-14" data-version={version}>
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 space-y-8">
+        {/* Header & Search */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              ONE HUB Discovery
+            </span>
+            <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold text-zinc-950">
+              {activeCategoryObj
+                ? `${activeCategoryObj.name} · ${activeCategoryObj.nameVi}`
+                : 'Khám phá dịch vụ & Đối tác trên ONE HUB'}
+            </h1>
+            <p className="mt-2 text-sm text-zinc-600 text-pretty">
+              {activeCategoryObj
+                ? activeCategoryObj.shortDescription
+                : 'Chọn lĩnh vực nhu cầu, đối chiếu bảng giá công khai và đặt lịch trực tiếp chỉ với một điểm chạm.'}
+            </p>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+            <div className="relative flex-1 sm:w-80">
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Tìm dịch vụ, cơ sở, khu vực..."
+                className="w-full h-11 md:h-10 rounded-xl border border-zinc-200 bg-white pl-4 pr-10 text-base md:text-sm text-zinc-900 placeholder:text-zinc-400 outline-none transition-colors focus:border-zinc-900"
+              />
+              <Search
+                className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-zinc-400"
+                aria-hidden="true"
+              />
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Kiểu hiển thị"
+              className="inline-flex rounded-xl bg-zinc-200/70 p-1 shrink-0"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === 'businesses'}
+                onClick={() => setViewMode('businesses')}
+                className={`h-8 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap outline-none transition-colors ${
+                  viewMode === 'businesses'
+                    ? 'bg-white text-zinc-950 shadow-sm'
+                    : 'text-zinc-600 hover:text-zinc-950'
+                }`}
+              >
+                Cơ sở ({filteredBusinesses.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={viewMode === 'services'}
+                onClick={() => setViewMode('services')}
+                className={`h-8 rounded-lg px-3.5 text-xs font-medium whitespace-nowrap outline-none transition-colors ${
+                  viewMode === 'services'
+                    ? 'bg-white text-zinc-950 shadow-sm'
+                    : 'text-zinc-600 hover:text-zinc-950'
+                }`}
+              >
+                Dịch vụ ({flattenedServices.length})
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Category Filter Strip */}
+        <div className="flex items-center gap-2 overflow-x-auto scrollbar-clean py-1">
+          <button
+            type="button"
+            onClick={() => setSelectedCategory('all')}
+            className={`inline-flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap outline-none transition-colors ${
+              selectedCategory === 'all'
+                ? 'bg-zinc-950 text-white'
+                : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+            }`}
+          >
+            Tất cả danh mục
+          </button>
+
+          {categories.map((cat) => {
+            const active = selectedCategory === cat.slug;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSelectedCategory(cat.slug)}
+                className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap outline-none transition-colors ${
+                  active
+                    ? 'bg-zinc-950 text-white'
+                    : 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                }`}
+              >
+                <span>{cat.name}</span>
+                <span className={`text-xs tabular-nums ${active ? 'text-zinc-300' : 'text-zinc-400'}`}>
+                  {cat.providerCount}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Subcategory Chips & Dental Care Flagship Banner */}
+        {activeCategoryObj?.subcategories?.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-zinc-500 mr-1">Chuyên mục con:</span>
+            {activeCategoryObj.subcategories.map((sub) => (
+              <span
+                key={sub}
+                className="rounded-full bg-zinc-200/60 px-3 py-1 text-xs font-medium text-zinc-700"
+              >
+                {sub}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {selectedCategory === 'dental-care' && (
+          <div className="rounded-2xl border border-teal-800/20 bg-[#072b28] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-amber-300">
+                <Stethoscope className="size-4" aria-hidden="true" />
+                <span>Chuyên khoa mũi nhọn · ONE HUB Dental Care</span>
+              </div>
+              <h2 className="text-lg font-bold text-white">
+                Trải nghiệm chuyên trang Nha Khoa HH Dental chuẩn Sở Y Tế
+              </h2>
+              <p className="text-xs sm:text-sm text-teal-100">
+                Xem đầy đủ công nghệ CT Cone Beam 3D, bảng giá 8 nhóm điều trị và kết nối trực tiếp hệ thống Lễ tân CRM.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate('dental-vertical')}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-zinc-950 whitespace-nowrap outline-none hover:bg-zinc-100 transition-colors"
+              >
+                <span>Mở chuyên trang Nha khoa</span>
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Listing Grid */}
+        {viewMode === 'businesses' ? (
+          filteredBusinesses.length === 0 ? (
+            <div className="rounded-2xl border border-zinc-200 bg-white p-10 text-center text-sm text-zinc-500">
+              Không tìm thấy cơ sở phù hợp với bộ lọc hiện tại.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {filteredBusinesses.map((biz) => (
+                <BusinessCard
+                  key={biz.id}
+                  business={biz}
+                  onViewBusiness={(b) => onNavigate('business-profile', { slug: b.slug })}
+                  onBookBusiness={(b) =>
+                    b.slug === 'hh-dental'
+                      ? onNavigate('booking')
+                      : onNavigate('business-profile', { slug: b.slug })
+                  }
+                />
+              ))}
+            </div>
+          )
+        ) : flattenedServices.length === 0 ? (
+          <div className="rounded-2xl border border-zinc-200 bg-white p-10 text-center text-sm text-zinc-500">
+            Không tìm thấy dịch vụ nào khớp từ khoá.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {flattenedServices.map((srv) => (
+              <ServiceCard
+                key={srv.id}
+                service={srv}
+                businessName={srv.businessName}
+                onBook={() =>
+                  srv.businessSlug === 'hh-dental'
+                    ? onNavigate('booking', { service: srv.name })
+                    : onNavigate('business-profile', {
+                        slug: srv.businessSlug,
+                        serviceId: srv.id,
+                      })
+                }
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,272 +1,302 @@
-import React, { useState } from 'react';
-import { 
-  ShieldCheck, 
-  Sparkles, 
-  ArrowRight, 
-  CheckCircle2, 
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import {
   Calendar,
-  Tag,
-  Star
+  Phone,
+  ChevronLeft,
+  ChevronRight
 } from 'lucide-react';
+
+const CATEGORIES = [
+  { id: 'all', name: 'Tất cả dịch vụ' },
+  { id: 'implant', name: 'Trồng răng Implant' },
+  { id: 'porcelain', name: 'Răng sứ & Veneer' },
+  { id: 'orthodontics', name: 'Niềng răng chỉnh nha' },
+  { id: 'general', name: 'Nha khoa tổng quát' },
+];
+
+const SERVICE_LIST = [
+  {
+    id: 'implant',
+    category: 'implant',
+    title: 'Trồng Răng Implant Kỹ Thuật Số',
+    price: 'Từ 9.500.000đ / trụ',
+    meta: 'Trụ Thụy Sĩ, Hàn Quốc · Bảo hành trọn đời',
+    image: '/hhdental/hero-implant.webp',
+  },
+  {
+    id: 'boc-su',
+    category: 'porcelain',
+    title: 'Bọc Răng Sứ Thẩm Mỹ Cao Cấp',
+    price: 'Từ 1.800.000đ / răng',
+    meta: 'Sứ Ceramill, Emax · Bảo hành 10–15 năm',
+    image: '/hhdental/service-boc-su.webp',
+  },
+  {
+    id: 'nieng-rang',
+    category: 'orthodontics',
+    title: 'Niềng Răng Invisalign & Mắc Cài',
+    price: 'Từ 18.000.000đ / ca',
+    meta: 'Quét hàm iTero 5D · Trả góp 0% lãi suất',
+    image: '/hhdental/service-nieng-rang.webp',
+  },
+  {
+    id: 'veneer',
+    category: 'porcelain',
+    title: 'Dán Sứ Veneer Siêu Mỏng',
+    price: 'Từ 4.500.000đ / răng',
+    meta: 'Mỏng 0.2–0.5mm · Bảo tồn tối đa răng gốc',
+    image: '/hhdental/service-veneer.webp',
+  },
+  {
+    id: 'tay-trang',
+    category: 'general',
+    title: 'Tẩy Trắng Răng Laser Whitening',
+    price: 'Từ 990.000đ / liệu trình',
+    meta: '45 phút bật tông · Tặng kèm cạo vôi răng',
+    image: '/hhdental/service-tay-trang.webp',
+  },
+  {
+    id: 'chua-tuy',
+    category: 'general',
+    title: 'Chữa Tủy Răng Công Nghệ Vi Phẫu',
+    price: 'Từ 800.000đ / răng',
+    meta: 'Định vị chóp điện tử · Chụp X-Quang 0đ',
+    image: '/hhdental/service-chua-tuy.webp',
+  },
+  {
+    id: 'tram-rang',
+    category: 'general',
+    title: 'Trám Răng Thẩm Mỹ Composite',
+    price: 'Từ 200.000đ / răng',
+    meta: '15–20 phút hoàn tất · Đồng màu men răng',
+    image: '/hhdental/service-tram-rang.webp',
+  },
+  {
+    id: 'cao-voi',
+    category: 'general',
+    title: 'Cạo Vôi Răng Siêu Âm Piezotome',
+    price: 'Từ 150.000đ / lần',
+    meta: 'Êm ái không ê buốt · Kèm đánh bóng men',
+    image: '/hhdental/service-cao-voi.webp',
+  },
+];
 
 export default function Services({ onBookService }) {
   const [activeCategory, setActiveCategory] = useState('all');
+  const scrollerRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
 
-  const categories = [
-    { id: 'all', name: 'Tất cả dịch vụ' },
-    { id: 'implant', name: 'Trồng răng Implant' },
-    { id: 'porcelain', name: 'Răng sứ & Veneer' },
-    { id: 'orthodontics', name: 'Niềng răng' },
-    { id: 'general', name: 'Nha khoa tổng quát' },
-  ];
+  const updateScrollFlags = useCallback(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 2);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  }, []);
 
-  const serviceList = [
-    {
-      id: 'implant',
-      category: 'implant',
-      title: 'Trồng Răng Implant Kỹ Thuật Số',
-      badge: 'Công nghệ tiên tiến',
-      price: 'Từ 9.500.000đ / trụ',
-      discountPrice: 'Khám & Chụp CT 0đ',
-      warranty: 'Bảo hành trọn đời',
-      image: '/hhdental/hero-implant.webp',
-      desc: 'Phục hình mất răng bằng trụ Titanium chính hãng Thụy Sĩ, Mỹ, Hàn Quốc. Tích hợp sinh học nhanh chóng, không đau, ăn nhai chắc chắn như răng thật.',
-      highlights: ['Trụ Osstem, Dentium, Straumann', 'Chụp phim CT Cone Beam 3D miễn phí', 'Không sưng, cấy ghép chuẩn xác'],
-    },
-    {
-      id: 'boc-su',
-      category: 'porcelain',
-      title: 'Bọc Răng Sứ Thẩm Mỹ Cao Cấp',
-      badge: 'Bảo tồn răng thật',
-      price: 'Từ 1.800.000đ / răng',
-      discountPrice: 'Trả góp 0% lãi suất',
-      warranty: 'Bảo hành 10 - 15 năm',
-      image: '/hhdental/service-boc-su.webp',
-      desc: 'Dòng sứ nguyên khối không kim loại (Ceramill, Emax, Cercon, Lava Plus). Thấu quang tự nhiên, trắng trong, không đen viền nướu theo thời gian.',
-      highlights: ['Thiết kế nụ cười DSD chuẩn tỷ lệ vàng', 'Công nghệ CAD/CAM chính xác 100%', 'Bảo tồn tủy răng tối đa'],
-    },
-    {
-      id: 'nieng-rang',
-      category: 'orthodontics',
-      title: 'Niềng Răng Invisalign & Mắc Cài',
-      badge: 'Chỉnh nha chuẩn Y khoa',
-      price: 'Từ 18.000.000đ / liệu trình',
-      discountPrice: 'Trả góp từ 1tr/tháng',
-      warranty: 'Hợp đồng cam kết hiệu quả',
-      image: '/hhdental/service-nieng-rang.webp',
-      desc: 'Khắc phục hoàn toàn răng hô, móm, thưa, khấp khểnh. Scan dấu răng 3D với máy quét iTero Element 5D xem trước kết quả sau niềng.',
-      highlights: ['Mắc cài tự khóa thông minh', 'Khay trong suốt Invisalign Hoa Kỳ', 'Không nhổ răng bừa bãi'],
-    },
-    {
-      id: 'veneer',
-      category: 'porcelain',
-      title: 'Dán Sứ Veneer Siêu Mỏng',
-      badge: 'Bảo tồn răng 100%',
-      price: 'Từ 4.500.000đ / mặt dán',
-      discountPrice: 'Tặng gói vệ sinh răng',
-      warranty: 'Bảo hành 15 năm',
-      image: '/hhdental/service-veneer.webp',
-      desc: 'Độ mỏng chỉ từ 0.2mm - 0.5mm, không mài nhỏ răng thật. Che phủ khuyết điểm xỉn màu, mẻ, răng thưa mang lại nụ cười rạng rỡ tự nhiên.',
-      highlights: ['Không lấy tủy, không ê buốt', 'Sứ Emax Press tinh xảo', 'Ăn nhai cảm biến nhiệt như răng thật'],
-    },
-    {
-      id: 'tay-trang',
-      category: 'general',
-      title: 'Tẩy Trắng Răng Laser Whitening',
-      badge: 'Trắng bật 3 - 5 tone',
-      price: 'Từ 990.000đ / ca',
-      discountPrice: 'Miễn phí cạo vôi răng đi kèm',
-      warranty: 'Cam kết trắng sáng rõ rệt',
-      image: '/hhdental/service-tay-trang.webp',
-      desc: 'Kích hoạt tinh chất làm trắng bằng ánh sáng laser lạnh chuyên dụng. Loại bỏ ố vàng do trà, cà phê, thuốc lá mà không hại men răng.',
-      highlights: ['Chỉ 45 phút hoàn thành', 'Thuốc tẩy trắng nhập khẩu Mỹ', 'Không gây buốt rát nướu'],
-    },
-    {
-      id: 'tram-rang',
-      category: 'general',
-      title: 'Trám Răng Thẩm Mỹ Laser',
-      badge: 'Đồng màu răng thật',
-      price: 'Từ 200.000đ / răng',
-      discountPrice: 'Bảo hành mối hàn',
-      warranty: 'Bảo hành độ bền miếng trám',
-      image: '/hhdental/service-tram-rang.webp',
-      desc: 'Vật liệu Composite nano cao cấp phục hình răng sâu, răng mẻ, hở kẽ răng cửa. Kết dính chắc chắn, chống bong tróc khi ăn nhai.',
-      highlights: ['Thao tác nhanh 15-20 phút', 'Đồng màu men răng 100%', 'Tiệt trùng khoang sâu triệt để'],
-    },
-    {
-      id: 'chua-tuy',
-      category: 'general',
-      title: 'Chữa Tủy Răng Công Nghệ Vi Phẫu',
-      badge: 'Bảo tồn răng tối đa',
-      price: 'Từ 800.000đ / răng',
-      discountPrice: 'Chụp phim kiểm tra 0đ',
-      warranty: 'Bảo hành răng điều trị',
-      image: '/hhdental/service-chua-tuy.webp',
-      desc: 'Hệ thống định vị chóp điện tử và trâm xoay Ni-Ti dẻo dai giúp làm sạch tận cùng các ống tủy quanh co, dứt điểm cơn đau nhức răng.',
-      highlights: ['Không đau, êm ái nhẹ nhàng', 'Bảo tồn thành răng sinh học', 'Hàn kín ống tủy bằng Gutta Percha'],
-    },
-    {
-      id: 'cao-voi',
-      category: 'general',
-      title: 'Cạo Vôi Răng Siêu Âm Piezotome',
-      badge: 'Sạch mảng bám êm ái',
-      price: 'Từ 150.000đ / lần',
-      discountPrice: 'Đánh bóng men răng',
-      warranty: 'Đánh bóng men răng cao cấp',
-      image: '/hhdental/service-cao-voi.webp',
-      desc: 'Sử dụng bước sóng siêu âm rung tần số nhẹ tách rời cao răng dưới nướu mà không xâm lấn men răng hay làm chảy máu chân răng.',
-      highlights: ['Đánh bóng chống tái bám vôi', 'Ngăn ngừa viêm nha chu, tụt lợi', 'Hơi thở sạch thơm mát'],
-    },
-  ];
+  useEffect(() => {
+    updateScrollFlags();
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.addEventListener('scroll', updateScrollFlags, { passive: true });
+    const ro = new ResizeObserver(updateScrollFlags);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener('scroll', updateScrollFlags);
+      ro.disconnect();
+    };
+  }, [updateScrollFlags]);
 
-  const filteredServices = activeCategory === 'all'
-    ? serviceList
-    : serviceList.filter(s => s.category === activeCategory);
+  const scrollChipRow = (dir) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    el.scrollBy({ left: dir * el.clientWidth * 0.75, behavior: 'smooth' });
+  };
+
+  const filteredServices =
+    activeCategory === 'all'
+      ? SERVICE_LIST
+      : SERVICE_LIST.filter((s) => s.category === activeCategory);
+
+  const maskStyle =
+    canScrollLeft && canScrollRight
+      ? {
+          maskImage:
+            'linear-gradient(to right, transparent, black 32px, black calc(100% - 32px), transparent)',
+          WebkitMaskImage:
+            'linear-gradient(to right, transparent, black 32px, black calc(100% - 32px), transparent)',
+        }
+      : canScrollLeft
+      ? {
+          maskImage: 'linear-gradient(to right, transparent, black 32px)',
+          WebkitMaskImage: 'linear-gradient(to right, transparent, black 32px)',
+        }
+      : canScrollRight
+      ? {
+          maskImage: 'linear-gradient(to right, black calc(100% - 32px), transparent)',
+          WebkitMaskImage: 'linear-gradient(to right, black calc(100% - 32px), transparent)',
+        }
+      : undefined;
 
   return (
-    <section id="dich-vu" className="py-20 bg-slate-50 font-sans">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-100 text-teal-800 border border-teal-200">
-            <Sparkles className="w-3.5 h-3.5 text-teal-600" />
-            <span>Dịch Vụ Nha Khoa Toàn Diện</span>
-          </div>
-          
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-serif uppercase">
-            Bảng Giá &amp; Dịch Vụ Tại Nha Khoa HH Dental
+    <section id="dich-vu" className="py-14 sm:py-20 bg-background">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
+        {/* Tiêu đề khu vực */}
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+            Bảng giá niêm yết công khai
+          </p>
+          <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-foreground text-balance">
+            Dịch vụ điều trị &amp; Chi phí tham khảo
           </h2>
-          
-          <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-            Chúng tôi cam kết 100% bảng giá niêm yết công khai, minh bạch, bảo tồn răng thật tối đa 
-            với sự trực tiếp thăm khám của đội ngũ Bác sĩ chuyên khoa Răng Hàm Mặt.
+          <p className="mt-2 text-sm sm:text-base text-muted leading-relaxed text-pretty">
+            Bác sĩ khám tổng quát, chụp phim CT Cone Beam 3D miễn phí và báo chi phí trọn gói trước khi thực hiện, cam kết không phát sinh phụ phí ngoài phác đồ.
           </p>
         </div>
 
-        {/* Category Tabs */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setActiveCategory(cat.id)}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all ${
-                activeCategory === cat.id
-                  ? 'bg-teal-700 text-white shadow-md shadow-teal-700/20'
-                  : 'bg-white text-slate-600 hover:bg-slate-100 border border-slate-200'
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
+        {/* Hàng chip lọc danh mục chuẩn R6 + R10 */}
+        <div className="mt-6 relative min-w-0">
+          <div
+            ref={scrollerRef}
+            role="radiogroup"
+            aria-label="Lọc nhóm dịch vụ"
+            style={maskStyle}
+            className="scrollbar-clean overflow-x-auto py-1"
+          >
+            <div className="flex items-center gap-2 pr-4">
+              {CATEGORIES.map((cat) => {
+                const isActive = activeCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={isActive}
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`inline-flex h-9 shrink-0 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap outline-none transition-colors ${
+                      isActive
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-secondary/70 text-foreground/80 hover:bg-secondary hover:text-foreground'
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {canScrollLeft && (
+            <div className="pointer-events-none absolute inset-y-0 left-0 hidden sm:flex items-center">
+              <button
+                type="button"
+                aria-label="Cuộn danh mục sang trái"
+                onClick={() => scrollChipRow(-1)}
+                className="pointer-events-auto inline-flex size-8 items-center justify-center rounded-full border border-border-strong bg-surface text-foreground outline-none hover:bg-button-hover"
+              >
+                <ChevronLeft className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          {canScrollRight && (
+            <div className="pointer-events-none absolute inset-y-0 right-0 hidden sm:flex items-center">
+              <button
+                type="button"
+                aria-label="Cuộn danh mục sang phải"
+                onClick={() => scrollChipRow(1)}
+                className="pointer-events-auto inline-flex size-8 items-center justify-center rounded-full border border-border-strong bg-surface text-foreground outline-none hover:bg-button-hover"
+              >
+                <ChevronRight className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Services Grid */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {/* Lưới Card Dịch vụ chuẩn N12 (gọn 4 dòng, đồng bậc chữ, không vỡ ở 1024px) */}
+        <div
+          className={`mt-8 grid grid-cols-1 gap-5 ${
+            filteredServices.length % 2 === 1
+              ? 'lg:grid-cols-3'
+              : 'md:grid-cols-2 xl:grid-cols-4'
+          }`}
+        >
           {filteredServices.map((service) => (
-            <div
+            <article
               key={service.id}
-              className="bg-white rounded-3xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group"
+              className="rounded-2xl border border-border bg-surface overflow-hidden flex flex-col justify-between"
             >
               <div>
-                {/* Image & Badge Container */}
-                <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+                <div className="aspect-[16/10] w-full bg-secondary overflow-hidden">
                   <img
                     src={service.image}
                     alt={service.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="w-full h-full object-cover"
                     onError={(e) => {
                       e.target.src = '/hhdental/hero-implant.webp';
                     }}
                   />
-                  <div className="absolute top-3 left-3 bg-teal-900/85 backdrop-blur-md text-white text-[11px] font-bold px-3 py-1 rounded-full">
-                    {service.badge}
-                  </div>
-                  <div className="absolute bottom-3 right-3 bg-amber-400 text-slate-950 text-[11px] font-black px-2.5 py-0.5 rounded-full shadow-md font-mono">
-                    {service.warranty}
-                  </div>
                 </div>
 
-                {/* Content */}
-                <div className="p-6">
-                  <h3 className="font-extrabold text-lg sm:text-xl text-slate-900 group-hover:text-teal-700 transition-colors">
-                    {service.title}
-                  </h3>
-
-                  <p className="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
-                    {service.desc}
-                  </p>
-
-                  {/* Highlights checklist */}
-                  <div className="mt-4 space-y-1.5 pt-3 border-t border-slate-100">
-                    {service.highlights.map((h, i) => (
-                      <div key={i} className="flex items-center gap-2 text-xs text-slate-700">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0" />
-                        <span>{h}</span>
-                      </div>
-                    ))}
+                <div className="p-5 pb-3">
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-base font-semibold text-foreground truncate">
+                      {service.title}
+                    </h3>
+                    <p className="text-base font-bold text-primary tabular-nums">
+                      {service.price}
+                    </p>
                   </div>
+
+                  <p className="mt-2.5 text-sm text-muted truncate">
+                    {service.meta}
+                  </p>
                 </div>
               </div>
 
-              {/* Price & Action Footer */}
-              <div className="p-6 pt-0">
-                <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-100 mb-4 flex items-center justify-between">
-                  <div>
-                    <span className="text-[11px] text-slate-500 block uppercase font-medium">Chi phí điều trị</span>
-                    <span className="text-base font-extrabold text-teal-800 font-mono">{service.price}</span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[10px] text-amber-700 font-bold block uppercase bg-amber-100 px-2 py-0.5 rounded-md">
-                      {service.discountPrice}
-                    </span>
-                  </div>
-                </div>
-
+              <div className="px-5 pb-5 pt-2">
                 <button
+                  type="button"
                   onClick={() => onBookService && onBookService(service.title)}
-                  className="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs tracking-wide shadow-sm flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+                  className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface px-4 py-2 text-sm font-medium text-foreground whitespace-nowrap outline-none hover:bg-button-hover transition-colors"
                 >
-                  <Calendar className="w-3.5 h-3.5" />
-                  <span>Đặt Lịch Thăm Khám</span>
+                  <Calendar className="size-4 text-primary shrink-0" aria-hidden="true" />
+                  <span>Đặt lịch dịch vụ này</span>
                 </button>
               </div>
-            </div>
+            </article>
           ))}
         </div>
 
-        {/* Customer Consultation Banner inside Services */}
-        <div className="mt-16 rounded-3xl bg-gradient-to-r from-teal-900 via-teal-800 to-slate-900 p-8 sm:p-10 text-white relative overflow-hidden shadow-2xl">
-          <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-[radial-gradient(ellipse_at_center,rgba(20,184,166,0.15),transparent_70%)] pointer-events-none" />
-          
-          <div className="relative z-10 max-w-2xl space-y-4">
-            <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-400/30 inline-block">
-              Cam Kết Dịch Vụ Chuẩn Y Khoa
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-black font-serif">
-              Đặt Lịch Thăm Khám &amp; Chụp Phim CT Cone Beam 3D Miễn Phí
+        {/* Khối kêu gọi tư vấn tổng quát cuối mục Dịch vụ */}
+        <div className="mt-10 rounded-2xl border border-border bg-surface p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="max-w-2xl">
+            <h3 className="text-lg sm:text-xl font-bold text-foreground text-balance">
+              Chưa chắc tình trạng răng phù hợp phương pháp nào?
             </h3>
-            <p className="text-teal-100 text-sm leading-relaxed">
-              Đội ngũ Bác sĩ Chuyên khoa Răng Hàm Mặt tại HH Dental trực tiếp kiểm tra khớp cắn, mật độ xương và tư vấn phác đồ điều trị an toàn, bảo tồn răng thật tối đa.
+            <p className="mt-1.5 text-sm text-muted leading-relaxed text-pretty">
+              Đặt lịch khám tổng quát và chụp phim CT Cone Beam 3D hoàn toàn miễn phí (0đ). Bác sĩ Chuyên khoa Răng Hàm Mặt trực tiếp đọc phim và lập phác đồ chi tiết.
             </p>
-            <div className="pt-2 flex flex-wrap items-center gap-3">
-              <button
-                onClick={() => onBookService && onBookService('Khám tổng quát 0đ')}
-                className="px-6 py-3 rounded-full bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-amber-400/20 active:scale-95 transition-all flex items-center gap-2"
-              >
-                <Calendar className="w-4 h-4" />
-                <span>Đặt Lịch Hẹn Ngay</span>
-              </button>
-              <a
-                href="tel:0933989918"
-                className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-xs sm:text-sm border border-white/20 transition-all flex items-center gap-1.5"
-              >
-                <span>Hotline: 093 398 9918</span>
-              </a>
-            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => onBookService && onBookService('Khám tổng quát & Chụp X-Quang 0đ')}
+              className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground whitespace-nowrap outline-none hover:bg-primary-hover transition-colors"
+            >
+              <Calendar className="size-4 shrink-0" aria-hidden="true" />
+              <span>Đặt lịch khám 0đ ngay</span>
+            </button>
+            <a
+              href="tel:0933989918"
+              className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-foreground whitespace-nowrap outline-none hover:bg-button-hover transition-colors tabular-nums"
+            >
+              <Phone className="size-4 text-primary shrink-0" aria-hidden="true" />
+              <span>093 398 9918</span>
+            </a>
           </div>
         </div>
-
       </div>
     </section>
   );

@@ -1,0 +1,232 @@
+import assert from 'node:assert/strict';
+import {
+  resetEcosystemStateForTests,
+  getCategories,
+  createServiceCategory,
+  getBusinesses,
+  getBusinessBySlugOrId,
+  registerBusiness,
+  canUserAccessBusiness,
+  getTenantWorkspaceData,
+  addBusinessService,
+  upsertCommissionRule,
+  calculateCommissionAmount,
+  registerOrGetCollaborator,
+  joinBusinessAsCollaborator,
+  resolveReferralCollaborator,
+  createUnifiedBooking,
+  updateBookingLifecycleStatus,
+  getCollaboratorDashboardData,
+  getCustomerBookings,
+  checkRateLimit,
+} from '../src/services/onehubService.js';
+
+async function runOneHubSuite() {
+  console.log('=== ONE HUB PHASE 10 AUTOMATED TEST SUITE ===\n');
+  resetEcosystemStateForTests();
+
+  // 1. Initial 5 Service Categories & Dynamic Extensibility
+  console.log('1. Testing 5 Initial Service Categories & Dynamic Category Configuration...');
+  const initialCats = getCategories();
+  assert.equal(initialCats.length, 5, 'Must ship with 5 initial categories');
+  const expectedSlugs = [
+    'dental-care',
+    'weight-control',
+    'studio',
+    'live-music',
+    'business-training',
+  ];
+  assert.deepEqual(
+    initialCats.map((c) => c.slug),
+    expectedSlugs
+  );
+
+  // Non-admin cannot create category
+  await assert.rejects(
+    () => createServiceCategory({ id: 'u1', role: 'customer' }, { name: 'Spa' }),
+    /FORBIDDEN/
+  );
+
+  // Platform Admin adds a 6th category dynamically without code changes
+  const spaCat = await createServiceCategory(
+    { id: 'admin-1', role: 'platform_admin' },
+    { name: 'Wellness & Spa', nameVi: 'Chăm sóc sức khoẻ & Spa', shortDescription: 'Thư giãn trị liệu' }
+  );
+  assert.equal(getCategories().length, 6);
+  assert.equal(spaCat.slug, 'wellness-spa');
+  console.log('   ✅ Passed: 5 initial categories + RBAC-protected dynamic category creation.\n');
+
+  // 2. Multi-Category Business Registration & Discovery
+  console.log('2. Testing Multi-Category Business Registration & Catalog...');
+  const ownerAlpha = { id: 'owner-alpha', fullName: 'Owner Alpha', email: 'alpha@test.vn', role: 'business_owner' };
+  const ownerBeta = { id: 'owner-beta', fullName: 'Owner Beta', email: 'beta@test.vn', role: 'business_owner' };
+
+  const alphaBiz = await registerBusiness(ownerAlpha, {
+    name: 'Alpha Studio & Live Cafe',
+    phone: '0901112233',
+    address: '10 Lê Lợi, Quận 1',
+    categoryIds: ['cat-studio', 'cat-live-music'], // Multi-category!
+    initialServiceName: 'Thu âm Acoustic Live Session',
+    initialServicePrice: 2000000,
+    defaultCommissionRate: 15,
+  });
+
+  const betaBiz = await registerBusiness(ownerBeta, {
+    name: 'Beta Executive Training',
+    phone: '0902223344',
+    address: '20 Nguyễn Huệ, Quận 1',
+    categoryIds: ['cat-business-training'],
+    initialServiceName: 'CEO Mastermind Workshop',
+    initialServicePrice: 3000000,
+    defaultCommissionRate: 20,
+  });
+
+  assert.equal(alphaBiz.categories.length, 2, 'Business must belong to multiple categories');
+  assert.ok(
+    getBusinesses({ categorySlug: 'studio' }).some((b) => b.id === alphaBiz.id),
+    'Found in Studio category'
+  );
+  assert.ok(
+    getBusinesses({ categorySlug: 'live-music' }).some((b) => b.id === alphaBiz.id),
+    'Found in Live Music category'
+  );
+  console.log('   ✅ Passed: Multi-category business registration & discovery.\n');
+
+  // 3. Strict Tenant Isolation (Phase 6 & Phase 9 Security)
+  console.log('3. Testing Strict Business-Level Tenant Isolation...');
+  assert.equal(canUserAccessBusiness(ownerAlpha, alphaBiz.id), true);
+  assert.equal(canUserAccessBusiness(ownerAlpha, betaBiz.id), false);
+
+  assert.throws(
+    () => getTenantWorkspaceData(ownerAlpha, betaBiz.id),
+    (err) => err.code === 'TENANT_ISOLATION_VIOLATION'
+  );
+
+  await assert.rejects(
+    () => addBusinessService(ownerAlpha, betaBiz.id, { name: 'Unauthorized Service', defaultPrice: 100000 }),
+    (err) => err.code === 'TENANT_ISOLATION_VIOLATION'
+  );
+  console.log('   ✅ Passed: Cross-tenant access strictly blocked with TENANT_ISOLATION_VIOLATION.\n');
+
+  // 4. Unified Multi-Business Collaborator & Live Supabase Partner Resolution
+  console.log('4. Testing Multi-Business Collaborator & Existing P102 Referral Attribution...');
+  const p102Collab = await resolveReferralCollaborator('P102');
+  assert.ok(p102Collab, 'Existing partner P102 must resolve');
+  assert.equal(p102Collab.referralCode, 'P102');
+
+  const multiCollab = await registerOrGetCollaborator({
+    fullName: 'CTV Đa Ngành',
+    phone: '0988777666',
+    referralCode: 'OH-MULTI',
+  });
+  joinBusinessAsCollaborator(multiCollab.id, alphaBiz.id);
+  joinBusinessAsCollaborator(multiCollab.id, betaBiz.id);
+  assert.ok(multiCollab.joinedBusinessIds.includes(alphaBiz.id));
+  assert.ok(multiCollab.joinedBusinessIds.includes(betaBiz.id));
+  console.log('   ✅ Passed: Collaborator registers once and joins multiple businesses.\n');
+
+  // 5. Unified Customer Account Booking Across Multiple Businesses + Lifecycle + Commission
+  console.log('5. Testing Unified Customer Booking Lifecycle & Commission Calculation...');
+  const unifiedCustomer = {
+    id: 'cust-unified-01',
+    fullName: 'Lê Minh Khách Hàng',
+    phone: '0933444555',
+    email: 'khach@onehub.vn',
+    role: 'customer',
+  };
+
+  // Book at Alpha Studio with referral OH-MULTI (15% of 2,000,000 = 300,000)
+  const bkAlpha = await createUnifiedBooking({
+    businessId: alphaBiz.id,
+    serviceId: alphaBiz.services[0].id,
+    customerUser: unifiedCustomer,
+    customerName: unifiedCustomer.fullName,
+    customerPhone: unifiedCustomer.phone,
+    appointmentDate: '2026-12-05',
+    appointmentTime: '14:00',
+    referralCode: 'OH-MULTI',
+  });
+  assert.equal(bkAlpha.success, true);
+  assert.equal(bkAlpha.booking.referralCode, 'OH-MULTI');
+
+  // Book at Beta Training with fixed commission rule override (500,000 VND fixed)
+  await upsertCommissionRule(ownerBeta, betaBiz.id, {
+    name: 'Thưởng cố định khóa CEO',
+    commissionType: 'fixed',
+    commissionValue: 500000,
+  });
+
+  const bkBeta = await createUnifiedBooking({
+    businessId: betaBiz.id,
+    serviceId: betaBiz.services[0].id,
+    customerUser: unifiedCustomer,
+    customerName: unifiedCustomer.fullName,
+    customerPhone: unifiedCustomer.phone,
+    appointmentDate: '2026-12-10',
+    appointmentTime: '09:30',
+    referralCode: 'OH-MULTI',
+  });
+  assert.equal(bkBeta.success, true);
+
+  // Customer sees bookings from BOTH businesses under one unified account
+  const customerHistory = getCustomerBookings(unifiedCustomer);
+  assert.equal(customerHistory.length, 2, 'Customer account sees all cross-business bookings');
+
+  // Owner Alpha ONLY sees Alpha's customer & booking (never Beta's!)
+  const alphaWorkspaceBefore = getTenantWorkspaceData(ownerAlpha, alphaBiz.id);
+  assert.equal(alphaWorkspaceBefore.bookings.length, 1);
+  assert.equal(alphaWorkspaceBefore.bookings[0].id, bkAlpha.booking.id);
+
+  // Complete both bookings and verify commission transactions
+  const completedAlpha = await updateBookingLifecycleStatus(
+    ownerAlpha,
+    bkAlpha.booking.id,
+    'completed'
+  );
+  assert.equal(completedAlpha.commission.commissionAmount, 300000); // 15% of 2,000,000
+
+  const completedBeta = await updateBookingLifecycleStatus(
+    ownerBeta,
+    bkBeta.booking.id,
+    'completed'
+  );
+  assert.equal(completedBeta.commission.commissionAmount, 500000); // Fixed 500,000
+
+  const collabDash = await getCollaboratorDashboardData('OH-MULTI');
+  assert.equal(collabDash.commissions.length, 2);
+  assert.equal(collabDash.summary.pendingCommission, 800000);
+  console.log('   ✅ Passed: Cross-business booking lifecycle, tenant isolation & commission engine (300k + 500k = 800k).\n');
+
+  // 6. Existing Dental Care Flagship Preservation Check
+  console.log('6. Testing Preserved Dental Care Vertical (Nha Khoa HH Dental)...');
+  const hhDental = getBusinessBySlugOrId('hh-dental');
+  assert.ok(hhDental, 'Flagship Nha Khoa HH Dental must exist');
+  assert.equal(hhDental.legacyCrmMode, 'hh_dental_customers');
+  assert.equal(
+    calculateCommissionAmount({
+      bookingAmount: 10000000,
+      serviceId: null,
+      commissionRules: hhDental.commissionRules,
+    }).commissionAmount,
+    2000000,
+    'HH Dental preserves 20% collaborator commission rule'
+  );
+  console.log('   ✅ Passed: Nha Khoa HH Dental flagship vertical & 20% commission rule intact.\n');
+
+  // 7. Rate Limiting Guard Check
+  console.log('7. Testing Security Rate Limiter...');
+  let blocked = false;
+  for (let i = 0; i < 6; i++) {
+    const res = checkRateLimit('test_burst', 5, 60_000);
+    if (!res.allowed) blocked = true;
+  }
+  assert.equal(blocked, true, 'Burst exceeding threshold must be rate-limited');
+  console.log('   ✅ Passed: Security rate limiter active.\n');
+
+  console.log('=== ALL ONE HUB PHASE 10 UNIT & INTEGRATION TESTS PASSED 100% ===\n');
+}
+
+runOneHubSuite().catch((err) => {
+  console.error('❌ Test failure:', err);
+  process.exit(1);
+});

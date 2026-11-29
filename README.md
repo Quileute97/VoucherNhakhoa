@@ -1,101 +1,63 @@
-# HH Dental — Self-Service Affiliate Voucher Hub 🦷✨
-> **Hệ thống tạo Voucher tự động & Mã QR cá nhân hóa cho Cộng Tác Viên (CTV) Nha Khoa**  
-> Lấy cảm hứng từ triết lý thiết kế Luxury Dark & Gold của **[1Human.at](https://1human.at/about)**.
+# ONE HUB – Multi-Service Digital Ecosystem
+
+> **"Một điểm chạm. Mọi trải nghiệm."**  
+> *Khám phá dịch vụ – Kết nối cộng đồng – Đặt lịch dễ dàng.*
+
+ONE HUB là nền tảng hệ sinh thái số đa dịch vụ kết nối khách hàng, doanh nghiệp cung cấp dịch vụ, cộng tác viên (CTV/Affiliate) và cộng đồng trên một kiến trúc thống nhất, được nâng cấp mở rộng không phá huỷ dữ liệu từ hệ thống **Nha Khoa HH Dental**.
 
 ---
 
-## 💡 Luồng hoạt động (UX Workflow)
+## 1. Các lĩnh vực dịch vụ khởi tạo (Configurable Service Categories)
 
-```
-[CTV nhập Mã Ref / SĐT]
-        │
-        ▼
-[Hệ thống kiểm tra Partner ID hợp lệ trên Supabase]
-        │
-        ▼
-[Tự động Render Voucher / Vé ưu đãi chuyên nghiệp]
-  ├── Tên CTV / Mã đối tác (Ví dụ: P102, REF-N5JY)
-  ├── QR Code đặt lịch chứa sẵn parameter ?ref=P102
-  ├── Ưu đãi: Khám 0đ + Giảm 500k dịch vụ
-        │
-        ▼
-[CTV nhấn "Tải ảnh Voucher" hoặc "Copy Link Quà Tặng"]
-        │
-        ▼
-[Gửi cho Khách hàng qua Zalo / Messenger / Facebook]
-        │
-        ▼
-[Khách đến Nha khoa chìa Voucher / Quét QR] ──► Lễ tân nhập CRM ──► Tự động gắn CTV nhận 20%
-```
+1. **Dental Care** – Chăm sóc răng miệng, nha khoa thẩm mỹ, khám điều trị & đặt lịch nha khoa (Tích hợp trực tiếp **Nha Khoa HH Dental CRM**).
+2. **Weight Control** – Kiểm soát cân nặng, tư vấn dinh dưỡng, chương trình quản lý cân nặng.
+3. **Studio** – Thu âm, sản xuất âm nhạc, sáng tạo nội dung & podcast.
+4. **Live Music** – Cafe âm nhạc, sự kiện live music, đặt bàn và trải nghiệm.
+5. **Business Training** – Đào tạo kinh doanh, workshop, kết nối doanh nghiệp & phát triển cộng đồng.
+
+*(Quản trị viên nền tảng có thể thêm mới danh mục dịch vụ động tại `/quan-tri` mà không cần sửa đổi mã nguồn).*
 
 ---
 
-## 🎨 Các Tính Năng Chính
+## 2. Sơ đồ đường dẫn (URLs & Backward Compatibility)
 
-### 1. Ô tìm kiếm & Xác thực CTV (Search & Auth)
-- Nhập Mã CTV (hoặc Số điện thoại) → Hệ thống truy vấn bảng `partners` trên Supabase:
-  ```sql
-  select id, code, name, phone, status from partners 
-  where (code = :input or phone = :input) and status = 'ACTIVE'
-  ```
-- Hiển thị badge xanh: **"Chào đối tác: [Tên CTV] • Mã: [Code]"**.
-- Tự động lưu mã vào `localStorage` (`last_used_ref_code`) để không phải gõ lại lần sau.
-- Báo lỗi tiếng Việt nếu không tìm thấy: *"Mã đối tác hoặc Số điện thoại chưa được đăng ký trong hệ thống."*
-
-### 2. Khung xem trước Live Preview VIP Ticket Card
-- Thiết kế chuẩn tỷ lệ **Boarding Pass / VIP Ticket** (2:1 / 16:9).
-- Rãnh xé vé tròn (*perforated ticket notch*) và đường nét đứt xé vé chân thực.
-- 3 Chủ đề màu sắc sang trọng có thể chuyển đổi linh hoạt:
-  - **Obsidian Gold** (Cảm hứng 1Human.at: Đen than chì & Vàng kim hoàng gia).
-  - **Medical Cyan** (Xanh y tế hiện đại & Ngọc lục bảo).
-  - **Sapphire Royal** (Xanh dương quý tộc & Bạch kim).
-- Nội dung đầy đủ trên thẻ:
-  - Logo & Tên **HH Dental Clinic**.
-  - Tiêu đề: **VOUCHER ƯU ĐÃI ĐẶC BIỆT / SPECIAL VIP TICKET**.
-  - 2 Quyền lợi: **MIỄN PHÍ Khám & Chụp X-Quang CT Cone Beam** + **TẶNG 500.000đ Dịch vụ Sứ & Niềng Răng**.
-  - Người bảo trợ: **Được tài trợ bởi CTV: [Tên CTV] (Mã: [Code])**.
-  - QR Code bảo mật mã hóa link đặt lịch.
-  - Điều kiện: *"Vui lòng xuất trình voucher này tại quầy lễ tân khi làm thủ tục"*.
-
-### 3. Bộ Nút Hành Động 1-Click Cho CTV
-1. **📸 Tải Ảnh Voucher (PNG):** Xuất ảnh độ phân giải cao 4K (`html-to-image`, `pixelRatio: 3`) tên file `Voucher_[Code].png` lưu về máy.
-2. **🔗 Copy Link Đặt Lịch:** Sao chép `https://nhakhoa.com/dat-lich?ref=[Code]` vào Clipboard kèm Toast thông báo.
-3. **💬 Gửi Qua Zalo:** Soạn sẵn lời chúc tặng voucher + link đặt lịch và mở ứng dụng Zalo.
-4. **📲 Chia sẻ Facebook:** Mở hộp thoại share Facebook trực tiếp.
-5. **👁️ Trải nghiệm Đặt Lịch:** Chuyển nhanh sang màn hình tiếp nhận khách để kiểm tra luồng khách hàng.
-
-### 4. Trang Đặt Lịch Tiếp Nhận Khách Hàng (`/dat-lich`)
-- Đọc tham số `?ref=...` từ URL.
-- Hiển thị Banner cá nhân hóa: *"Được tài trợ bởi Đối tác: [Tên CTV]"*.
-- Khách điền thông tin (Họ tên, SĐT, Dịch vụ quan tâm, Ngày hẹn, Khung giờ, Ghi chú).
-- Tự động chèn khách hàng mới vào bảng `customers` với:
-  - `owner_partner_id = partner.id`
-  - `status = 'lead'`
-  - Sinh mã khách hàng `KH-2026-xxxx` và mã đặt lịch `VIP-2026-xxxx`.
-- Trả về **Thẻ Tiếp Nhận Điện Tử** có mã QR để lễ tân quét xác nhận khi khách đến phòng khám.
+| Đường dẫn | Chức năng | Trạng thái bảo toàn |
+| :--- | :--- | :--- |
+| `/` | Trang chủ hệ sinh thái **ONE HUB** | Mới (Minimalist Ecosystem) |
+| `/kham-pha` | Khám phá đa danh mục dịch vụ & cơ sở (`?category=...`) | Mới |
+| `/doanh-nghiep/:slug` | Hồ sơ chi tiết doanh nghiệp, đánh giá & `BookingWidget` | Mới (`/doanh-nghiep/hh-dental`) |
+| `/nha-khoa` | Chuyên trang Y khoa **Nha Khoa HH Dental** đầy đủ | Bảo toàn 100% |
+| `/dat-lich` | Trang đặt lịch khám & hỗ trợ `?ref=P102`, `?service=...` | **Bảo toàn 100% mã QR đã in** |
+| `/tao-voucher` | Studio thiết kế & xuất ảnh 4K thẻ QR Voucher CTV | **Bảo toàn 100%** |
+| `/le-tan` (`#crm`) | Quầy tiếp nhận Lễ Tân đồng bộ trực tiếp Supabase CRM | **Bảo toàn 100%** |
+| `/doi-tac` | Cổng Doanh nghiệp (Đăng ký cơ sở, quản lý dịch vụ, lịch hẹn, hoa hồng – Tenant Isolation) | Mới |
+| `/cong-tac-vien` | Hệ sinh thái CTV thống nhất (Hợp tác đa thương hiệu, tạo QR, sổ cái hoa hồng) | Mới |
+| `/tai-khoan` | Tài khoản khách hàng thống nhất & Chuyển đổi vai trò kiểm thử RBAC | Mới |
+| `/quan-tri` | Bảng điều hành tổng Admin (Cấu hình danh mục & Nhật ký bảo mật `audit_logs`) | Mới |
 
 ---
 
-## 🚀 Hướng Dẫn Cài Đặt & Khởi Chạy
+## 3. Tài liệu kỹ thuật & Database Migration
+
+- Báo cáo kiểm toán hệ thống & Database: [`docs/ONEHUB_AUDIT.md`](./docs/ONEHUB_AUDIT.md)
+- Kiến trúc 13 phân hệ & Bảo mật RLS: [`docs/ONEHUB_ARCHITECTURE.md`](./docs/ONEHUB_ARCHITECTURE.md)
+- Kế hoạch mở rộng Database không gián đoạn: [`docs/ONEHUB_MIGRATION_PLAN.md`](./docs/ONEHUB_MIGRATION_PLAN.md)
+- Kịch bản SQL Migration tương thích ngược: [`supabase/migrations/20261129000000_onehub_ecosystem.sql`](./supabase/migrations/20261129000000_onehub_ecosystem.sql)
+
+---
+
+## 4. Khởi chạy & Kiểm thử
 
 ```bash
-# 1. Cài đặt thư viện phụ thuộc
+# Cài đặt thư viện
 npm install
 
-# 2. Khởi chạy môi trường phát triển (Dev server)
+# Chạy môi trường phát triển
 npm run dev
 
-# 3. Mở trình duyệt tại:
-# - Trang Tạo Voucher CTV: http://localhost:5174/tao-voucher
-# - Trang Đặt Lịch Tiếp Nhận: http://localhost:5174/dat-lich?ref=P102
+# Chạy toàn bộ bộ kiểm thử tự động (ONE HUB Suite + Live Dental CRM E2E)
+npm test
+
+# Đóng gói Production
+npm run build
 ```
-
----
-
-## 🧪 Tài Khoản CTV Dùng Thử Ngay
-
-| Mã CTV | Tên Đối Tác | Số Điện Thoại | Ghi Chú |
-|---|---|---|---|
-| **P102** | Trần Thị Thu Hà (CTV P102) | `0987654321` | Mã mẫu theo yêu cầu đề bài |
-| **REF-N5JY** | Nguyễn Minh Đạt | `0359389615` | Bác sĩ Sáng lập / Đối tác Gốc |
-

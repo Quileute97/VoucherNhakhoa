@@ -2,14 +2,120 @@
 @tailwind components;
 @tailwind utilities;
 
+:root,
+.force-light {
+  color-scheme: light;
+
+  /* ===== FONT DUY NHẤT CHO TOÀN HỆ THỐNG WEBSITE ===== */
+  --app-font: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* ===== MÀU NHẤN THƯƠNG HIỆU HH DENTAL (WCAG AA >= 5.4:1 với #ffffff) ===== */
+  --primary: #0f766e;
+  --primary-rgb: 15 118 110;
+  --primary-hover: #115e59;
+  --primary-foreground: #ffffff;
+  --primary-light: #0f766e12;
+
+  /* ===== HỆ MÀU BỀ MẶT & CHỮ CHUẨN Y KHOA ===== */
+  --background: #f4f5f7;
+  --background-hover: #e7e9ee;
+  --surface: #ffffff;
+  --surface-hover: #f8f9fb;
+  --surface-overlay: #ffffff;
+  --foreground: #182230;
+  --foreground-rgb: 24 34 48;
+  --muted: #586474;
+  --muted-rgb: 88 100 116;
+
+  /* ===== VIỀN HAI BẬC (~1.09:1 trang trí & ~1.25:1 ô nhập) ===== */
+  --border: #f2f3f5;
+  --border-strong: #e1e4ea;
+  --border-focus: var(--primary);
+  --ring-focus: rgba(15, 118, 110, 0.14);
+
+  /* ===== LỚP TƯƠNG TÁC & ĐỘ NỔI LỚP PHỦ ===== */
+  --item-hover: #f2f4f7;
+  --secondary: #e6e9ef;
+  --secondary-hover: #dadfe7;
+  --button-hover-surface: #eff1f5;
+  --button-hover-page: #e3e6ec;
+  --button-hover: var(--button-hover-page);
+
+  --elevation-popover: 0 10px 15px -3px rgb(15 23 42 / 0.08), 0 4px 6px -4px rgb(15 23 42 / 0.06);
+  --elevation-modal: 0 20px 25px -5px rgb(15 23 42 / 0.12), 0 8px 10px -6px rgb(15 23 42 / 0.08);
+  --shadow-segment-track: inset 0 0 0 1px rgb(15 23 42 / 0.05), inset 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-segment-thumb: 0 0 0 1px rgb(15 23 42 / 0.05), 0 1px 2px rgb(15 23 42 / 0.06), 0 2px 6px -2px rgb(15 23 42 / 0.08);
+
+  --radius: 0.75rem;
+}
+
+.bg-surface *,
+.bg-surface-overlay * {
+  --button-hover: var(--button-hover-surface);
+}
+.bg-surface .bg-background *,
+[class~="hover:bg-item-hover"]:hover * {
+  --button-hover: var(--button-hover-page);
+}
+
 @layer base {
   body {
-    @apply bg-[#090D14] text-slate-100 font-sans;
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--app-font);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
   }
 }
 
-/* 1Human inspired luxury background glow */
+/* ===== THANH CUỘN 4PX TỰ ẨN CHUẨN UI/UX ===== */
+* {
+  --scrollbar-thumb: transparent;
+}
+*:hover {
+  --scrollbar-thumb: color-mix(in srgb, var(--foreground) 18%, transparent);
+}
+.is-scrolling {
+  --scrollbar-thumb: color-mix(in srgb, var(--foreground) 30%, transparent);
+}
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--foreground) 40%, transparent);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  *:hover {
+    scrollbar-color: color-mix(in srgb, var(--foreground) 18%, transparent) transparent;
+  }
+}
+
+.scrollbar-clean {
+  scrollbar-width: none;
+}
+.scrollbar-clean::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== GIỮ NGUYÊN UTILITY CHO CỔNG TẠO VOUCHER 1HUMAN (/tao-voucher) ===== */
 .bg-ambient-mesh {
   background-image: 
     radial-gradient(at 15% 15%, rgba(20, 184, 166, 0.12) 0px, transparent 55%),
@@ -17,26 +123,6 @@
     radial-gradient(at 50% 80%, rgba(14, 116, 144, 0.08) 0px, transparent 60%);
 }
 
-/* Metallic gold text gradient */
-.text-gold-gradient {
-  background: linear-gradient(135deg, #FFF6D1 0%, #D4AF37 50%, #AA7C11 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-silver-gradient {
-  background: linear-gradient(135deg, #FFFFFF 0%, #E2E8F0 60%, #94A3B8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-teal-gradient {
-  background: linear-gradient(135deg, #A7F3D0 0%, #2DD4BF 50%, #0D9488 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Glass card styling */
 .glass-panel {
   background: rgba(15, 23, 42, 0.7);
   backdrop-filter: blur(16px);
@@ -52,32 +138,6 @@
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(20, 184, 166, 0.08);
 }
 
-/* Perforated ticket edge */
-.ticket-notch-left {
-  position: absolute;
-  left: -12px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 24px;
-  height: 24px;
-  border-radius: 9999px;
-  background-color: #090D14;
-  box-shadow: inset -2px 0 3px rgba(0, 0, 0, 0.4);
-}
-
-.ticket-notch-right {
-  position: absolute;
-  right: -12px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 24px;
-  height: 24px;
-  border-radius: 9999px;
-  background-color: #090D14;
-  box-shadow: inset 2px 0 3px rgba(0, 0, 0, 0.4);
-}
-
-/* 3D card tilt & sheen */
 .card-perspective-container {
   perspective: 1200px;
 }
@@ -86,20 +146,3 @@
   transform-style: preserve-3d;
   transition: transform 0.15s ease-out;
 }
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #090D14;
-}
-::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #334155;
-}
-

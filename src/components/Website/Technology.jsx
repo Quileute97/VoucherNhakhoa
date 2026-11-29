@@ -1,151 +1,100 @@
 import React from 'react';
-import { 
-  ShieldCheck, 
-  Cpu, 
-  Sparkles, 
-  CheckCircle2, 
-  Activity, 
-  Layers, 
-  Zap,
-  ArrowRight
-} from 'lucide-react';
 
-export default function Technology({ onBookAppointment }) {
-  const techList = [
-    {
-      id: 'ct-cone-beam',
-      title: 'Hệ Thống Chụp Phim CT Cone Beam 3D',
-      badge: 'Chẩn đoán hình ảnh 3D',
-      image: '/hhdental/tech-ct-cone-beam.webp',
-      desc: 'Cho hình ảnh cắt lớp 3 chiều sắc nét cấu trúc xương hàm, hệ thống thần kinh và xoang hàm với liều tia X cực thấp, an toàn tuyệt đối cho người bệnh.',
-      benefits: [
-        'Đo đạc mật độ xương chính xác từng milimet cho Implant',
-        'Xác định hướng mọc răng khôn ngầm để nhổ không đau',
-        'Thời gian chụp nhanh chỉ mất 15-20 giây',
-      ],
-    },
-    {
-      id: 'itero-5d',
-      title: 'Máy Quét Dấu Hàm iTero Element 5D',
-      badge: 'Công nghệ mô phỏng nụ cười',
-      image: '/hhdental/tech-itero.webp',
-      desc: 'Thay thế hoàn toàn phương pháp lấy dấu cao su truyền thống gây buồn nôn. Quét đa chiều toàn hàm chỉ trong 60 giây và mô phỏng nụ cười niềng răng ngay trên màn hình.',
-      benefits: [
-        'Công nghệ NIRI phát hiện sớm sâu răng kẽ ẩn',
-        'Mô phỏng kết quả niềng răng trước & sau chuẩn xác',
-        'Dữ liệu số hóa truyền thẳng đến hãng Invisalign Hoa Kỳ',
-      ],
-    },
-    {
-      id: 'ghe-osstem',
-      title: 'Hệ Thống Ghế Nha Khoa Osstem Hàn Quốc',
-      badge: 'Tiêu chuẩn vô trùng khép kín',
-      image: '/hhdental/tech-osstem.webp',
-      desc: 'Thiết kế công thái học đệm da cao cấp giúp khách hàng thư giãn tối đa trong suốt buổi khám. Tích hợp hệ thống lọc nước tiệt trùng và vô khuẩn vòi xịt tự động.',
-      benefits: [
-        'Hệ thống vô trùng khép kín 1 khách hàng - 1 bộ tay khoan',
-        'Bơm xịt tự động làm sạch đường ống vô trùng',
-        'Đèn LED phẫu thuật hội tụ ánh sáng chuẩn y khoa',
-      ],
-    },
-  ];
+const TECH_LIST = [
+  {
+    id: 'ct-cone-beam',
+    title: 'Hệ thống chụp phim CT Cone Beam 3D',
+    subtitle: 'Chẩn đoán xương hàm 3 chiều',
+    image: '/hhdental/tech-ct-cone-beam.webp',
+    desc: 'Khảo sát chuẩn xác mật độ xương hàm, ống thần kinh và chân răng ngầm chỉ trong 15 giây với liều tia X an toàn tối đa.',
+  },
+  {
+    id: 'itero-5d',
+    title: 'Máy quét dấu hàm iTero Element 5D',
+    subtitle: 'Lấy dấu kỹ thuật số & mô phỏng nụ cười',
+    image: '/hhdental/tech-itero.webp',
+    desc: 'Quét toàn hàm trong 60 giây không cần lấy dấu cao su truyền thống, hiển thị trước mô phỏng dịch chuyển răng ngay tại ghế.',
+  },
+  {
+    id: 'ghe-osstem',
+    title: 'Hệ thống ghế điều trị Osstem Hàn Quốc',
+    subtitle: 'Vô trùng khép kín chuẩn Sở Y Tế',
+    image: '/hhdental/tech-osstem.webp',
+    desc: 'Tích hợp khử khuẩn đường nước tự động cùng quy chuẩn mỗi khách hàng một bộ khay dụng cụ tiệt trùng đóng gói riêng biệt.',
+  },
+];
 
+const CLINIC_METRICS = [
+  { value: '100%', label: 'Vật liệu sứ & trụ Implant chính hãng' },
+  { value: '1 : 1', label: 'Mỗi khách một bộ dụng cụ vô trùng riêng' },
+  { value: '0đ', label: 'Miễn phí khám & chụp phim CT 3D ban đầu' },
+  { value: '15 năm', label: 'Bảo hành điện tử minh bạch theo hồ sơ' },
+];
+
+export default function Technology() {
   return (
-    <section id="cong-nghe" className="py-20 bg-white font-sans border-t border-slate-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-teal-50 text-teal-800 border border-teal-200">
-            <Cpu className="w-3.5 h-3.5 text-teal-600" />
-            <span>Đầu Tư Công Nghệ Hiện Đại</span>
-          </div>
-
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight font-serif uppercase">
-            Trang Thiết Bị Y Khoa Tiên Tiến Nhất Tại HH Dental
+    <section id="cong-nghe" className="py-14 sm:py-20 bg-surface border-t border-border">
+      <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
+        {/* Header khu vực */}
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+            Cơ sở vật chất &amp; Vô trùng
+          </p>
+          <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-foreground text-balance">
+            Trang thiết bị chẩn đoán 3D hiện đại
           </h2>
-
-          <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-            Chúng tôi liên tục cập nhật các thiết bị chẩn đoán hình ảnh và điều trị hàng đầu thế giới 
-            nhằm đảm bảo phác đồ điều trị chính xác, an toàn, không đau và rút ngắn tối đa thời gian cho khách hàng.
+          <p className="mt-2 text-sm sm:text-base text-muted leading-relaxed text-pretty">
+            Đầu tư đồng bộ hệ thống chẩn đoán hình ảnh kỹ thuật số từ Châu Âu và Hàn Quốc giúp rút ngắn thời gian điều trị, chuẩn xác và êm ái tối đa.
           </p>
         </div>
 
-        {/* Tech Grid */}
-        <div className="mt-14 grid grid-cols-1 md:grid-cols-3 gap-8">
-          {techList.map((tech) => (
-            <div
+        {/* 3 thiết bị: đi thẳng từ 1 cột lên 3 cột ở lg theo R3 */}
+        <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {TECH_LIST.map((tech) => (
+            <article
               key={tech.id}
-              className="bg-slate-50/70 rounded-3xl p-6 border border-slate-200/80 hover:border-teal-300 hover:shadow-xl hover:bg-white transition-all duration-300 flex flex-col justify-between group"
+              className="rounded-2xl border border-border bg-background/50 overflow-hidden flex flex-col"
             >
-              <div>
-                {/* Tech Image */}
-                <div className="relative aspect-[16/11] rounded-2xl overflow-hidden bg-slate-200 border border-slate-200 mb-5">
-                  <img
-                    src={tech.image}
-                    alt={tech.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    onError={(e) => {
-                      e.target.src = '/hhdental/hero-implant.webp';
-                    }}
-                  />
-                  <div className="absolute top-2.5 left-2.5 bg-teal-900/90 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full backdrop-blur-sm">
-                    {tech.badge}
-                  </div>
+              <div className="aspect-[16/10] w-full bg-secondary overflow-hidden">
+                <img
+                  src={tech.image}
+                  alt={tech.title}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    e.target.src = '/hhdental/hero-implant.webp';
+                  }}
+                />
+              </div>
+
+              <div className="p-5 flex-1 flex flex-col">
+                <div className="flex flex-col gap-1">
+                  <p className="text-xs font-medium text-primary truncate">{tech.subtitle}</p>
+                  <h3 className="text-base font-semibold text-foreground truncate">
+                    {tech.title}
+                  </h3>
                 </div>
 
-                <h3 className="font-extrabold text-lg text-slate-900 group-hover:text-teal-700 transition-colors">
-                  {tech.title}
-                </h3>
-
-                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <p className="mt-2 text-sm text-muted leading-relaxed line-clamp-1">
                   {tech.desc}
                 </p>
-
-                {/* Key Benefits */}
-                <div className="mt-4 space-y-2 pt-3 border-t border-slate-200/60">
-                  {tech.benefits.map((b, idx) => (
-                    <div key={idx} className="flex items-start gap-2 text-xs text-slate-700">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-teal-600 shrink-0 mt-0.5" />
-                      <span>{b}</span>
-                    </div>
-                  ))}
-                </div>
               </div>
-
-              <div className="mt-6 pt-4 border-t border-slate-100">
-                <button
-                  onClick={onBookAppointment}
-                  className="w-full py-2.5 rounded-xl bg-teal-50 hover:bg-teal-700 text-teal-800 hover:text-white font-bold text-xs transition-colors flex items-center justify-center gap-1.5"
-                >
-                  <span>Trải Nghiệm Khám Với Máy 3D</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
+            </article>
           ))}
         </div>
 
-        {/* 4 Guarantees Box */}
-        <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl bg-teal-900 text-white text-center">
-            <span className="block font-black text-2xl font-mono text-amber-300">100%</span>
-            <span className="text-xs text-teal-100 font-medium mt-1 block">Khí cụ &amp; vật liệu nhập khẩu chính hãng</span>
-          </div>
-          <div className="p-4 rounded-2xl bg-teal-900 text-white text-center">
-            <span className="block font-black text-2xl font-mono text-amber-300">1 Khách</span>
-            <span className="text-xs text-teal-100 font-medium mt-1 block">1 Bộ dụng cụ vô trùng chuyên biệt</span>
-          </div>
-          <div className="p-4 rounded-2xl bg-teal-900 text-white text-center">
-            <span className="block font-black text-2xl font-mono text-amber-300">0đ</span>
-            <span className="text-xs text-teal-100 font-medium mt-1 block">Phí chụp phim CT Cone Beam 3D</span>
-          </div>
-          <div className="p-4 rounded-2xl bg-teal-900 text-white text-center">
-            <span className="block font-black text-2xl font-mono text-amber-300">15 Năm</span>
-            <span className="text-xs text-teal-100 font-medium mt-1 block">Chế độ bảo hành bằng thẻ điện tử</span>
-          </div>
+        {/* Hàng 4 con số tiêu chuẩn: đồng bộ p-5 và chiều cao dòng cố định */}
+        <div className="mt-8 rounded-2xl border border-border bg-surface grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 sm:divide-x divide-border overflow-hidden">
+          {CLINIC_METRICS.map((item, idx) => (
+            <div key={idx} className="p-5 flex flex-col justify-between">
+              <span className="block text-xl sm:text-2xl font-bold text-primary leading-8 tabular-nums">
+                {item.value}
+              </span>
+              <span className="mt-1.5 block text-sm text-muted leading-5 line-clamp-2 text-pretty">
+                {item.label}
+              </span>
+            </div>
+          ))}
         </div>
-
       </div>
     </section>
   );

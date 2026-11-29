@@ -8,11 +8,38 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
-        serif: ['Cinzel', 'Playfair Display', 'serif'],
+        sans: ['var(--app-font)', 'Plus Jakarta Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+        serif: ['var(--app-font)', 'Plus Jakarta Sans', 'sans-serif'],
       },
       colors: {
+        primary: {
+          DEFAULT: 'rgb(var(--primary-rgb) / <alpha-value>)',
+          hover: 'var(--primary-hover)',
+          foreground: 'var(--primary-foreground)',
+          light: 'var(--primary-light)',
+        },
+        background: {
+          DEFAULT: 'var(--background)',
+          hover: 'var(--background-hover)',
+        },
+        surface: {
+          DEFAULT: 'var(--surface)',
+          hover: 'var(--surface-hover)',
+          overlay: 'var(--surface-overlay)',
+        },
+        foreground: 'rgb(var(--foreground-rgb) / <alpha-value>)',
+        muted: 'rgb(var(--muted-rgb) / <alpha-value>)',
+        border: {
+          DEFAULT: 'var(--border)',
+          strong: 'var(--border-strong)',
+        },
+        secondary: {
+          DEFAULT: 'var(--secondary)',
+          hover: 'var(--secondary-hover)',
+        },
+        'item-hover': 'var(--item-hover)',
+        'button-hover': 'var(--button-hover)',
         brand: {
           50: '#f0fdfa',
           100: '#ccfbf1',
@@ -40,6 +67,18 @@ export default {
           950: '#332214',
         },
       },
+      borderColor: {
+        focus: 'var(--border-focus)',
+      },
+      ringColor: {
+        focus: 'var(--ring-focus)',
+      },
+      boxShadow: {
+        popover: 'var(--elevation-popover)',
+        modal: 'var(--elevation-modal)',
+        'segment-track': 'var(--shadow-segment-track)',
+        'segment-thumb': 'var(--shadow-segment-thumb)',
+      },
       animation: {
         'shimmer': 'shimmer 2.5s infinite linear',
         'pulse-subtle': 'pulseSubtle 3s infinite ease-in-out',
@@ -63,4 +102,3 @@ export default {
   },
   plugins: [],
 }
-

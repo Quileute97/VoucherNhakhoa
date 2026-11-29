@@ -1,0 +1,1132 @@
+import {
+  supabase,
+  verifyPartner,
+  createBookingCustomer,
+  fetchReceptionWaitingList,
+  updateCustomerStatus,
+} from '../lib/supabase.js';
+import {
+  INITIAL_CATEGORIES,
+  INITIAL_BUSINESSES,
+  INITIAL_LOCATIONS,
+  INITIAL_SERVICES,
+  INITIAL_BUSINESS_MEMBERS,
+  INITIAL_COMMISSION_RULES,
+  INITIAL_REVIEWS,
+} from '../data/onehubSeed.js';
+
+const STORAGE_KEY = 'onehub_ecosystem_state_v1';
+
+// In-memory fallback so automated Node.js tests work identically without window.localStorage
+let memoryStore = null;
+
+// Client-side action rate limiter (Phase 9 defense-in-depth alongside server RLS)
+const rateLimitBuckets = new Map();
+
+export function checkRateLimit(actionKey, maxAttempts = 15, windowMs = 60_000) {
+  const now = Date.now();
+  const history = (rateLimitBuckets.get(actionKey) || []).filter((ts) => now - ts < windowMs);
+  if (history.length >= maxAttempts) {
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.ceil((windowMs - (now - history[0])) / 1000),
+    };
+  }
+  history.push(now);
+  rateLimitBuckets.set(actionKey, history);
+  return { allowed: true, retryAfterSeconds: 0 };
+}
+
+function makeId(prefix = 'id') {
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+  }
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function slugify(input) {
+  return String(input || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || `biz-${Date.now().toString(36)}`;
+}
+
+function createInitialState() {
+  return {
+    categories: structuredClone(INITIAL_CATEGORIES),
+    businesses: structuredClone(INITIAL_BUSINESSES),
+    locations: structuredClone(INITIAL_LOCATIONS),
+    services: structuredClone(INITIAL_SERVICES),
+    businessMembers: structuredClone(INITIAL_BUSINESS_MEMBERS),
+    commissionRules: structuredClone(INITIAL_COMMISSION_RULES),
+    reviews: structuredClone(INITIAL_REVIEWS),
+    collaborators: [
+      {
+        id: 'collab-p102',
+        referralCode: 'P102',
+        fullName: 'Đối tác CTV #P102',
+        phone: '0909102102',
+        email: 'p102@onehub.vn',
+        status: 'active',
+        joinedBusinessIds: ['biz-hh-dental', 'biz-balancelab', 'biz-sonicroom'],
+        createdAt: '2026-10-01T08:00:00Z',
+      },
+    ],
+    bookings: [],
+    referrals: [],
+    commissionTransactions: [],
+    notifications: [
+      {
+        id: 'notif-welcome',
+        recipientRole: 'all',
+        title: 'Chào mừng đến với hệ sinh thái ONE HUB',
+        body: 'Một tài khoản thống nhất để khám phá dịch vụ, đặt lịch nhanh và kết nối đối tác đa lĩnh vực.',
+        isRead: false,
+        createdAt: new Date().toISOString(),
+      },
+    ],
+    auditLogs: [],
+  };
+}
+
+export function loadEcosystemState() {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.categories) && Array.isArray(parsed.businesses)) {
+          return parsed;
+        }
+      }
+    } catch (err) {
+      console.warn('Failed reading ONE HUB state:', err);
+    }
+    const fresh = createInitialState();
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+    return fresh;
+  }
+
+  if (!memoryStore) {
+    memoryStore = createInitialState();
+  }
+  return memoryStore;
+}
+
+export function saveEcosystemState(nextState) {
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+    } catch (err) {
+      console.warn('Failed saving ONE HUB state:', err);
+    }
+  } else {
+    memoryStore = nextState;
+  }
+  return nextState;
+}
+
+export function resetEcosystemStateForTests() {
+  const fresh = createInitialState();
+  rateLimitBuckets.clear();
+  return saveEcosystemState(fresh);
+}
+
+/**
+ * Append security & operational audit log (writes to memory/local + attempts Supabase `public.audit_logs`)
+ */
+export async function recordAuditLog({ action, entity, payload, actor = 'anonymous' }) {
+  const state = loadEcosystemState();
+  const entry = {
+    id: makeId('audit'),
+    action,
+    entity,
+    payload: payload || {},
+    actor,
+    created_at: new Date().toISOString(),
+  };
+  state.auditLogs = [entry, ...(state.auditLogs || [])].slice(0, 200);
+  saveEcosystemState(state);
+
+  try {
+    await supabase.from('audit_logs').insert([
+      {
+        action,
+        entity,
+        payload: payload || {},
+        actor: String(actor),
+      },
+    ]);
+  } catch {
+    // Non-blocking if RLS restricts anonymous audit_logs insert
+  }
+  return entry;
+}
+
+/**
+ * Hydrate live data from existing Supabase production tables (`services`, `audit_logs`, `customers`)
+ * without ever modifying or overwriting existing records.
+ */
+export async function syncLiveSupabaseData() {
+  const state = loadEcosystemState();
+
+  try {
+    const { data: liveDentalServices, error } = await supabase
+      .from('services')
+      .select('id, code, name, default_price, active')
+      .eq('active', true)
+      .limit(50);
+
+    if (!error && Array.isArray(liveDentalServices) && liveDentalServices.length > 0) {
+      const existingNames = new Set(
+        state.services
+          .filter((s) => s.businessId === 'biz-hh-dental')
+          .map((s) => s.name.toLowerCase())
+      );
+
+      let changed = false;
+      for (const ls of liveDentalServices) {
+        if (!existingNames.has(ls.name.toLowerCase())) {
+          state.services.push({
+            id: ls.id,
+            code: ls.code || 'DENTAL',
+            businessId: 'biz-hh-dental',
+            categoryId: 'cat-dental-care',
+            name: ls.name,
+            description: 'Dịch vụ chuyên khoa niêm yết trực tiếp từ hệ thống Nha Khoa HH Dental CRM.',
+            defaultPrice: Number(ls.default_price || 0),
+            priceUnit: 'liệu trình',
+            durationMinutes: 45,
+            imageUrl: '/hhdental/service-boc-su.webp',
+            active: Boolean(ls.active),
+          });
+          changed = true;
+        }
+      }
+      if (changed) saveEcosystemState(state);
+    }
+  } catch (err) {
+    console.warn('Live services sync skipped:', err?.message);
+  }
+
+  return loadEcosystemState();
+}
+
+// =============================================================================
+// MODULE 2: SERVICE CATEGORY MANAGEMENT (Extensible without code rewrites)
+// =============================================================================
+export function getCategories({ includeInactive = false } = {}) {
+  const state = loadEcosystemState();
+  const activeBusinesses = state.businesses.filter((b) => b.status === 'active');
+
+  return state.categories
+    .filter((c) => includeInactive || c.isActive)
+    .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+    .map((cat) => {
+      const providerCount = activeBusinesses.filter((b) =>
+        (b.categoryIds || []).includes(cat.id)
+      ).length;
+      return {
+        ...cat,
+        providerCount,
+      };
+    });
+}
+
+export async function createServiceCategory(actorUser, payload) {
+  if (!actorUser || !['super_admin', 'platform_admin'].includes(actorUser.role)) {
+    throw new Error('FORBIDDEN: Chỉ quản trị viên nền tảng mới có quyền thêm danh mục dịch vụ.');
+  }
+  if (!payload?.name?.trim()) {
+    throw new Error('Tên danh mục không được để trống.');
+  }
+
+  const state = loadEcosystemState();
+  const slug = slugify(payload.slug || payload.name);
+  if (state.categories.some((c) => c.slug === slug)) {
+    throw new Error(`Danh mục với đường dẫn "${slug}" đã tồn tại.`);
+  }
+
+  const newCategory = {
+    id: makeId('cat'),
+    slug,
+    name: payload.name.trim(),
+    nameVi: (payload.nameVi || payload.name).trim(),
+    shortDescription: (payload.shortDescription || 'Danh mục dịch vụ mở rộng trên ONE HUB.').trim(),
+    iconName: payload.iconName || 'Layers',
+    coverImageUrl:
+      payload.coverImageUrl ||
+      'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=900&q=80',
+    subcategories: Array.isArray(payload.subcategories) ? payload.subcategories : [],
+    sortOrder: state.categories.length + 1,
+    isActive: true,
+  };
+
+  state.categories.push(newCategory);
+  saveEcosystemState(state);
+  await recordAuditLog({
+    action: 'CATEGORY_CREATED',
+    entity: 'service_categories',
+    payload: { id: newCategory.id, slug },
+    actor: actorUser.id,
+  });
+
+  return newCategory;
+}
+
+// =============================================================================
+// MODULE 3 & 4: BUSINESS & SERVICE CATALOG DISCOVERY
+// =============================================================================
+export function getBusinesses({ categorySlug = 'all', search = '', featuredOnly = false } = {}) {
+  const state = loadEcosystemState();
+  let targetCategoryId = null;
+
+  if (categorySlug && categorySlug !== 'all') {
+    const cat = state.categories.find((c) => c.slug === categorySlug || c.id === categorySlug);
+    targetCategoryId = cat ? cat.id : '__none__';
+  }
+
+  const q = String(search || '').trim().toLowerCase();
+
+  return state.businesses
+    .filter((b) => b.status === 'active')
+    .filter((b) => (!featuredOnly ? true : Boolean(b.isFeatured)))
+    .filter((b) => (!targetCategoryId ? true : (b.categoryIds || []).includes(targetCategoryId)))
+    .filter((b) => {
+      if (!q) return true;
+      const bizServices = state.services.filter((s) => s.businessId === b.id && s.active);
+      return (
+        b.name.toLowerCase().includes(q) ||
+        (b.tagline || '').toLowerCase().includes(q) ||
+        (b.description || '').toLowerCase().includes(q) ||
+        (b.address || '').toLowerCase().includes(q) ||
+        bizServices.some((s) => s.name.toLowerCase().includes(q))
+      );
+    })
+    .map((b) => enrichBusiness(b, state));
+}
+
+export function getBusinessBySlugOrId(slugOrId) {
+  const state = loadEcosystemState();
+  const biz = state.businesses.find((b) => b.slug === slugOrId || b.id === slugOrId);
+  return biz ? enrichBusiness(biz, state) : null;
+}
+
+function enrichBusiness(biz, state) {
+  const categories = state.categories.filter((c) => (biz.categoryIds || []).includes(c.id));
+  const services = state.services.filter((s) => s.businessId === biz.id && s.active !== false);
+  const locations = state.locations.filter((l) => l.businessId === biz.id);
+  const reviews = state.reviews.filter((r) => r.businessId === biz.id);
+  const commissionRules = state.commissionRules.filter((r) => r.businessId === biz.id && r.isActive);
+
+  return {
+    ...biz,
+    categories,
+    services,
+    locations,
+    reviews,
+    commissionRules,
+  };
+}
+
+/**
+ * Register a new multi-category Business on ONE HUB (Phase 6)
+ */
+export async function registerBusiness(actorUser, payload) {
+  const rl = checkRateLimit(`register_biz_${actorUser?.id || 'anon'}`, 5, 60_000);
+  if (!rl.allowed) {
+    throw new Error(`Thao tác quá nhanh. Vui lòng thử lại sau ${rl.retryAfterSeconds} giây.`);
+  }
+
+  if (!payload?.name?.trim()) {
+    throw new Error('Vui lòng nhập tên doanh nghiệp / thương hiệu.');
+  }
+  if (!Array.isArray(payload.categoryIds) || payload.categoryIds.length === 0) {
+    throw new Error('Vui lòng chọn ít nhất một danh mục dịch vụ hoạt động.');
+  }
+  if (!payload?.phone?.trim()) {
+    throw new Error('Vui lòng nhập số điện thoại liên hệ của cơ sở.');
+  }
+
+  const state = loadEcosystemState();
+  const baseSlug = slugify(payload.slug || payload.name);
+  const uniqueSlug = state.businesses.some((b) => b.slug === baseSlug)
+    ? `${baseSlug}-${Math.floor(100 + Math.random() * 900)}`
+    : baseSlug;
+
+  const ownerId = actorUser?.id || makeId('usr-owner');
+  const bizId = makeId('biz');
+  const defaultRate = Number(payload.defaultCommissionRate ?? 10);
+
+  const newBiz = {
+    id: bizId,
+    slug: uniqueSlug,
+    name: payload.name.trim(),
+    tagline: (payload.tagline || 'Đối tác dịch vụ chính thức trên ONE HUB').trim(),
+    description: (payload.description || `${payload.name.trim()} – Đặt lịch nhanh trên ONE HUB.`).trim(),
+    logoUrl: payload.logoUrl || '',
+    coverImageUrl:
+      payload.coverImageUrl ||
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80',
+    ownerUserId: ownerId,
+    categoryIds: [...new Set(payload.categoryIds)],
+    phone: payload.phone.trim(),
+    email: (payload.email || actorUser?.email || '').trim(),
+    websiteUrl: payload.websiteUrl || '',
+    city: payload.city || 'TP. Hồ Chí Minh',
+    district: payload.district || '',
+    address: (payload.address || 'TP. Hồ Chí Minh').trim(),
+    ratingAvg: 5.0,
+    reviewCount: 0,
+    isVerified: false,
+    isFeatured: false,
+    status: 'active',
+    legacyCrmMode: null,
+    defaultCommissionRate: defaultRate,
+    metadata: {},
+  };
+
+  state.businesses.push(newBiz);
+
+  // Owner membership for strict tenant isolation
+  state.businessMembers.push({
+    id: makeId('mem'),
+    businessId: bizId,
+    userId: ownerId,
+    fullName: actorUser?.fullName || payload.ownerName || 'Chủ doanh nghiệp',
+    email: newBiz.email,
+    role: 'business_owner',
+    status: 'active',
+  });
+
+  // Main location
+  state.locations.push({
+    id: makeId('loc'),
+    businessId: bizId,
+    name: 'Cơ sở chính',
+    address: newBiz.address,
+    city: newBiz.city,
+    phone: newBiz.phone,
+    openingHours: payload.openingHours || '08:30 – 20:00',
+    isMain: true,
+  });
+
+  // Default commission rule
+  state.commissionRules.push({
+    id: makeId('rule'),
+    businessId: bizId,
+    serviceId: null,
+    name: `Hoa hồng mặc định ${newBiz.name}`,
+    commissionType: 'percentage',
+    commissionValue: defaultRate,
+    isActive: true,
+  });
+
+  // Initial service if supplied
+  if (payload.initialServiceName?.trim()) {
+    state.services.push({
+      id: makeId('srv'),
+      code: 'S1',
+      businessId: bizId,
+      categoryId: newBiz.categoryIds[0],
+      name: payload.initialServiceName.trim(),
+      description: 'Dịch vụ tiêu biểu đặt lịch trực tuyến trên ONE HUB.',
+      defaultPrice: Number(payload.initialServicePrice || 0),
+      priceUnit: 'lần',
+      durationMinutes: 60,
+      active: true,
+    });
+  }
+
+  saveEcosystemState(state);
+  await recordAuditLog({
+    action: 'BUSINESS_REGISTERED',
+    entity: 'businesses',
+    payload: { businessId: bizId, slug: uniqueSlug, categories: newBiz.categoryIds },
+    actor: ownerId,
+  });
+
+  return enrichBusiness(newBiz, state);
+}
+
+// =============================================================================
+// TENANT ISOLATION GUARD (Phase 6 & Phase 9 Security)
+// =============================================================================
+export function canUserAccessBusiness(user, businessId, allowedRoles = ['business_owner', 'business_manager', 'employee']) {
+  if (!user || !businessId) return false;
+  if (['super_admin', 'platform_admin'].includes(user.role)) return true;
+
+  const state = loadEcosystemState();
+  const biz = state.businesses.find((b) => b.id === businessId);
+  if (!biz) return false;
+
+  if (biz.ownerUserId === user.id && allowedRoles.includes('business_owner')) {
+    return true;
+  }
+
+  return state.businessMembers.some(
+    (m) =>
+      m.businessId === businessId &&
+      m.userId === user.id &&
+      m.status === 'active' &&
+      allowedRoles.includes(m.role)
+  );
+}
+
+export function assertTenantAccess(user, businessId, allowedRoles) {
+  if (!canUserAccessBusiness(user, businessId, allowedRoles)) {
+    const err = new Error('TENANT_ISOLATION_VIOLATION: Bạn không có quyền truy cập dữ liệu riêng tư của doanh nghiệp này.');
+    err.code = 'TENANT_ISOLATION_VIOLATION';
+    throw err;
+  }
+}
+
+/**
+ * Returns strictly isolated workspace data for a single Business tenant.
+ * Never leaks another business's customers, bookings, or commissions.
+ */
+export function getTenantWorkspaceData(user, businessId) {
+  assertTenantAccess(user, businessId);
+  const state = loadEcosystemState();
+  const biz = state.businesses.find((b) => b.id === businessId);
+  if (!biz) throw new Error('Không tìm thấy doanh nghiệp.');
+
+  const bookings = state.bookings.filter((b) => b.businessId === businessId);
+  const services = state.services.filter((s) => s.businessId === businessId);
+  const locations = state.locations.filter((l) => l.businessId === businessId);
+  const members = state.businessMembers.filter((m) => m.businessId === businessId);
+  const commissionRules = state.commissionRules.filter((r) => r.businessId === businessId);
+  const commissions = state.commissionTransactions.filter((tx) => tx.businessId === businessId);
+  const collaborators = state.collaborators.filter((c) =>
+    (c.joinedBusinessIds || []).includes(businessId)
+  );
+
+  // Aggregate unique customers ONLY from this business's bookings
+  const customerMap = new Map();
+  for (const bk of bookings) {
+    const key = bk.customerPhone || bk.customerName;
+    const prev = customerMap.get(key) || {
+      phone: bk.customerPhone,
+      name: bk.customerName,
+      email: bk.customerEmail || '',
+      bookingCount: 0,
+      totalSpent: 0,
+      lastBookingAt: bk.createdAt,
+    };
+    prev.bookingCount += 1;
+    if (bk.status === 'completed') {
+      prev.totalSpent += Number(bk.totalAmount || 0);
+    }
+    customerMap.set(key, prev);
+  }
+
+  const completedRevenue = bookings
+    .filter((b) => b.status === 'completed')
+    .reduce((sum, b) => sum + Number(b.totalAmount || 0), 0);
+
+  const totalCommissionAccrued = commissions
+    .filter((c) => c.status !== 'reversed')
+    .reduce((sum, c) => sum + Number(c.commissionAmount || 0), 0);
+
+  return {
+    business: enrichBusiness(biz, state),
+    bookings,
+    services,
+    locations,
+    members,
+    commissionRules,
+    commissions,
+    collaborators,
+    customers: [...customerMap.values()],
+    analytics: {
+      totalBookings: bookings.length,
+      completedBookings: bookings.filter((b) => b.status === 'completed').length,
+      referredBookings: bookings.filter((b) => Boolean(b.referralCode)).length,
+      completedRevenue,
+      totalCommissionAccrued,
+    },
+  };
+}
+
+export async function addBusinessService(user, businessId, serviceInput) {
+  assertTenantAccess(user, businessId, ['business_owner', 'business_manager']);
+  if (!serviceInput?.name?.trim()) throw new Error('Tên dịch vụ không được để trống.');
+
+  const state = loadEcosystemState();
+  const biz = state.businesses.find((b) => b.id === businessId);
+  const newService = {
+    id: makeId('srv'),
+    code: serviceInput.code || `S${state.services.filter((s) => s.businessId === businessId).length + 1}`,
+    businessId,
+    categoryId: serviceInput.categoryId || biz?.categoryIds?.[0] || 'cat-dental-care',
+    name: serviceInput.name.trim(),
+    description: (serviceInput.description || '').trim(),
+    defaultPrice: Math.max(0, Number(serviceInput.defaultPrice || 0)),
+    priceUnit: (serviceInput.priceUnit || 'lần').trim(),
+    durationMinutes: Number(serviceInput.durationMinutes || 45),
+    active: true,
+  };
+
+  state.services.push(newService);
+  saveEcosystemState(state);
+  await recordAuditLog({
+    action: 'SERVICE_CREATED',
+    entity: 'services',
+    payload: { businessId, serviceId: newService.id, name: newService.name },
+    actor: user.id,
+  });
+  return newService;
+}
+
+export async function addBusinessLocation(user, businessId, locInput) {
+  assertTenantAccess(user, businessId, ['business_owner', 'business_manager']);
+  if (!locInput?.name?.trim() || !locInput?.address?.trim()) {
+    throw new Error('Vui lòng nhập tên chi nhánh và địa chỉ.');
+  }
+  const state = loadEcosystemState();
+  const loc = {
+    id: makeId('loc'),
+    businessId,
+    name: locInput.name.trim(),
+    address: locInput.address.trim(),
+    city: locInput.city || 'TP. Hồ Chí Minh',
+    phone: locInput.phone || '',
+    openingHours: locInput.openingHours || '08:30 – 19:30',
+    isMain: false,
+  };
+  state.locations.push(loc);
+  saveEcosystemState(state);
+  return loc;
+}
+
+export async function addBusinessMember(user, businessId, memberInput) {
+  assertTenantAccess(user, businessId, ['business_owner', 'business_manager']);
+  if (!memberInput?.fullName?.trim()) throw new Error('Vui lòng nhập họ tên nhân sự.');
+  const state = loadEcosystemState();
+  const member = {
+    id: makeId('mem'),
+    businessId,
+    userId: memberInput.userId || makeId('usr-staff'),
+    fullName: memberInput.fullName.trim(),
+    email: (memberInput.email || '').trim(),
+    role: ['business_manager', 'employee'].includes(memberInput.role) ? memberInput.role : 'employee',
+    status: 'active',
+  };
+  state.businessMembers.push(member);
+  saveEcosystemState(state);
+  return member;
+}
+
+export async function upsertCommissionRule(user, businessId, ruleInput) {
+  assertTenantAccess(user, businessId, ['business_owner', 'business_manager']);
+  const val = Number(ruleInput.commissionValue);
+  if (Number.isNaN(val) || val < 0) throw new Error('Mức hoa hồng không hợp lệ.');
+  if (ruleInput.commissionType === 'percentage' && val > 80) {
+    throw new Error('Tỷ lệ hoa hồng phần trăm tối đa 80%.');
+  }
+
+  const state = loadEcosystemState();
+  const rule = {
+    id: makeId('rule'),
+    businessId,
+    serviceId: ruleInput.serviceId || null,
+    name: (ruleInput.name || 'Quy tắc hoa hồng CTV').trim(),
+    commissionType: ruleInput.commissionType === 'fixed' ? 'fixed' : 'percentage',
+    commissionValue: val,
+    isActive: true,
+  };
+
+  // Deactivate previous default rule if serviceId matches
+  for (const r of state.commissionRules) {
+    if (r.businessId === businessId && (r.serviceId || null) === (rule.serviceId || null)) {
+      r.isActive = false;
+    }
+  }
+  state.commissionRules.push(rule);
+  saveEcosystemState(state);
+  return rule;
+}
+
+// =============================================================================
+// MODULE 7 & 8: COLLABORATOR ECOSYSTEM & COMMISSION CALCULATION
+// =============================================================================
+export async function resolveReferralCollaborator(refCodeInput) {
+  if (!refCodeInput || !String(refCodeInput).trim()) return null;
+  const clean = String(refCodeInput).trim();
+  const upper = clean.toUpperCase();
+
+  const state = loadEcosystemState();
+  const localMatch = state.collaborators.find(
+    (c) => c.referralCode.toUpperCase() === upper || c.phone === clean
+  );
+
+  // Also check live Supabase `public.partners` so ALL existing dental CTVs (P102, REF-..., phones) work!
+  const supaRes = await verifyPartner(clean);
+  if (supaRes.success && supaRes.partner) {
+    const p = supaRes.partner;
+    if (!localMatch) {
+      const synced = {
+        id: `collab-${p.id}`,
+        legacyPartnerId: p.id,
+        referralCode: p.code,
+        fullName: p.name,
+        phone: p.phone || '',
+        email: '',
+        status: 'active',
+        joinedBusinessIds: ['biz-hh-dental'],
+        createdAt: new Date().toISOString(),
+      };
+      state.collaborators.push(synced);
+      saveEcosystemState(state);
+      return synced;
+    }
+    if (!localMatch.legacyPartnerId) {
+      localMatch.legacyPartnerId = p.id;
+      saveEcosystemState(state);
+    }
+    return localMatch;
+  }
+
+  return localMatch || null;
+}
+
+export async function registerOrGetCollaborator(payload) {
+  if (!payload?.fullName?.trim() || !payload?.phone?.trim()) {
+    throw new Error('Vui lòng nhập họ tên và số điện thoại đăng ký CTV.');
+  }
+
+  const state = loadEcosystemState();
+  const desiredCode = payload.referralCode?.trim()
+    ? payload.referralCode.trim().toUpperCase()
+    : `OH-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+
+  const existing = state.collaborators.find(
+    (c) => c.referralCode.toUpperCase() === desiredCode || c.phone === payload.phone.trim()
+  );
+  if (existing) return existing;
+
+  const newCollab = {
+    id: makeId('collab'),
+    userId: payload.userId || null,
+    referralCode: desiredCode,
+    fullName: payload.fullName.trim(),
+    phone: payload.phone.trim(),
+    email: (payload.email || '').trim(),
+    status: 'active',
+    joinedBusinessIds: payload.joinedBusinessIds || ['biz-hh-dental'],
+    createdAt: new Date().toISOString(),
+  };
+
+  state.collaborators.push(newCollab);
+  saveEcosystemState(state);
+  return newCollab;
+}
+
+export function joinBusinessAsCollaborator(collaboratorId, businessId) {
+  const state = loadEcosystemState();
+  const collab = state.collaborators.find(
+    (c) => c.id === collaboratorId || c.referralCode === collaboratorId
+  );
+  if (!collab) throw new Error('Không tìm thấy hồ sơ cộng tác viên.');
+  if (!state.businesses.some((b) => b.id === businessId)) {
+    throw new Error('Không tìm thấy doanh nghiệp.');
+  }
+
+  if (!collab.joinedBusinessIds.includes(businessId)) {
+    collab.joinedBusinessIds.push(businessId);
+    saveEcosystemState(state);
+  }
+  return collab;
+}
+
+export function calculateCommissionAmount({ bookingAmount, serviceId, commissionRules, fallbackRate = 10 }) {
+  const amount = Math.max(0, Number(bookingAmount || 0));
+  const activeRules = (commissionRules || []).filter((r) => r.isActive);
+
+  // Service-specific rule takes precedence over business-wide default rule
+  const matchedRule =
+    activeRules.find((r) => r.serviceId && r.serviceId === serviceId) ||
+    activeRules.find((r) => !r.serviceId) ||
+    null;
+
+  if (!matchedRule) {
+    return {
+      ruleId: null,
+      commissionType: 'percentage',
+      commissionRate: fallbackRate,
+      commissionAmount: Math.round((amount * fallbackRate) / 100),
+    };
+  }
+
+  if (matchedRule.commissionType === 'fixed') {
+    return {
+      ruleId: matchedRule.id,
+      commissionType: 'fixed',
+      commissionRate: null,
+      commissionAmount: Math.round(Number(matchedRule.commissionValue || 0)),
+    };
+  }
+
+  const rate = Number(matchedRule.commissionValue || 0);
+  return {
+    ruleId: matchedRule.id,
+    commissionType: 'percentage',
+    commissionRate: rate,
+    commissionAmount: Math.round((amount * rate) / 100),
+  };
+}
+
+export async function getCollaboratorDashboardData(codeOrId) {
+  const state = loadEcosystemState();
+  let collab = state.collaborators.find(
+    (c) => c.id === codeOrId || c.referralCode.toUpperCase() === String(codeOrId || '').toUpperCase()
+  );
+
+  if (!collab && codeOrId) {
+    collab = await resolveReferralCollaborator(codeOrId);
+  }
+  if (!collab) {
+    collab = state.collaborators[0];
+  }
+
+  const refUpper = collab.referralCode.toUpperCase();
+  const attributedBookings = state.bookings.filter(
+    (b) => (b.referralCode || '').toUpperCase() === refUpper || b.collaboratorId === collab.id
+  );
+
+  // Also pull live Dental CRM customers attributed to this partner on Supabase!
+  let liveDentalLeads = [];
+  try {
+    const waiting = await fetchReceptionWaitingList();
+    if (waiting.success) {
+      liveDentalLeads = waiting.data.filter(
+        (c) => (c.partnerCode || '').toUpperCase() === refUpper
+      );
+    }
+  } catch {
+    // Ignore network error
+  }
+
+  const commissions = state.commissionTransactions.filter(
+    (tx) => tx.collaboratorId === collab.id || (tx.referralCode || '').toUpperCase() === refUpper
+  );
+
+  const joinedBusinesses = state.businesses
+    .filter((b) => (collab.joinedBusinessIds || []).includes(b.id))
+    .map((b) => enrichBusiness(b, state));
+
+  return {
+    collaborator: collab,
+    joinedBusinesses,
+    allBusinesses: state.businesses.filter((b) => b.status === 'active').map((b) => enrichBusiness(b, state)),
+    attributedBookings,
+    liveDentalLeads,
+    commissions,
+    summary: {
+      totalReferrals: attributedBookings.length + liveDentalLeads.length,
+      completedBookings:
+        attributedBookings.filter((b) => b.status === 'completed').length +
+        liveDentalLeads.filter((c) => c.status === 'completed').length,
+      pendingCommission: commissions
+        .filter((c) => c.status === 'pending' || c.status === 'approved')
+        .reduce((s, c) => s + Number(c.commissionAmount || 0), 0),
+      paidCommission: commissions
+        .filter((c) => c.status === 'paid')
+        .reduce((s, c) => s + Number(c.commissionAmount || 0), 0),
+    },
+  };
+}
+
+// =============================================================================
+// MODULE 5: UNIFIED BOOKING ENGINE + EXISTING DENTAL CRM BRIDGE
+// =============================================================================
+export async function createUnifiedBooking({
+  businessId = 'biz-hh-dental',
+  serviceId = null,
+  serviceName = '',
+  locationId = null,
+  customerUser = null,
+  customerName,
+  customerPhone,
+  customerEmail = '',
+  appointmentDate,
+  appointmentTime = '09:30',
+  notes = '',
+  referralCode = '',
+}) {
+  const rl = checkRateLimit(`booking_${customerPhone || 'anon'}`, 10, 60_000);
+  if (!rl.allowed) {
+    return {
+      success: false,
+      error: `Bạn gửi yêu cầu quá nhanh. Vui lòng thử lại sau ${rl.retryAfterSeconds} giây.`,
+    };
+  }
+
+  const cleanName = String(customerName || '').trim();
+  const cleanPhone = String(customerPhone || '').trim();
+  const digits = cleanPhone.replace(/\D/g, '');
+
+  if (!cleanName) {
+    return { success: false, error: 'Chưa nhập họ và tên người đặt lịch.' };
+  }
+  if (digits.length < 9 || digits.length > 11) {
+    return { success: false, error: 'Số điện thoại cần từ 9 đến 11 chữ số.' };
+  }
+
+  const state = loadEcosystemState();
+  const biz =
+    state.businesses.find((b) => b.id === businessId || b.slug === businessId) ||
+    state.businesses[0];
+
+  const matchedService =
+    state.services.find((s) => s.id === serviceId) ||
+    state.services.find((s) => s.businessId === biz.id && s.name === serviceName) ||
+    state.services.find((s) => s.businessId === biz.id) ||
+    null;
+
+  const resolvedServiceName = serviceName || matchedService?.name || 'Dịch vụ tư vấn tiêu chuẩn';
+  const unitPrice = Number(matchedService?.defaultPrice ?? 0);
+
+  // Resolve collaborator attribution if referralCode provided
+  const collaborator = referralCode ? await resolveReferralCollaborator(referralCode) : null;
+  const effectiveRefCode = collaborator?.referralCode || (referralCode ? referralCode.trim().toUpperCase() : '');
+
+  let bookingCode = `OH-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  let legacyCustomer = null;
+
+  // CRITICAL PHASE 5 REQUIREMENT:
+  // If booking is for HH Dental / Dental Care CRM bridge, execute live Supabase `createBookingCustomer`
+  // so existing ReceptionDesk (/le-tan) and external Cloudflare CRM receive the appointment immediately!
+  if (biz.legacyCrmMode === 'hh_dental_customers') {
+    const dentalRes = await createBookingCustomer({
+      name: cleanName,
+      phone: cleanPhone,
+      treatment: resolvedServiceName,
+      appointmentDate,
+      appointmentTime,
+      note: notes,
+      refCode: effectiveRefCode,
+    });
+
+    if (!dentalRes.success) {
+      return dentalRes;
+    }
+
+    bookingCode = dentalRes.bookingCode || bookingCode;
+    legacyCustomer = dentalRes.customer || null;
+  }
+
+  const newBooking = {
+    id: makeId('bk'),
+    bookingCode,
+    businessId: biz.id,
+    businessName: biz.name,
+    businessSlug: biz.slug,
+    categoryId: matchedService?.categoryId || biz.categoryIds?.[0] || null,
+    locationId: locationId || state.locations.find((l) => l.businessId === biz.id)?.id || null,
+    customerUserId: customerUser?.id || null,
+    legacyDentalCustomerId: legacyCustomer?.id || null,
+    customerName: cleanName,
+    customerPhone: cleanPhone,
+    customerEmail: String(customerEmail || '').trim(),
+    serviceId: matchedService?.id || null,
+    serviceName: resolvedServiceName,
+    appointmentDate: appointmentDate || new Date().toISOString().slice(0, 10),
+    appointmentTime,
+    notes: String(notes || '').trim(),
+    referralCode: effectiveRefCode || null,
+    collaboratorId: collaborator?.id || null,
+    totalAmount: unitPrice,
+    paymentStatus: 'unpaid',
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  };
+
+  const freshState = loadEcosystemState();
+  freshState.bookings.unshift(newBooking);
+
+  if (effectiveRefCode) {
+    freshState.referrals.unshift({
+      id: makeId('ref'),
+      referralCode: effectiveRefCode,
+      collaboratorId: collaborator?.id || null,
+      businessId: biz.id,
+      bookingId: newBooking.id,
+      attributionStatus: 'attributed',
+      createdAt: new Date().toISOString(),
+    });
+  }
+
+  saveEcosystemState(freshState);
+
+  await recordAuditLog({
+    action: 'BOOKING_CREATED',
+    entity: 'bookings',
+    payload: {
+      bookingCode,
+      businessId: biz.id,
+      referralCode: effectiveRefCode || null,
+      syncedDentalCrm: Boolean(legacyCustomer),
+    },
+    actor: customerUser?.id || cleanPhone,
+  });
+
+  return {
+    success: true,
+    bookingCode,
+    booking: newBooking,
+    customer: legacyCustomer,
+    partnerCode: effectiveRefCode || null,
+  };
+}
+
+/**
+ * Update booking lifecycle status & trigger automatic commission calculation when `completed`
+ */
+export async function updateBookingLifecycleStatus(user, bookingId, nextStatus, actualAmountOverride) {
+  const state = loadEcosystemState();
+  const bk = state.bookings.find((b) => b.id === bookingId || b.bookingCode === bookingId);
+  if (!bk) throw new Error('Không tìm thấy lịch hẹn.');
+
+  assertTenantAccess(user, bk.businessId);
+
+  bk.status = nextStatus;
+  if (actualAmountOverride !== undefined && actualAmountOverride !== null) {
+    bk.totalAmount = Math.max(0, Number(actualAmountOverride));
+  }
+
+  // Sync status to existing Dental CRM `customers` table if linked
+  if (bk.legacyDentalCustomerId) {
+    const dentalStatusMap = {
+      pending: 'lead',
+      confirmed: 'lead',
+      arrived: 'arrived',
+      in_progress: 'treating',
+      completed: 'completed',
+    };
+    const mapped = dentalStatusMap[nextStatus];
+    if (mapped) {
+      await updateCustomerStatus(bk.legacyDentalCustomerId, mapped);
+    }
+  }
+
+  let generatedCommission = null;
+  if (nextStatus === 'completed' && (bk.collaboratorId || bk.referralCode)) {
+    const existingTx = state.commissionTransactions.find((tx) => tx.bookingId === bk.id);
+    if (!existingTx) {
+      const biz = state.businesses.find((b) => b.id === bk.businessId);
+      const bizRules = state.commissionRules.filter((r) => r.businessId === bk.businessId && r.isActive);
+      // For free 0đ initial dental checkups that convert into treatment, allow override or minimum base
+      const effectiveGross = Number(bk.totalAmount || 0);
+      const calc = calculateCommissionAmount({
+        bookingAmount: effectiveGross,
+        serviceId: bk.serviceId,
+        commissionRules: bizRules,
+        fallbackRate: biz?.defaultCommissionRate ?? 10,
+      });
+
+      generatedCommission = {
+        id: makeId('com'),
+        bookingId: bk.id,
+        bookingCode: bk.bookingCode,
+        businessId: bk.businessId,
+        businessName: bk.businessName,
+        collaboratorId: bk.collaboratorId,
+        referralCode: bk.referralCode,
+        ruleId: calc.ruleId,
+        grossBookingAmount: effectiveGross,
+        commissionRate: calc.commissionRate,
+        commissionAmount: calc.commissionAmount,
+        status: 'approved',
+        createdAt: new Date().toISOString(),
+      };
+      state.commissionTransactions.unshift(generatedCommission);
+
+      // Mark referral converted
+      const ref = state.referrals.find((r) => r.bookingId === bk.id);
+      if (ref) ref.attributionStatus = 'converted';
+    }
+  }
+
+  saveEcosystemState(state);
+  await recordAuditLog({
+    action: 'BOOKING_STATUS_UPDATED',
+    entity: 'bookings',
+    payload: { bookingId: bk.id, nextStatus, commissionId: generatedCommission?.id || null },
+    actor: user.id,
+  });
+
+  return { booking: bk, commission: generatedCommission };
+}
+
+export function addBusinessReview({ businessId, reviewerName, serviceName, rating, comment }) {
+  if (!reviewerName?.trim() || !comment?.trim()) {
+    throw new Error('Vui lòng nhập tên và nội dung đánh giá.');
+  }
+  const cleanRating = Math.min(5, Math.max(1, Number(rating || 5)));
+  const state = loadEcosystemState();
+  const biz = state.businesses.find((b) => b.id === businessId);
+  if (!biz) throw new Error('Không tìm thấy doanh nghiệp.');
+
+  const review = {
+    id: makeId('rev'),
+    businessId,
+    reviewerName: reviewerName.trim(),
+    serviceName: serviceName || '',
+    rating: cleanRating,
+    comment: comment.trim(),
+    createdAt: new Date().toISOString(),
+  };
+  state.reviews.unshift(review);
+
+  const bizReviews = state.reviews.filter((r) => r.businessId === businessId);
+  const avg = bizReviews.reduce((s, r) => s + r.rating, 0) / bizReviews.length;
+  biz.ratingAvg = Number(avg.toFixed(2));
+  biz.reviewCount = bizReviews.length;
+
+  saveEcosystemState(state);
+  return review;
+}
+
+export function getCustomerBookings(userOrPhone) {
+  const state = loadEcosystemState();
+  if (!userOrPhone) return [];
+  const uid = typeof userOrPhone === 'object' ? userOrPhone.id : null;
+  const phone = typeof userOrPhone === 'object' ? userOrPhone.phone : String(userOrPhone);
+
+  return state.bookings.filter(
+    (b) => (uid && b.customerUserId === uid) || (phone && b.customerPhone === phone)
+  );
+}
+
+export async function getPlatformAdminOverview(user) {
+  if (!user || !['super_admin', 'platform_admin'].includes(user.role)) {
+    throw new Error('FORBIDDEN: Chỉ Super Admin hoặc Platform Admin mới được xem bảng điều hành tổng.');
+  }
+
+  const state = loadEcosystemState();
+  let remoteAuditLogs = [];
+  try {
+    const { data } = await supabase
+      .from('audit_logs')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(15);
+    if (Array.isArray(data)) remoteAuditLogs = data;
+  } catch {
+    // Ignore
+  }
+
+  return {
+    categories: getCategories({ includeInactive: true }),
+    businesses: state.businesses.map((b) => enrichBusiness(b, state)),
+    collaborators: state.collaborators,
+    bookings: state.bookings,
+    commissions: state.commissionTransactions,
+    auditLogs: [...state.auditLogs, ...remoteAuditLogs].slice(0, 30),
+  };
+}
