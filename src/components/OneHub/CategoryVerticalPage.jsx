@@ -108,7 +108,7 @@ export default function CategoryVerticalPage({
   return (
     <div className="min-h-screen bg-[#090D14] text-white pb-16 md:pb-0" data-version={version}>
       {/* 0. THANH CHUYỂN NHANH HỆ SINH THÁI ONE HUB */}
-      <div className="bg-white text-slate-950 font-semibold text-xs border-b border-white/10">
+      <div className="bg-[#06090F] text-white text-xs border-b border-white/10">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 py-2 flex items-center justify-between gap-3">
           <button
             type="button"
@@ -349,7 +349,7 @@ export default function CategoryVerticalPage({
                   <button
                     type="button"
                     onClick={() => handleBookService(activeSlide.serviceName)}
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 px-6 py-2.5 text-sm font-semibold text-white whitespace-nowrap outline-none transition-colors"
+                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white hover:bg-slate-200 px-6 py-2.5 text-sm font-bold text-slate-950 whitespace-nowrap outline-none transition-colors shadow-xl"
                   >
                     <Calendar className="size-4 shrink-0" aria-hidden="true" />
                     <span>{activeSlide.ctaText}</span>
@@ -796,7 +796,7 @@ export default function CategoryVerticalPage({
               <button
                 type="button"
                 onClick={() => scrollToSection('#dat-lich-chuyen-trang')}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 px-6 py-2.5 text-sm font-semibold text-white whitespace-nowrap outline-none transition-colors"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white hover:bg-slate-200 px-6 py-2.5 text-sm font-bold text-slate-950 whitespace-nowrap outline-none transition-colors shadow-xl"
               >
                 <Calendar className="size-4 shrink-0" aria-hidden="true" />
                 <span>Đặt lịch ngay</span>
