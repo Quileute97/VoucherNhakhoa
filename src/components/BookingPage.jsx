@@ -141,15 +141,13 @@ function CustomSelect({ id, labelId, value, options, onChange, icon: RightIcon =
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
-        className={`flex h-11 md:h-10 w-full items-center justify-between gap-2 rounded-xl border bg-surface px-4 text-left text-base md:text-sm text-foreground outline-none transition-colors focus:border-focus ${
-          open ? 'border-focus' : 'border-border-strong'
-        }`}
+        className={`flex h-11 md:h-10 w-full items-center justify-between gap-2 rounded-xl border bg-surface px-4 text-left text-base md:text-sm text-foreground outline-none transition-colors focus:border-focus ${open ? 'border-focus' : 'border-border-strong'
+          }`}
       >
         <span className="truncate tabular-nums">{selectedOption?.label || value}</span>
         <RightIcon
-          className={`size-4 shrink-0 text-muted transition-[transform,rotate] duration-150 ${
-            open && RightIcon === ChevronDown ? 'rotate-180 text-foreground' : ''
-          }`}
+          className={`size-4 shrink-0 text-muted transition-[transform,rotate] duration-150 ${open && RightIcon === ChevronDown ? 'rotate-180 text-foreground' : ''
+            }`}
           aria-hidden="true"
         />
       </button>
@@ -158,11 +156,10 @@ function CustomSelect({ id, labelId, value, options, onChange, icon: RightIcon =
         role="listbox"
         aria-labelledby={labelId}
         aria-hidden={!open}
-        className={`absolute left-0 right-0 top-[calc(100%+8px)] z-50 rounded-2xl border border-border bg-surface-overlay p-1 shadow-popover origin-top transition-[opacity,transform,scale,translate] ${
-          open
+        className={`absolute left-0 right-0 top-[calc(100%+8px)] z-50 rounded-2xl border border-border bg-surface-overlay p-1 shadow-popover origin-top transition-[opacity,transform,scale,translate] ${open
             ? 'visible opacity-100 scale-100 translate-y-0 duration-150 ease-out pointer-events-auto'
             : 'invisible opacity-0 scale-95 -translate-y-1 duration-100 ease-in pointer-events-none'
-        }`}
+          }`}
       >
         <div className="max-h-[304px] overflow-y-auto pr-0.5 flex flex-col gap-1">
           {options.map((opt) => {
@@ -178,15 +175,13 @@ function CustomSelect({ id, labelId, value, options, onChange, icon: RightIcon =
                   onChange(opt.value);
                   setOpen(false);
                 }}
-                className={`flex w-full items-start justify-between gap-3 rounded-xl px-3 text-left outline-none transition-colors ${
-                  isSelected ? 'bg-secondary/60' : 'hover:bg-item-hover'
-                } ${opt.desc ? 'py-2.5' : 'h-10 items-center'}`}
+                className={`flex w-full items-start justify-between gap-3 rounded-xl px-3 text-left outline-none transition-colors ${isSelected ? 'bg-secondary/60' : 'hover:bg-item-hover'
+                  } ${opt.desc ? 'py-2.5' : 'h-10 items-center'}`}
               >
                 <span className="min-w-0 flex-1">
                   <span
-                    className={`block text-sm truncate tabular-nums ${
-                      isSelected ? 'font-medium text-foreground' : 'font-normal text-foreground/80'
-                    }`}
+                    className={`block text-sm truncate tabular-nums ${isSelected ? 'font-medium text-foreground' : 'font-normal text-foreground/80'
+                      }`}
                   >
                     {opt.label}
                   </span>
@@ -297,9 +292,8 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
           setOpen((prev) => !prev);
           setMode('days');
         }}
-        className={`flex h-11 md:h-10 w-full items-center justify-between gap-2 rounded-xl border bg-surface px-4 text-left text-base md:text-sm text-foreground outline-none transition-colors focus:border-focus tabular-nums ${
-          open ? 'border-focus' : 'border-border-strong'
-        }`}
+        className={`flex h-11 md:h-10 w-full items-center justify-between gap-2 rounded-xl border bg-surface px-4 text-left text-base md:text-sm text-foreground outline-none transition-colors focus:border-focus tabular-nums ${open ? 'border-focus' : 'border-border-strong'
+          }`}
       >
         <span>{formatViDate(value)}</span>
         <CalendarIcon className="size-4 shrink-0 text-muted" aria-hidden="true" />
@@ -309,11 +303,10 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
         role="dialog"
         aria-label="Chọn ngày khám"
         aria-hidden={!open}
-        className={`absolute left-0 top-[calc(100%+8px)] z-50 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface-overlay p-3.5 shadow-popover origin-top-left transition-[opacity,transform,scale,translate] ${
-          open
+        className={`absolute left-0 top-[calc(100%+8px)] z-50 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface-overlay p-3.5 shadow-popover origin-top-left transition-[opacity,transform,scale,translate] ${open
             ? 'visible opacity-100 scale-100 translate-y-0 duration-150 ease-out pointer-events-auto'
             : 'invisible opacity-0 scale-95 -translate-y-1 duration-100 ease-in pointer-events-none'
-        }`}
+          }`}
       >
         {/* Header lịch */}
         <div className="flex items-center justify-between gap-2 mb-3">
@@ -381,23 +374,21 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
                       onChange(cell.iso);
                       setOpen(false);
                     }}
-                    className={`relative flex h-9 w-full flex-col items-center justify-center rounded-xl text-xs tabular-nums outline-none transition-colors ${
-                      isDisabled
+                    className={`relative flex h-9 w-full flex-col items-center justify-center rounded-xl text-xs tabular-nums outline-none transition-colors ${isDisabled
                         ? 'text-muted opacity-40 cursor-not-allowed'
                         : isSelected
                           ? 'bg-primary text-primary-foreground font-semibold'
                           : cell.inMonth
                             ? `text-foreground hover:bg-item-hover ${isToday ? 'font-semibold' : ''}`
                             : 'text-muted hover:bg-item-hover'
-                    }`}
+                      }`}
                   >
                     <span>{cell.day}</span>
                     {isToday && (
                       <span
                         aria-hidden="true"
-                        className={`size-1 rounded-full mt-0.5 ${
-                          isSelected ? 'bg-primary-foreground' : 'bg-foreground'
-                        }`}
+                        className={`size-1 rounded-full mt-0.5 ${isSelected ? 'bg-primary-foreground' : 'bg-foreground'
+                          }`}
                       />
                     )}
                   </button>
@@ -419,11 +410,10 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
                       setViewMonth(idx);
                       setMode('days');
                     }}
-                    className={`h-10 rounded-xl text-xs font-medium outline-none transition-colors ${
-                      isCurrentMonth
+                    className={`h-10 rounded-xl text-xs font-medium outline-none transition-colors ${isCurrentMonth
                         ? 'bg-primary text-primary-foreground'
                         : 'text-foreground hover:bg-item-hover'
-                    }`}
+                      }`}
                   >
                     Th{idx + 1}
                   </button>
@@ -445,11 +435,10 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
                       setViewYear(yr);
                       setMode('months');
                     }}
-                    className={`h-10 rounded-xl text-xs font-medium tabular-nums outline-none transition-colors ${
-                      isCurrentYear
+                    className={`h-10 rounded-xl text-xs font-medium tabular-nums outline-none transition-colors ${isCurrentYear
                         ? 'bg-primary text-primary-foreground'
                         : 'text-foreground hover:bg-item-hover'
-                    }`}
+                      }`}
                   >
                     {yr}
                   </button>
@@ -550,9 +539,9 @@ export default function BookingPage({
   const serviceOptions = BOOKING_SERVICES.some((s) => s.name === formData.treatment)
     ? BOOKING_SERVICES.map((s) => ({ value: s.name, label: s.name, desc: s.desc }))
     : [
-        { value: formData.treatment, label: formData.treatment, desc: 'Dịch vụ đã chọn từ trang chủ' },
-        ...BOOKING_SERVICES.map((s) => ({ value: s.name, label: s.name, desc: s.desc })),
-      ];
+      { value: formData.treatment, label: formData.treatment, desc: 'Dịch vụ đã chọn từ trang chủ' },
+      ...BOOKING_SERVICES.map((s) => ({ value: s.name, label: s.name, desc: s.desc })),
+    ];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -818,9 +807,8 @@ export default function BookingPage({
                       }}
                       placeholder="Ví dụ: Nguyễn Văn An"
                       aria-invalid={Boolean(fieldErrors.name)}
-                      className={`w-full h-11 md:h-10 rounded-xl border bg-surface px-4 text-base md:text-sm text-foreground placeholder:text-muted outline-none transition-colors ${
-                        fieldErrors.name ? 'border-red-500' : 'border-border-strong focus:border-focus'
-                      }`}
+                      className={`w-full h-11 md:h-10 rounded-xl border bg-surface px-4 text-base md:text-sm text-foreground placeholder:text-muted outline-none transition-colors ${fieldErrors.name ? 'border-red-500' : 'border-border-strong focus:border-focus'
+                        }`}
                     />
                     <p className="min-h-4 text-xs text-red-600">{fieldErrors.name}</p>
                   </div>
@@ -843,9 +831,8 @@ export default function BookingPage({
                       }}
                       placeholder="Ví dụ: 0912 345 678"
                       aria-invalid={Boolean(fieldErrors.phone)}
-                      className={`w-full h-11 md:h-10 rounded-xl border bg-surface px-4 text-base md:text-sm text-foreground placeholder:text-muted outline-none transition-colors tabular-nums ${
-                        fieldErrors.phone ? 'border-red-500' : 'border-border-strong focus:border-focus'
-                      }`}
+                      className={`w-full h-11 md:h-10 rounded-xl border bg-surface px-4 text-base md:text-sm text-foreground placeholder:text-muted outline-none transition-colors tabular-nums ${fieldErrors.phone ? 'border-red-500' : 'border-border-strong focus:border-focus'
+                        }`}
                     />
                     <p className="min-h-4 text-xs text-red-600">{fieldErrors.phone}</p>
                   </div>
@@ -882,22 +869,20 @@ export default function BookingPage({
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, appointmentDate: tomorrowIso })}
-                          className={`inline-flex h-8 items-center rounded-full px-3 font-medium whitespace-nowrap outline-none transition-colors ${
-                            formData.appointmentDate === tomorrowIso
+                          className={`inline-flex h-8 items-center rounded-full px-3 font-medium whitespace-nowrap outline-none transition-colors ${formData.appointmentDate === tomorrowIso
                               ? 'bg-primary text-primary-foreground'
                               : 'bg-secondary/70 text-foreground/80 hover:bg-secondary hover:text-foreground'
-                          }`}
+                            }`}
                         >
                           Ngày mai
                         </button>
                         <button
                           type="button"
                           onClick={() => setFormData({ ...formData, appointmentDate: dayAfterIso })}
-                          className={`inline-flex h-8 items-center rounded-full px-3 font-medium whitespace-nowrap outline-none transition-colors ${
-                            formData.appointmentDate === dayAfterIso
+                          className={`inline-flex h-8 items-center rounded-full px-3 font-medium whitespace-nowrap outline-none transition-colors ${formData.appointmentDate === dayAfterIso
                               ? 'bg-primary text-primary-foreground'
                               : 'bg-secondary/70 text-foreground/80 hover:bg-secondary hover:text-foreground'
-                          }`}
+                            }`}
                         >
                           Ngày kia
                         </button>
@@ -961,9 +946,8 @@ export default function BookingPage({
                       onClick={(e) => {
                         if (submitting || e.detail > 1) e.preventDefault();
                       }}
-                      className={`relative inline-flex min-h-11 md:min-h-10 w-full items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground whitespace-nowrap outline-none hover:bg-primary-hover transition-colors ${
-                        submitting ? 'cursor-progress' : ''
-                      }`}
+                      className={`relative inline-flex min-h-11 md:min-h-10 w-full items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground whitespace-nowrap outline-none hover:bg-primary-hover transition-colors ${submitting ? 'cursor-progress' : ''
+                        }`}
                     >
                       <span className={submitting ? 'invisible' : ''}>
                         Xác nhận đặt lịch khám
