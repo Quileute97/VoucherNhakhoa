@@ -49,11 +49,11 @@ export default function Footer({ onNavigate }) {
             </button>
 
             <a
-              href="tel:0933989918"
+              href="tel:0938033032"
               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 hover:bg-white/15 px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap outline-none transition-colors tabular-nums"
             >
               <Phone className="size-4 text-teal-300 shrink-0" aria-hidden="true" />
-              <span>Hotline: 093 398 9918</span>
+              <span>Hotline: 0938 033 032</span>
             </a>
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function Footer({ onNavigate }) {
               <li className="flex items-start gap-2.5">
                 <MapPin className="size-4 text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
-                  <strong className="font-semibold text-white">Địa chỉ:</strong> 251 Vĩnh Viễn, P.4, Quận 10, TP.HCM
+                  <strong className="font-semibold text-white">Địa chỉ:</strong> Chung cư Kingdom, Quận 10, TP.HCM
                 </span>
               </li>
               <li className="flex items-center gap-2.5 tabular-nums">
@@ -95,17 +95,17 @@ export default function Footer({ onNavigate }) {
                 <span>
                   <strong className="font-semibold text-white">Hotline:</strong>{' '}
                   <a
-                    href="tel:0933989918"
+                    href="tel:0938033032"
                     className="relative inline-flex items-center hover:text-teal-300 hover:underline outline-none before:absolute before:-inset-y-2 before:inset-x-0"
                   >
-                    093 398 9918
+                    0938 033 032
                   </a>
                 </span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="size-4 text-teal-400 shrink-0" aria-hidden="true" />
                 <span className="whitespace-nowrap">
-                  <strong className="font-semibold text-white">Email:</strong> nhakhoahhdental@gmail.com
+                  <strong className="font-semibold text-white">Email:</strong> ngodinhbao007@gmail.com
                 </span>
               </li>
               <li className="flex items-center gap-2.5 tabular-nums">
@@ -229,7 +229,7 @@ export default function Footer({ onNavigate }) {
         {/* Bản quyền chân trang */}
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
           <p>© {new Date().getFullYear()} Nha Khoa HH Dental (hhdental.vn). Bảo lưu mọi quyền.</p>
-          <p>251 Vĩnh Viễn, P.4, Quận 10, TP. Hồ Chí Minh</p>
+          <p>Chung cư Kingdom, Quận 10, TP. Hồ Chí Minh</p>
         </div>
       </div>
     </footer>

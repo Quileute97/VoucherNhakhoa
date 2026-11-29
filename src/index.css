@@ -60,6 +60,7 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
@@ -70,20 +71,25 @@
 * {
   --scrollbar-thumb: transparent;
 }
+
 *:hover {
   --scrollbar-thumb: rgba(255, 255, 255, 0.18);
 }
+
 ::-webkit-scrollbar {
   width: 4px;
   height: 4px;
 }
+
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
 ::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
   border-radius: 9999px;
 }
+
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.32);
 }
@@ -91,6 +97,7 @@
 .scrollbar-clean {
   scrollbar-width: none;
 }
+
 .scrollbar-clean::-webkit-scrollbar {
   display: none;
 }

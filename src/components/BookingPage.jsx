@@ -628,11 +628,11 @@ export default function BookingPage({
           </div>
 
           <a
-            href="tel:0933989918"
+            href="tel:0938033032"
             className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border-strong bg-surface px-3.5 py-2 text-sm font-medium text-foreground whitespace-nowrap outline-none hover:bg-button-hover transition-colors tabular-nums shrink-0"
           >
             <Phone className="size-4 text-primary shrink-0" aria-hidden="true" />
-            <span>093 398 9918</span>
+            <span>0938 033 032</span>
           </a>
         </div>
       </header>
@@ -709,7 +709,7 @@ export default function BookingPage({
                   <div>
                     <dt className="text-xs text-muted">Địa điểm thăm khám</dt>
                     <dd className="mt-0.5 font-medium text-foreground">
-                      251 Vĩnh Viễn, P.4, Quận 10, TP.HCM
+                      Chung cư Kingdom, Quận 10, TP.HCM
                     </dd>
                   </div>
                 </dl>
@@ -1025,7 +1025,7 @@ export default function BookingPage({
                   </h2>
                   <div className="flex items-start gap-2.5 text-foreground/85">
                     <MapPin className="size-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>251 Vĩnh Viễn, P.4, Quận 10, TP.HCM</span>
+                    <span>Chung cư Kingdom, Quận 10, TP.HCM</span>
                   </div>
                   <div className="flex items-center gap-2.5 text-foreground/85 tabular-nums">
                     <Clock className="size-4 text-primary shrink-0" aria-hidden="true" />

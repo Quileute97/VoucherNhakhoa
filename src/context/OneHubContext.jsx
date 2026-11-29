@@ -29,8 +29,8 @@ export const DEMO_WORKSPACE_ACCOUNTS = [
   {
     id: 'usr-owner-hhdental',
     fullName: 'BS. Nguyễn Minh Đạt (HH Dental)',
-    email: 'nhakhoahhdental@gmail.com',
-    phone: '0933989918',
+    email: 'ngodinhbao007@gmail.com',
+    phone: '0938033032',
     role: 'business_owner',
     defaultBusinessId: 'biz-hh-dental',
   },

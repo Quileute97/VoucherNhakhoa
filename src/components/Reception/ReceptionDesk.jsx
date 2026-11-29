@@ -140,7 +140,7 @@ export default function ReceptionDesk({ onNavigateToWebsite, onNavigateToGenerat
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 font-medium truncate">
-                Nha Khoa HH Dental • 251 Vĩnh Viễn, Q.10, TP.HCM
+                Nha Khoa HH Dental • Chung cư Kingdom, Quận 10, TP.HCM
               </p>
             </div>
           </div>

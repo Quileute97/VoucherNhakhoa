@@ -111,11 +111,11 @@ export default function Hero({ onBookNow }) {
               </button>
 
               <a
-                href="tel:0933989918"
+                href="tel:0938033032"
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 hover:bg-white/15 px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap outline-none transition-colors tabular-nums"
               >
                 <Phone className="size-4 text-teal-300 shrink-0" aria-hidden="true" />
-                <span>Tư vấn: 093 398 9918</span>
+                <span>Tư vấn: 0938 033 032</span>
               </a>
             </div>
 
@@ -152,7 +152,7 @@ export default function Hero({ onBookNow }) {
               <div className="px-4 py-3.5 bg-[#0a3834] border-t border-white/10 flex items-center justify-between gap-3 text-xs">
                 <div className="min-w-0">
                   <p className="font-semibold text-white truncate">Phòng khám Nha Khoa HH Dental</p>
-                  <p className="text-teal-200 truncate mt-0.5">251 Vĩnh Viễn, P.4, Quận 10 · GPHĐ 09252/HCM-GPHĐ</p>
+                  <p className="text-teal-200 truncate mt-0.5">Chung cư Kingdom, Quận 10 · GPHĐ 09252/HCM-GPHĐ</p>
                 </div>
                 <span className="shrink-0 rounded-full bg-emerald-400/15 px-2.5 py-1 text-xs font-medium text-emerald-200 whitespace-nowrap">
                   Mở cửa hôm nay

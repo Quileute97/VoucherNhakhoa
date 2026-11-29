@@ -87,7 +87,7 @@ export default function MainLanding({ onNavigate }) {
                     </div>
                     <p className="flex items-start gap-2 text-xs text-muted">
                       <MapPin className="size-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-                      <span>251 Vĩnh Viễn, Phường 4, Quận 10, TP. Hồ Chí Minh</span>
+                      <span>Chung cư Kingdom, Quận 10, TP. Hồ Chí Minh</span>
                     </p>
                     <p className="flex items-center gap-2 text-xs text-muted tabular-nums">
                       <Clock className="size-4 text-primary shrink-0" aria-hidden="true" />
@@ -118,11 +118,11 @@ export default function MainLanding({ onNavigate }) {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface px-4 py-2.5 md:hidden">
         <div className="grid grid-cols-2 gap-2.5 max-w-lg mx-auto">
           <a
-            href="tel:0933989918"
+            href="tel:0938033032"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface px-3 py-2 text-sm font-medium text-foreground whitespace-nowrap outline-none hover:bg-button-hover transition-colors tabular-nums"
           >
             <Phone className="size-4 text-primary shrink-0" aria-hidden="true" />
-            <span>093 398 9918</span>
+            <span>0938 033 032</span>
           </a>
           <button
             type="button"

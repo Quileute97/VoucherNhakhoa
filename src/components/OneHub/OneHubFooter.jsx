@@ -24,9 +24,9 @@ export default function OneHubFooter({ onNavigate }) {
             </p>
 
             <div className="text-xs text-slate-400 space-y-1.5">
-              <p>Trụ sở: 251 Vĩnh Viễn, Quận 10, TP. Hồ Chí Minh</p>
-              <p className="tabular-nums">Hotline hỗ trợ đối tác: 093 398 9918</p>
-              <p>Email: hello@onehub.vn</p>
+              <p>Trụ sở: Chung cư Kingdom, Quận 10, TP. Hồ Chí Minh</p>
+              <p className="tabular-nums">Hotline hỗ trợ đối tác: 0938 033 032</p>
+              <p>Email: ngodinhbao007@gmail.com</p>
             </div>
           </div>
 

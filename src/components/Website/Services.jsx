@@ -289,11 +289,11 @@ export default function Services({ onBookService }) {
               <span>Đặt lịch khám 0đ ngay</span>
             </button>
             <a
-              href="tel:0933989918"
+              href="tel:0938033032"
               className="inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-foreground whitespace-nowrap outline-none hover:bg-button-hover transition-colors tabular-nums"
             >
               <Phone className="size-4 text-primary shrink-0" aria-hidden="true" />
-              <span>093 398 9918</span>
+              <span>0938 033 032</span>
             </a>
           </div>
         </div>
