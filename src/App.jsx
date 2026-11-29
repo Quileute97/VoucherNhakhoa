@@ -31,10 +31,22 @@ function parseLocationToRoute() {
 
   if (pathname.startsWith('/chuyen-muc/')) {
     const catSlug = pathname.replace('/chuyen-muc/', '').split('/')[0] || 'dental-care';
-    if (catSlug === 'dental-care') {
+    if (catSlug === 'dental-care' || catSlug === 'nha-khoa') {
       return { route: 'dental-vertical', slug: 'hh-dental', category: 'dental-care', ref, service, serviceId };
     }
     return { route: 'category-vertical', slug: '', category: catSlug, ref, service, serviceId };
+  }
+  if (pathname === '/weight-control' || pathname.startsWith('/weight-control/')) {
+    return { route: 'category-vertical', slug: '', category: 'weight-control', ref, service, serviceId };
+  }
+  if (pathname === '/studio' || pathname.startsWith('/studio/')) {
+    return { route: 'category-vertical', slug: '', category: 'studio', ref, service, serviceId };
+  }
+  if (pathname === '/live-music' || pathname.startsWith('/live-music/')) {
+    return { route: 'category-vertical', slug: '', category: 'live-music', ref, service, serviceId };
+  }
+  if (pathname === '/business-training' || pathname.startsWith('/business-training/')) {
+    return { route: 'category-vertical', slug: '', category: 'business-training', ref, service, serviceId };
   }
   if (pathname.startsWith('/doanh-nghiep/')) {
     const slug = pathname.replace('/doanh-nghiep/', '').split('/')[0] || 'hh-dental';
@@ -114,8 +126,11 @@ function OneHubRouterShell() {
       if (nextRef) qs.set('ref', nextRef);
 
       if (resolvedRoute === 'category-vertical') {
-        if (nextCategory === 'dental-care') {
+        const directRootSlugs = ['weight-control', 'studio', 'live-music', 'business-training'];
+        if (nextCategory === 'dental-care' || nextCategory === 'nha-khoa') {
           path = qs.toString() ? `/nha-khoa?${qs.toString()}` : '/nha-khoa';
+        } else if (directRootSlugs.includes(nextCategory)) {
+          path = qs.toString() ? `/${nextCategory}?${qs.toString()}` : `/${nextCategory}`;
         } else {
           path = qs.toString()
             ? `/chuyen-muc/${nextCategory}?${qs.toString()}`
@@ -228,7 +243,7 @@ function OneHubRouterShell() {
       <div className="bg-[#090D14] text-slate-100 min-h-screen">
         <VoucherGenerator
           onNavigateToBooking={(ref) => navigateTo('booking', { ref })}
-          onNavigateToWebsite={() => navigateTo('home')}
+          onNavigateToWebsite={() => navigateTo('dental-vertical')}
           onNavigateToReception={() => navigateTo('reception')}
         />
       </div>
@@ -240,7 +255,7 @@ function OneHubRouterShell() {
       <BookingPage
         initialRefCode={navState.ref || activeRefCode}
         initialService={navState.service}
-        onBackToWebsite={() => navigateTo('home')}
+        onBackToWebsite={() => navigateTo('dental-vertical')}
         onGoToReception={() => navigateTo('reception')}
       />
     );
@@ -249,7 +264,7 @@ function OneHubRouterShell() {
   if (navState.route === 'reception') {
     return (
       <ReceptionDesk
-        onNavigateToWebsite={() => navigateTo('home')}
+        onNavigateToWebsite={() => navigateTo('dental-vertical')}
         onNavigateToGenerator={() => navigateTo('generator')}
         onNavigateToBooking={() => navigateTo('booking')}
       />

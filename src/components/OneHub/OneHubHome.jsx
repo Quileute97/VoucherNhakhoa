@@ -163,10 +163,10 @@ export default function OneHubHome({ onNavigate }) {
 
                   <button
                     type="button"
-                    onClick={() => onNavigate('booking', { business: 'hh-dental' })}
+                    onClick={() => onNavigate('dental-vertical')}
                     className="inline-flex min-h-10 items-center justify-center rounded-xl bg-zinc-950 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap outline-none hover:bg-zinc-800 transition-colors shrink-0"
                   >
-                    Đặt lịch ngay
+                    Vào chuyên trang
                   </button>
                 </div>
               </div>
@@ -239,11 +239,17 @@ export default function OneHubHome({ onNavigate }) {
               <BusinessCard
                 key={biz.id}
                 business={biz}
-                onViewBusiness={(b) => onNavigate('business-profile', { slug: b.slug })}
+                onViewBusiness={(b) =>
+                  b.slug === 'hh-dental'
+                    ? onNavigate('dental-vertical')
+                    : onNavigate('business-profile', { slug: b.slug })
+                }
                 onBookBusiness={(b) =>
                   b.slug === 'hh-dental'
-                    ? onNavigate('booking')
-                    : onNavigate('business-profile', { slug: b.slug })
+                    ? onNavigate('dental-vertical')
+                    : onNavigate('category-vertical', {
+                        category: b.categories?.[0]?.slug || 'weight-control',
+                      })
                 }
               />
             ))}

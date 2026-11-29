@@ -29,7 +29,8 @@ export default function CategoryGrid({ categories = [], onSelectCategory }) {
       {categories.map((cat) => (
         <article
           key={cat.id}
-          className="rounded-2xl border border-zinc-200/80 bg-white overflow-hidden flex flex-col justify-between transition-colors hover:border-zinc-300"
+          onClick={() => onSelectCategory && onSelectCategory(cat)}
+          className="cursor-pointer rounded-2xl border border-zinc-200/80 bg-white overflow-hidden flex flex-col justify-between transition-colors hover:border-zinc-400"
         >
           <div>
             <div className="aspect-[16/10] w-full bg-zinc-100 overflow-hidden relative">
@@ -70,7 +71,10 @@ export default function CategoryGrid({ categories = [], onSelectCategory }) {
           <div className="px-5 pb-5 pt-2">
             <button
               type="button"
-              onClick={() => onSelectCategory && onSelectCategory(cat)}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (onSelectCategory) onSelectCategory(cat);
+              }}
               className="inline-flex min-h-10 w-full items-center justify-between gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-2 text-sm font-medium text-zinc-900 whitespace-nowrap outline-none hover:bg-zinc-50 transition-colors"
             >
               <span>Mở chuyên trang</span>
