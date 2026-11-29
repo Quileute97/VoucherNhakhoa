@@ -1,5 +1,6 @@
 import React from 'react';
 import { useOneHub } from '../../context/OneHubContext.jsx';
+import OneHubLogo from './shared/OneHubLogo.jsx';
 
 export default function OneHubFooter({ onNavigate }) {
   const { categories } = useOneHub();
@@ -10,12 +11,10 @@ export default function OneHubFooter({ onNavigate }) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
           {/* About ONE HUB */}
           <div className="lg:col-span-4 space-y-4">
-            <div className="flex items-center gap-2.5">
-              <div className="size-9 rounded-xl bg-white text-zinc-950 flex items-center justify-center font-bold text-sm">
-                OH
-              </div>
+            <div className="flex items-center gap-3">
+              <OneHubLogo variant="light" size={38} />
               <div>
-                <p className="text-base font-bold text-white">ONE HUB</p>
+                <p className="text-base font-extrabold tracking-tight text-white">ONE HUB</p>
                 <p className="text-xs text-zinc-400">Một điểm chạm. Mọi trải nghiệm.</p>
               </div>
             </div>

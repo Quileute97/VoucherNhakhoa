@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useOneHub } from '../../context/OneHubContext.jsx';
 import { ROLE_LABELS } from '../../data/onehubSeed.js';
+import OneHubLogo from './shared/OneHubLogo.jsx';
 
 export default function OneHubHeader({ currentRoute, onNavigate }) {
   const { user, logout } = useOneHub();
@@ -70,11 +71,9 @@ export default function OneHubHeader({ currentRoute, onNavigate }) {
             }}
             className="flex items-center gap-2.5 outline-none min-w-0"
           >
-            <div className="size-9 rounded-xl bg-zinc-950 text-white flex items-center justify-center font-bold text-sm tracking-tight shrink-0">
-              OH
-            </div>
+            <OneHubLogo variant="dark" size={38} />
             <div className="min-w-0">
-              <span className="block text-sm font-bold tracking-tight text-zinc-950 truncate">
+              <span className="block text-sm font-extrabold tracking-tight text-zinc-950 truncate">
                 ONE HUB
               </span>
               <span className="hidden sm:block text-xs text-zinc-500 truncate">
@@ -301,7 +300,10 @@ export default function OneHubHeader({ currentRoute, onNavigate }) {
           }`}
         >
           <div className="flex h-16 items-center justify-between px-5 border-b border-zinc-100">
-            <span className="text-base font-bold text-zinc-950">ONE HUB</span>
+            <div className="flex items-center gap-2">
+              <OneHubLogo variant="dark" size={28} />
+              <span className="text-base font-extrabold tracking-tight text-zinc-950">ONE HUB</span>
+            </div>
             <button
               type="button"
               tabIndex={mobileOpen ? 0 : -1}
