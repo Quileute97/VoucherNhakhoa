@@ -15,7 +15,7 @@ import {
   INITIAL_REVIEWS,
 } from '../data/onehubSeed.js';
 
-const STORAGE_KEY = 'onehub_ecosystem_state_v1';
+const STORAGE_KEY = 'onehub_ecosystem_state_v2';
 
 // In-memory fallback so automated Node.js tests work identically without window.localStorage
 let memoryStore = null;

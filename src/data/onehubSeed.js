@@ -333,7 +333,7 @@ export const INITIAL_SERVICES = [
     imageUrl: '/hhdental/service-nieng-rang.webp',
     active: true,
   },
-  // Weight Control
+  // Weight Control (Miễn phí trải nghiệm trên ONE HUB)
   {
     id: 'srv-wl-inbody',
     code: 'WC1',
@@ -341,7 +341,7 @@ export const INITIAL_SERVICES = [
     categoryId: 'cat-weight-control',
     name: 'Đo InBody Đa Tần & Tư Vấn Dinh Dưỡng 1:1',
     description: 'Đo tỷ lệ cơ - mỡ nội tạng - chuyển hoá cơ bản và xây dựng thực đơn tuần cá nhân hoá.',
-    defaultPrice: 450000,
+    defaultPrice: 0,
     priceUnit: 'buổi',
     durationMinutes: 45,
     active: true,
@@ -353,12 +353,12 @@ export const INITIAL_SERVICES = [
     categoryId: 'cat-weight-control',
     name: 'Chương Trình Quản Lý Cân Nặng 8 Tuần',
     description: 'Đồng hành hàng ngày cùng chuyên gia dinh dưỡng, theo dõi bữa ăn và tối ưu vóc dáng bền vững.',
-    defaultPrice: 4900000,
+    defaultPrice: 0,
     priceUnit: 'gói 8 tuần',
     durationMinutes: 60,
     active: true,
   },
-  // Studio
+  // Studio (Miễn phí trải nghiệm trên ONE HUB)
   {
     id: 'srv-st-vocal',
     code: 'ST1',
@@ -366,7 +366,7 @@ export const INITIAL_SERVICES = [
     categoryId: 'cat-studio',
     name: 'Thu Âm Vocal & Mix/Master Chuyên Nghiệp',
     description: 'Phòng thu tiêu chuẩn, kỹ thuật viên hướng dẫn xử lý thanh nhạc và hậu kỳ hoàn chỉnh.',
-    defaultPrice: 1200000,
+    defaultPrice: 0,
     priceUnit: 'ca 2 giờ',
     durationMinutes: 120,
     active: true,
@@ -378,20 +378,20 @@ export const INITIAL_SERVICES = [
     categoryId: 'cat-studio',
     name: 'Quay Dựng Podcast / Video Content 3 Máy',
     description: 'Trọn gói bối cảnh studio, ánh sáng điện ảnh, 4 micro thu âm và bàn trộn hình trực tiếp.',
-    defaultPrice: 2400000,
+    defaultPrice: 0,
     priceUnit: 'ca 2 giờ',
     durationMinutes: 120,
     active: true,
   },
-  // Live Music
+  // Live Music (Miễn phí trải nghiệm trên ONE HUB)
   {
     id: 'srv-lm-acoustic',
     code: 'LM1',
     businessId: 'biz-velvet-lounge',
     categoryId: 'cat-live-music',
     name: 'Đặt Bàn Đêm Nhạc Acoustic (Kèm Đồ Uống)',
-    description: 'Giữ bàn vị trí đẹp hướng sân khấu đêm nhạc acoustic từ 20:00, đã gồm phụ thu âm nhạc & 1 thức uống.',
-    defaultPrice: 290000,
+    description: 'Giữ bàn vị trí đẹp hướng sân khấu đêm nhạc acoustic từ 20:00, trải nghiệm cộng đồng ONE HUB.',
+    defaultPrice: 0,
     priceUnit: 'khách',
     durationMinutes: 150,
     active: true,
@@ -403,12 +403,12 @@ export const INITIAL_SERVICES = [
     categoryId: 'cat-live-music',
     name: 'Vé Live Session Indie Cuối Tuần',
     description: 'Trải nghiệm đêm diễn live band thân mật trong không gian âm thanh phòng thu cao cấp.',
-    defaultPrice: 350000,
+    defaultPrice: 0,
     priceUnit: 'vé',
     durationMinutes: 120,
     active: true,
   },
-  // Business Training
+  // Business Training (Miễn phí trải nghiệm trên ONE HUB)
   {
     id: 'srv-bt-workshop',
     code: 'BT1',
@@ -416,7 +416,7 @@ export const INITIAL_SERVICES = [
     categoryId: 'cat-business-training',
     name: 'Workshop: Hệ Thống Hoá Bán Hàng & CTV Affiliate',
     description: 'Chuyên đề 1 ngày xây dựng mạng lưới cộng tác viên, quy trình chăm sóc khách hàng và tự động hoá.',
-    defaultPrice: 1500000,
+    defaultPrice: 0,
     priceUnit: 'học viên',
     durationMinutes: 240,
     active: true,
@@ -428,7 +428,7 @@ export const INITIAL_SERVICES = [
     categoryId: 'cat-business-training',
     name: 'Phiên Kết Nối Doanh Nghiệp B2B (Business Matching)',
     description: 'Gặp gỡ trực tiếp hơn 40 chủ doanh nghiệp trong hệ sinh thái ONE HUB, mở rộng đối tác chéo.',
-    defaultPrice: 500000,
+    defaultPrice: 0,
     priceUnit: 'vé tham dự',
     durationMinutes: 180,
     active: true,
