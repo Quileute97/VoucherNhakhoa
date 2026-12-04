@@ -41,12 +41,12 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl">
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              ONE HUB Discovery
+              Toàn Mỹ Group Discovery
             </span>
             <h1 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white">
               {activeCategoryObj
                 ? `${activeCategoryObj.name} · ${activeCategoryObj.nameVi}`
-                : 'Khám phá dịch vụ & Đối tác trên ONE HUB'}
+                : 'Khám phá dịch vụ & Đối tác trên Toàn Mỹ Group'}
             </h1>
             <p className="mt-2 text-sm text-slate-300 text-pretty">
               {activeCategoryObj
@@ -161,7 +161,7 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
                 <Stethoscope className="size-4" aria-hidden="true" />
-                <span>Chuyên trang riêng · ONE HUB {activeCategoryObj.name}</span>
+                <span>Chuyên trang riêng · Toàn Mỹ Group {activeCategoryObj.name}</span>
               </div>
               <h2 className="text-lg font-bold text-white">
                 Mở chuyên trang {activeCategoryObj.name} ({activeCategoryObj.nameVi})

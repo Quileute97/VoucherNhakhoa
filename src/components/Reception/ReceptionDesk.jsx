@@ -117,7 +117,7 @@ export default function ReceptionDesk({ onNavigateToWebsite, onNavigateToGenerat
         </div>
       )}
 
-      {/* Thanh công cụ Quầy Lễ Tân (không sticky để không đè lên thanh điều hướng ONE HUB) */}
+      {/* Thanh công cụ Quầy Lễ Tân (không sticky để không đè lên thanh điều hướng Toàn Mỹ Group) */}
       <div className="bg-[#0F172A]/90 backdrop-blur-xl border-b border-white/10 relative z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
 

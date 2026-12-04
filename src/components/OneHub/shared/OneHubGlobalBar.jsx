@@ -4,9 +4,9 @@ import { useOneHub } from '../../../context/OneHubContext.jsx';
 import OneHubLogo from './OneHubLogo.jsx';
 
 /**
- * Thanh điều hướng chung toàn hệ sinh thái ONE HUB
+ * Thanh điều hướng chung toàn hệ sinh thái Toàn Mỹ Group
  * Hiển thị trên mọi chuyên trang ngành (/nha-khoa, /weight-control, /studio, /live-music, /business-training)
- * và các trang tác nghiệp (/dat-lich, /tao-voucher, /le-tan) để quay về Trang chủ ONE HUB chỉ bằng 1 chạm.
+ * và các trang tác nghiệp (/dat-lich, /tao-voucher, /le-tan) để quay về Trang chủ Toàn Mỹ Group chỉ bằng 1 chạm.
  */
 export default function OneHubGlobalBar({
   activeCategorySlug = '',
@@ -18,14 +18,14 @@ export default function OneHubGlobalBar({
   return (
     <div className="relative z-50 w-full bg-[#06090F]/95 backdrop-blur-xl text-white text-xs border-b border-white/10">
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 min-h-11 py-1.5 flex items-center justify-between gap-3">
-        {/* Nút thương hiệu & Quay về Trang chủ ONE HUB */}
+        {/* Nút thương hiệu & Quay về Trang chủ Toàn Mỹ Group */}
         <button
           type="button"
           onClick={() => onNavigate('home')}
           className="inline-flex items-center gap-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 px-3 py-1 font-semibold text-white whitespace-nowrap outline-none transition-colors shrink-0"
         >
           <OneHubLogo variant="light" size={18} />
-          <span className="font-extrabold tracking-tight">ONE HUB</span>
+          <span className="font-extrabold tracking-tight">Toàn Mỹ Group</span>
           <span className="text-white/40 hidden sm:inline" aria-hidden="true">·</span>
           <span className="hidden sm:inline-flex items-center gap-1 text-slate-200 font-medium">
             <Home className="size-3 shrink-0" aria-hidden="true" />

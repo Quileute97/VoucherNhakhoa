@@ -1,8 +1,8 @@
 import React, { useId } from 'react';
 
 /**
- * ONE HUB Portal Brand Mark
- * Concept: Bold open geometric "O" ecosystem ring + signature #FF5722 central touchpoint ("Một điểm chạm")
+ * Toàn Mỹ Group Portal Brand Mark
+ * Concept: Bold open geometric ecosystem ring + signature #FF5722 central touchpoint ("Một điểm chạm")
  * + #14B8A6 orbital accent spark on a dark-glass obsidian tile. Razor-sharp from 16px favicon to hero display.
  */
 export default function OneHubLogo({

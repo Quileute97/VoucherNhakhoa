@@ -44,7 +44,7 @@ export default function AccountPage({ onNavigate }) {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-            ONE HUB Unified Identity
+            Toàn Mỹ Group Unified Identity
           </span>
           <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
             Một tài khoản xuyên suốt toàn hệ sinh thái
@@ -105,7 +105,7 @@ export default function AccountPage({ onNavigate }) {
                     onClick={() => onNavigate('admin')}
                     className="h-9 rounded-xl bg-white text-slate-950 px-4 text-xs font-medium  hover:bg-slate-200"
                   >
-                    Mở Quản trị ONE HUB
+                    Mở Quản trị Toàn Mỹ Group
                   </button>
                 )}
                 <button
@@ -136,7 +136,7 @@ export default function AccountPage({ onNavigate }) {
 
               {myBookings.length === 0 ? (
                 <div className="p-8 text-center text-sm text-slate-400">
-                  Bạn chưa có lịch hẹn nào gắn với tài khoản này. Khám phá các dịch vụ trên ONE HUB để trải nghiệm ngay.
+                  Bạn chưa có lịch hẹn nào gắn với tài khoản này. Khám phá các dịch vụ trên Toàn Mỹ Group để trải nghiệm ngay.
                 </div>
               ) : (
                 <div className="divide-y divide-white/10">
@@ -255,7 +255,7 @@ export default function AccountPage({ onNavigate }) {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder="ban@onehub.vn"
+                  placeholder="ban@toanmygroup.vn"
                   className="w-full h-10 rounded-xl border border-white/15 px-3.5 text-sm outline-none focus:border-[#FF5722]"
                 />
               </div>
@@ -278,7 +278,7 @@ export default function AccountPage({ onNavigate }) {
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white text-slate-950 px-5 py-2.5 text-sm font-semibold  hover:bg-slate-200 outline-none"
               >
                 <User className="size-4" aria-hidden="true" />
-                <span>{mode === 'login' ? 'Đăng nhập ONE HUB' : 'Tạo tài khoản thống nhất'}</span>
+                <span>{mode === 'login' ? 'Đăng nhập Toàn Mỹ Group' : 'Tạo tài khoản thống nhất'}</span>
               </button>
             </form>
           </section>

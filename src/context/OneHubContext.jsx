@@ -14,14 +14,14 @@ export const DEMO_WORKSPACE_ACCOUNTS = [
   {
     id: 'usr-customer-demo',
     fullName: 'Nguyễn Minh Khách Hàng',
-    email: 'customer@onehub.vn',
+    email: 'customer@toanmygroup.vn',
     phone: '0912345678',
     role: 'customer',
   },
   {
     id: 'usr-collab-p102',
     fullName: 'Đối tác CTV #P102',
-    email: 'p102@onehub.vn',
+    email: 'p102@toanmygroup.vn',
     phone: '0909102102',
     role: 'collaborator',
     referralCode: 'P102',
@@ -44,8 +44,8 @@ export const DEMO_WORKSPACE_ACCOUNTS = [
   },
   {
     id: 'usr-platform-admin',
-    fullName: 'Quản trị viên ONE HUB',
-    email: 'admin@onehub.vn',
+    fullName: 'Quản trị viên Toàn Mỹ Group',
+    email: 'admin@toanmygroup.vn',
     phone: '0900111222',
     role: 'platform_admin',
   },
@@ -57,7 +57,23 @@ export function OneHubProvider({ children }) {
   const [user, setUser] = useState(() => {
     try {
       const saved = localStorage.getItem(AUTH_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : null;
+      if (!saved) return null;
+      const parsed = JSON.parse(saved);
+      if (parsed && typeof parsed === 'object') {
+        let changed = false;
+        if (typeof parsed.fullName === 'string' && /one\s*hub/i.test(parsed.fullName)) {
+          parsed.fullName = parsed.fullName.replace(/ONE\s*HUB|OneHub|Onehub/gi, 'Toàn Mỹ Group');
+          changed = true;
+        }
+        if (typeof parsed.email === 'string' && /@onehub\.vn$/i.test(parsed.email)) {
+          parsed.email = parsed.email.replace(/@onehub\.vn$/i, '@toanmygroup.vn');
+          changed = true;
+        }
+        if (changed) {
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(parsed));
+        }
+      }
+      return parsed;
     } catch {
       return null;
     }
@@ -102,7 +118,7 @@ export function OneHubProvider({ children }) {
       if (session?.user) {
         const supaUser = session.user;
         let resolvedRole = supaUser.user_metadata?.role || 'customer';
-        let fullName = supaUser.user_metadata?.full_name || supaUser.email?.split('@')[0] || 'Thành viên ONE HUB';
+        let fullName = supaUser.user_metadata?.full_name || supaUser.email?.split('@')[0] || 'Thành viên Toàn Mỹ Group';
 
         try {
           const { data: prof } = await supabase

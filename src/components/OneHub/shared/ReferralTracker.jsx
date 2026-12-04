@@ -16,7 +16,7 @@ export default function ReferralTracker({
   const [copied, setCopied] = useState(false);
 
   const origin =
-    typeof window !== 'undefined' ? window.location.origin : 'https://onehub.vn';
+    typeof window !== 'undefined' ? window.location.origin : 'https://toanmygroup.vn';
 
   const selectedBiz =
     joinedBusinesses.find((b) => b.slug === selectedBizSlug) || joinedBusinesses[0];
@@ -104,7 +104,7 @@ export default function ReferralTracker({
             <QRCodeSVG value={shareUrl} size={132} level="M" />
           </div>
           <span className="mt-2 text-xs font-mono text-slate-400">
-            QR #{referralCode} · {selectedBiz?.name || 'ONE HUB'}
+            QR #{referralCode} · {selectedBiz?.name || 'Toàn Mỹ Group'}
           </span>
         </div>
       </div>

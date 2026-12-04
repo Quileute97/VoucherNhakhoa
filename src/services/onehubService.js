@@ -66,41 +66,41 @@ const INITIAL_BLOG_POSTS = [
 
 Chụp phim **CT Cone Beam 3D** giúp bác sĩ quan sát chính xác mật độ xương hàm, vị trí dây thần kinh và chân răng chỉ trong 15 giây với liều tia cực thấp.
 
-### 3 lợi ích nổi bật cho khách hàng tại ONE HUB
+### 3 lợi ích nổi bật cho khách hàng tại Toàn Mỹ Group
 - **Miễn phí 100% (0đ)** chi phí khám tổng quát và đọc phim cùng Bác sĩ CKI.
 - **Phác đồ minh bạch** kèm bảng giá niêm yết rõ ràng trước khi thực hiện.
-- **Đặt lịch trực tuyến 30 giây** trên hệ sinh thái ONE HUB, không cần chờ đợi tại quầy lễ tân.
+- **Đặt lịch trực tuyến 30 giây** trên hệ sinh thái Toàn Mỹ Group, không cần chờ đợi tại quầy lễ tân.
 
 ## Quy trình đặt lịch khám 0đ tại Chung cư Kingdom, Quận 10
 
-1. Truy cập chuyên trang **Dental Care** trên ONE HUB.
+1. Truy cập chuyên trang **Dental Care** trên Toàn Mỹ Group.
 2. Chọn khung giờ phù hợp từ 08:30 – 19:30 (Thứ 2 – Thứ 7).
 3. Nhận mã xác nhận ưu tiên tiếp đón đồng bộ trực tiếp tới Quầy Lễ Tân HH Dental CRM.`,
     coverImageUrl: '/hhdental/hero-implant.webp',
     categorySlug: 'dental-care',
     tags: ['Nha khoa Quận 10', 'CT Cone Beam 3D', 'Khám răng miễn phí'],
     focusKeyword: 'chụp phim CT 3D',
-    metaTitle: 'Khám tổng quát & Chụp phim CT 3D miễn phí 0đ | HH Dental ONE HUB',
+    metaTitle: 'Khám tổng quát & Chụp phim CT 3D miễn phí 0đ | HH Dental Toàn Mỹ Group',
     metaDescription:
-      'Đăng ký khám răng tổng quát & chụp phim CT 3D miễn phí 0đ tại Nha Khoa HH Dental Chung cư Kingdom, Quận 10. Đặt lịch nhanh 30 giây trên ONE HUB.',
+      'Đăng ký khám răng tổng quát & chụp phim CT 3D miễn phí 0đ tại Nha Khoa HH Dental Chung cư Kingdom, Quận 10. Đặt lịch nhanh 30 giây trên Toàn Mỹ Group.',
     canonicalUrl: '',
     status: 'published',
-    authorName: 'Ban Biên Tập ONE HUB',
+    authorName: 'Ban Biên Tập Toàn Mỹ Group',
     readingMinutes: 3,
     publishedAt: '2026-11-28T09:00:00Z',
     updatedAt: '2026-11-28T09:00:00Z',
   },
   {
     id: 'blog-onehub-ecosystem',
-    slug: 'one-hub-he-sinh-thai-da-dich-vu-mot-diem-cham',
-    title: 'ONE HUB — Hệ sinh thái đa dịch vụ Một điểm chạm tại TP. Hồ Chí Minh',
+    slug: 'toan-my-group-he-sinh-thai-da-dich-vu-mot-diem-cham',
+    title: 'Toàn Mỹ Group — Hệ sinh thái đa dịch vụ Một điểm chạm tại TP. Hồ Chí Minh',
     excerpt:
-      'Khám phá 5 chuyên ngành nổi bật trên ONE HUB: Dental Care, Weight Control, Studio, Live Music và Business Training với trải nghiệm đặt lịch thống nhất.',
+      'Khám phá 5 chuyên ngành nổi bật trên Toàn Mỹ Group: Dental Care, Weight Control, Studio, Live Music và Business Training với trải nghiệm đặt lịch thống nhất.',
     content: `## Một tài khoản duy nhất cho mọi nhu cầu sống & phát triển
 
-**ONE HUB** được xây dựng với triết lý *Một điểm chạm. Mọi trải nghiệm.* giúp kết nối trực tiếp khách hàng với các đối tác chuyên môn đã được xác thực.
+**Toàn Mỹ Group** được xây dựng với triết lý *Một điểm chạm. Mọi trải nghiệm.* giúp kết nối trực tiếp khách hàng với các đối tác chuyên môn đã được xác thực.
 
-### 5 chuyên ngành tiêu biểu hiện có trên ONE HUB
+### 5 chuyên ngành tiêu biểu hiện có trên Toàn Mỹ Group
 - **Dental Care:** Nha khoa HH Dental chuẩn Sở Y Tế tích hợp CRM trực tiếp.
 - **Weight Control:** Tư vấn dinh dưỡng, kiểm soát cân nặng và đo chỉ số InBody miễn phí.
 - **Studio:** Không gian thu âm, podcast và chụp ảnh sáng tạo miễn phí trải nghiệm.
@@ -110,14 +110,14 @@ Chụp phim **CT Cone Beam 3D** giúp bác sĩ quan sát chính xác mật độ
 > Mọi lịch hẹn đều được quản lý tập trung, minh bạch và hoàn toàn chủ động ngay trên điện thoại của bạn.`,
     coverImageUrl: 'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=1200&q=80',
     categorySlug: 'business-training',
-    tags: ['ONE HUB', 'Hệ sinh thái dịch vụ', 'Đặt lịch trực tuyến'],
-    focusKeyword: 'ONE HUB',
-    metaTitle: 'ONE HUB — Hệ sinh thái đa dịch vụ Một điểm chạm tại TP.HCM',
+    tags: ['Toàn Mỹ Group', 'Hệ sinh thái dịch vụ', 'Đặt lịch trực tuyến'],
+    focusKeyword: 'Toàn Mỹ Group',
+    metaTitle: 'Toàn Mỹ Group — Hệ sinh thái đa dịch vụ Một điểm chạm tại TP.HCM',
     metaDescription:
-      'ONE HUB kết nối 5 chuyên ngành Dental Care, Weight Control, Studio, Live Music & Business Training. Đặt lịch dễ dàng chỉ trong 30 giây.',
+      'Toàn Mỹ Group kết nối 5 chuyên ngành Dental Care, Weight Control, Studio, Live Music & Business Training. Đặt lịch dễ dàng chỉ trong 30 giây.',
     canonicalUrl: '',
     status: 'published',
-    authorName: 'Ban Biên Tập ONE HUB',
+    authorName: 'Ban Biên Tập Toàn Mỹ Group',
     readingMinutes: 2,
     publishedAt: '2026-11-29T08:00:00Z',
     updatedAt: '2026-11-29T08:00:00Z',
@@ -140,7 +140,7 @@ function createInitialState() {
         referralCode: 'P102',
         fullName: 'Đối tác CTV #P102',
         phone: '0909102102',
-        email: 'p102@onehub.vn',
+        email: 'p102@toanmygroup.vn',
         status: 'active',
         joinedBusinessIds: ['biz-hh-dental', 'biz-balancelab', 'biz-sonicroom'],
         createdAt: '2026-10-01T08:00:00Z',
@@ -153,7 +153,7 @@ function createInitialState() {
       {
         id: 'notif-welcome',
         recipientRole: 'all',
-        title: 'Chào mừng đến với hệ sinh thái ONE HUB',
+        title: 'Chào mừng đến với hệ sinh thái Toàn Mỹ Group',
         body: 'Một tài khoản thống nhất để khám phá dịch vụ, đặt lịch nhanh và kết nối đối tác đa lĩnh vực.',
         isRead: false,
         createdAt: new Date().toISOString(),
@@ -168,16 +168,23 @@ export function loadEcosystemState() {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
+        const migratedRaw = raw
+          .replace(/ONE HUB/g, 'Toàn Mỹ Group')
+          .replace(/@onehub\.vn/gi, '@toanmygroup.vn')
+          .replace(/https:\/\/onehub\.vn/gi, 'https://toanmygroup.vn');
+        const parsed = JSON.parse(migratedRaw);
         if (parsed && Array.isArray(parsed.categories) && Array.isArray(parsed.businesses)) {
           if (!Array.isArray(parsed.blogPosts)) {
             parsed.blogPosts = structuredClone(INITIAL_BLOG_POSTS);
+          }
+          if (migratedRaw !== raw) {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
           }
           return parsed;
         }
       }
     } catch (err) {
-      console.warn('Failed reading ONE HUB state:', err);
+      console.warn('Failed reading Toàn Mỹ Group state:', err);
     }
     const fresh = createInitialState();
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
@@ -195,7 +202,7 @@ export function saveEcosystemState(nextState) {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
     } catch (err) {
-      console.warn('Failed saving ONE HUB state:', err);
+      console.warn('Failed saving Toàn Mỹ Group state:', err);
     }
   } else {
     memoryStore = nextState;
@@ -329,7 +336,7 @@ export async function createServiceCategory(actorUser, payload) {
     slug,
     name: payload.name.trim(),
     nameVi: (payload.nameVi || payload.name).trim(),
-    shortDescription: (payload.shortDescription || 'Danh mục dịch vụ mở rộng trên ONE HUB.').trim(),
+    shortDescription: (payload.shortDescription || 'Danh mục dịch vụ mở rộng trên Toàn Mỹ Group.').trim(),
     iconName: payload.iconName || 'Layers',
     coverImageUrl:
       payload.coverImageUrl ||
@@ -407,7 +414,7 @@ function enrichBusiness(biz, state) {
 }
 
 /**
- * Register a new multi-category Business on ONE HUB (Phase 6)
+ * Register a new multi-category Business on Toàn Mỹ Group (Phase 6)
  */
 export async function registerBusiness(actorUser, payload) {
   const rl = checkRateLimit(`register_biz_${actorUser?.id || 'anon'}`, 5, 60_000);
@@ -439,8 +446,8 @@ export async function registerBusiness(actorUser, payload) {
     id: bizId,
     slug: uniqueSlug,
     name: payload.name.trim(),
-    tagline: (payload.tagline || 'Đối tác dịch vụ chính thức trên ONE HUB').trim(),
-    description: (payload.description || `${payload.name.trim()} – Đặt lịch nhanh trên ONE HUB.`).trim(),
+    tagline: (payload.tagline || 'Đối tác dịch vụ chính thức trên Toàn Mỹ Group').trim(),
+    description: (payload.description || `${payload.name.trim()} – Đặt lịch nhanh trên Toàn Mỹ Group.`).trim(),
     logoUrl: payload.logoUrl || '',
     coverImageUrl:
       payload.coverImageUrl ||
@@ -507,7 +514,7 @@ export async function registerBusiness(actorUser, payload) {
       businessId: bizId,
       categoryId: newBiz.categoryIds[0],
       name: payload.initialServiceName.trim(),
-      description: 'Dịch vụ tiêu biểu đặt lịch trực tuyến trên ONE HUB.',
+      description: 'Dịch vụ tiêu biểu đặt lịch trực tuyến trên Toàn Mỹ Group.',
       defaultPrice: Number(payload.initialServicePrice || 0),
       priceUnit: 'lần',
       durationMinutes: 60,
@@ -1199,15 +1206,15 @@ export async function createAdminServicePackage(actorUser, payload) {
     ? state.businesses.find((b) => b.id === payload.businessId)
     : state.businesses.find((b) => (b.categoryIds || []).includes(category.id));
 
-  // If this is a brand-new industry with no business yet, auto-provision a flagship ONE HUB unit
+  // If this is a brand-new industry with no business yet, auto-provision a flagship Toàn Mỹ Group unit
   if (!business) {
     const newBizId = makeId('biz');
     business = {
       id: newBizId,
       slug: `${category.slug}-hub`,
-      name: `ONE HUB ${category.name}`,
+      name: `Toàn Mỹ Group ${category.name}`,
       tagline: category.shortDescription || `Đơn vị đại diện chuyên ngành ${category.name}`,
-      description: `Cơ sở dịch vụ chính thức thuộc chuyên ngành ${category.name} trên hệ sinh thái ONE HUB.`,
+      description: `Cơ sở dịch vụ chính thức thuộc chuyên ngành ${category.name} trên hệ sinh thái Toàn Mỹ Group.`,
       logoUrl: '',
       coverImageUrl: category.coverImageUrl,
       ownerUserId: actorUser.id,
@@ -1241,7 +1248,7 @@ export async function createAdminServicePackage(actorUser, payload) {
     name: payload.name.trim(),
     description: (
       payload.description ||
-      `Gói dịch vụ ${payload.name.trim()} thuộc chuyên ngành ${category.name} trên ONE HUB.`
+      `Gói dịch vụ ${payload.name.trim()} thuộc chuyên ngành ${category.name} trên Toàn Mỹ Group.`
     ).trim(),
     defaultPrice: priceNum,
     priceUnit: (payload.priceUnit || 'gói').trim(),
@@ -1358,7 +1365,7 @@ export async function saveBlogPost(actorUser, payload) {
     metaDescription: (payload.metaDescription || payload.excerpt || '').trim(),
     canonicalUrl: (payload.canonicalUrl || '').trim(),
     status: payload.status === 'draft' ? 'draft' : 'published',
-    authorName: (payload.authorName || actorUser.fullName || 'Ban Biên Tập ONE HUB').trim(),
+    authorName: (payload.authorName || actorUser.fullName || 'Ban Biên Tập Toàn Mỹ Group').trim(),
     readingMinutes,
     publishedAt: isUpdate
       ? state.blogPosts.find((p) => p.id === payload.id)?.publishedAt || now

@@ -46,7 +46,7 @@ const EMPTY_FORM = {
   metaDescription: '',
   canonicalUrl: '',
   status: 'published',
-  authorName: 'Ban Biên Tập ONE HUB',
+  authorName: 'Ban Biên Tập Toàn Mỹ Group',
 };
 
 export default function SeoBlogEditor({
@@ -179,7 +179,7 @@ export default function SeoBlogEditor({
       grade,
       wordCount,
       readingMinutes: Math.max(1, Math.ceil(wordCount / 200)),
-      previewTitle: metaTitle || 'Tiêu đề bài viết chuẩn SEO trên ONE HUB',
+      previewTitle: metaTitle || 'Tiêu đề bài viết chuẩn SEO trên Toàn Mỹ Group',
       previewDesc:
         metaDesc ||
         'Nhập Meta Description (120–160 ký tự) chứa từ khóa chính để tăng tỷ lệ click (CTR) trên Google Search.',
@@ -347,7 +347,7 @@ export default function SeoBlogEditor({
                     { icon: Italic, title: 'In nghiêng', action: () => insertSyntax('*', '*', 'nhấn mạnh') },
                     { icon: List, title: 'Danh sách chấm', action: () => insertSyntax('\n- ', '', 'Ý chính 1') },
                     { icon: ListOrdered, title: 'Danh sách số', action: () => insertSyntax('\n1. ', '', 'Bước 1') },
-                    { icon: Quote, title: 'Trích dẫn nổi bật', action: () => insertSyntax('\n> ', '\n', 'Lời khuyên từ chuyên gia ONE HUB') },
+                    { icon: Quote, title: 'Trích dẫn nổi bật', action: () => insertSyntax('\n> ', '\n', 'Lời khuyên từ chuyên gia Toàn Mỹ Group') },
                     { icon: Link2, title: 'Chèn liên kết nội bộ', action: () => insertSyntax('[', '](/nha-khoa)', 'Đặt lịch khám ngay') },
                     { icon: ImageIcon, title: 'Chèn ảnh kèm Alt SEO', action: () => insertSyntax('\n![Mô tả ảnh chuẩn SEO](', ')\n', '/hhdental/hero-implant.webp') },
                   ].map((tool) => {

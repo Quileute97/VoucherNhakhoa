@@ -44,7 +44,7 @@ const PARTNER_PILLARS = [
   {
     icon: Building2,
     title: 'Đăng ký Doanh nghiệp',
-    desc: 'Đưa dịch vụ lên ONE HUB, quản lý chi nhánh, nhân sự và lịch hẹn hoàn toàn độc lập.',
+    desc: 'Đưa dịch vụ lên Toàn Mỹ Group, quản lý chi nhánh, nhân sự và lịch hẹn hoàn toàn độc lập.',
     actionLabel: 'Mở cổng Doanh nghiệp',
     targetRoute: 'partner-portal',
   },
@@ -94,7 +94,7 @@ export default function OneHubHome({ onNavigate }) {
             <div className="lg:col-span-7 flex flex-col items-start">
               <span className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/15 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-teal-300 backdrop-blur-md">
                 <span className="size-1.5 rounded-full bg-[#FF5722]" aria-hidden="true" />
-                <span>ONE HUB DIGITAL ECOSYSTEM</span>
+                <span>TOÀN MỸ GROUP ECOSYSTEM</span>
               </span>
 
               <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight text-white leading-[1.1] text-balance">
@@ -216,7 +216,7 @@ export default function OneHubHome({ onNavigate }) {
                 Hệ sinh thái đa ngành
               </p>
               <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white text-balance">
-                Khám phá 5 chuyên trang dịch vụ trên ONE HUB
+                Khám phá 5 chuyên trang dịch vụ trên Toàn Mỹ Group
               </h2>
               <p className="mt-2 text-sm sm:text-base text-slate-400 text-pretty">
                 Bấm vào bất kỳ ngành nào để mở chuyên trang riêng đầy đủ bảng giá, quy trình và đặt lịch trực tiếp.
@@ -289,7 +289,7 @@ export default function OneHubHome({ onNavigate }) {
         </div>
       </section>
 
-      {/* E. HOW ONE HUB WORKS (5 Steps) */}
+      {/* E. HOW TOÀN MỸ GROUP WORKS (5 Steps) */}
       <section id="ve-onehub" className="py-16 sm:py-20 border-b border-white/10">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
           <div className="max-w-2xl mb-10">
@@ -297,7 +297,7 @@ export default function OneHubHome({ onNavigate }) {
               Quy trình vận hành
             </p>
             <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white text-balance">
-              ONE HUB hoạt động như thế nào?
+              Toàn Mỹ Group hoạt động như thế nào?
             </h2>
             <p className="mt-2 text-sm sm:text-base text-slate-400">
               Năm bước liền mạch từ lúc tìm kiếm dịch vụ đến khi hoàn tất trải nghiệm và kết nối cộng đồng.

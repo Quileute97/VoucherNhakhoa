@@ -49,7 +49,7 @@ export default function OneHubHeader({
     <>
       <header className="sticky top-0 z-40 w-full bg-[#090D14]/85 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 h-16 flex items-center justify-between gap-3">
-          {/* ONE HUB Brand Identity */}
+          {/* Toàn Mỹ Group Brand Identity */}
           <a
             href="/"
             onClick={(e) => {
@@ -61,7 +61,7 @@ export default function OneHubHeader({
             <OneHubLogo variant="light" size={36} />
             <div className="min-w-0">
               <span className="block text-sm font-extrabold tracking-tight text-white truncate">
-                ONE HUB
+                Toàn Mỹ Group
               </span>
               <span className="hidden 2xl:block text-xs text-white/55 truncate">
                 Một điểm chạm. Mọi trải nghiệm.
@@ -71,17 +71,16 @@ export default function OneHubHeader({
 
           {/* Single Unified Navigation (Trang chủ + 5 Chuyên mục + Khám phá) */}
           <nav
-            aria-label="Điều hướng ONE HUB"
+            aria-label="Điều hướng Toàn Mỹ Group"
             className="hidden lg:flex items-center gap-1 glass-pill rounded-full p-1 overflow-x-auto scrollbar-clean"
           >
             <button
               type="button"
               onClick={() => go('home')}
-              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${
-                currentRoute === 'home'
-                  ? 'bg-white text-slate-950 shadow-sm'
-                  : 'text-white/75 hover:text-white hover:bg-white/10'
-              }`}
+              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${currentRoute === 'home'
+                ? 'bg-white text-slate-950 shadow-sm'
+                : 'text-white/75 hover:text-white hover:bg-white/10'
+                }`}
             >
               Trang chủ
             </button>
@@ -95,11 +94,10 @@ export default function OneHubHeader({
                   key={cat.id}
                   type="button"
                   onClick={() => go('category-vertical', { category: cat.slug })}
-                  className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${
-                    isCatActive
-                      ? 'bg-white text-slate-950 shadow-sm'
-                      : 'text-white/75 hover:text-white hover:bg-white/10'
-                  }`}
+                  className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${isCatActive
+                    ? 'bg-white text-slate-950 shadow-sm'
+                    : 'text-white/75 hover:text-white hover:bg-white/10'
+                    }`}
                 >
                   {cat.name}
                 </button>
@@ -109,11 +107,10 @@ export default function OneHubHeader({
             <button
               type="button"
               onClick={() => go('explore')}
-              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${
-                currentRoute === 'explore'
-                  ? 'bg-white text-slate-950 shadow-sm'
-                  : 'text-white/75 hover:text-white hover:bg-white/10'
-              }`}
+              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${currentRoute === 'explore'
+                ? 'bg-white text-slate-950 shadow-sm'
+                : 'text-white/75 hover:text-white hover:bg-white/10'
+                }`}
             >
               Khám phá
             </button>
@@ -121,11 +118,10 @@ export default function OneHubHeader({
             <button
               type="button"
               onClick={() => go('blog')}
-              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${
-                currentRoute === 'blog' || currentRoute === 'blog-post'
-                  ? 'bg-white text-slate-950 shadow-sm'
-                  : 'text-white/75 hover:text-white hover:bg-white/10'
-              }`}
+              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${currentRoute === 'blog' || currentRoute === 'blog-post'
+                ? 'bg-white text-slate-950 shadow-sm'
+                : 'text-white/75 hover:text-white hover:bg-white/10'
+                }`}
             >
               Blog
             </button>
@@ -147,9 +143,8 @@ export default function OneHubHeader({
                   </span>
                   <span className="hidden sm:inline max-w-[130px] truncate">{user.fullName}</span>
                   <ChevronDown
-                    className={`size-3.5 text-white/60 transition-[transform,rotate] duration-150 ${
-                      userMenuOpen ? 'rotate-180 text-white' : ''
-                    }`}
+                    className={`size-3.5 text-white/60 transition-[transform,rotate] duration-150 ${userMenuOpen ? 'rotate-180 text-white' : ''
+                      }`}
                     aria-hidden="true"
                   />
                 </button>
@@ -157,11 +152,10 @@ export default function OneHubHeader({
                 <div
                   role="menu"
                   aria-hidden={!userMenuOpen}
-                  className={`absolute right-0 top-[calc(100%+8px)] w-64 rounded-2xl border border-white/15 bg-[#0F172A]/95 backdrop-blur-xl p-1.5 shadow-popover origin-top-right transition-[opacity,transform,scale,translate] z-50 ${
-                    userMenuOpen
-                      ? 'visible opacity-100 scale-100 translate-y-0 duration-150 ease-out pointer-events-auto'
-                      : 'invisible opacity-0 scale-95 -translate-y-1 duration-100 ease-in pointer-events-none'
-                  }`}
+                  className={`absolute right-0 top-[calc(100%+8px)] w-64 rounded-2xl border border-white/15 bg-[#0F172A]/95 backdrop-blur-xl p-1.5 shadow-popover origin-top-right transition-[opacity,transform,scale,translate] z-50 ${userMenuOpen
+                    ? 'visible opacity-100 scale-100 translate-y-0 duration-150 ease-out pointer-events-auto'
+                    : 'invisible opacity-0 scale-95 -translate-y-1 duration-100 ease-in pointer-events-none'
+                    }`}
                 >
                   <div className="px-3 py-2 border-b border-white/10">
                     <p className="text-sm font-semibold text-white truncate">{user.fullName}</p>
@@ -191,7 +185,7 @@ export default function OneHubHeader({
                         className="flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-sm text-slate-200 hover:bg-white/10 hover:text-white outline-none text-left"
                       >
                         <Shield className="size-4 shrink-0" aria-hidden="true" />
-                        <span>Quản trị ONE HUB</span>
+                        <span>Quản trị Toàn Mỹ Group</span>
                       </button>
                     )}
                   </div>
@@ -239,29 +233,26 @@ export default function OneHubHeader({
       {/* Mobile Drawer */}
       <div
         aria-hidden={!mobileOpen}
-        className={`fixed inset-0 z-50 lg:hidden ${
-          mobileOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
-        }`}
+        className={`fixed inset-0 z-50 lg:hidden ${mobileOpen ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
+          }`}
       >
         <div
           onClick={() => setMobileOpen(false)}
-          className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity ${
-            mobileOpen ? 'opacity-100 duration-300' : 'opacity-0 duration-200'
-          }`}
+          className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity ${mobileOpen ? 'opacity-100 duration-300' : 'opacity-0 duration-200'
+            }`}
         />
 
         <aside
           role="dialog"
           aria-modal="true"
-          aria-label="Menu ONE HUB"
-          className={`absolute inset-y-0 right-0 w-full max-w-xs bg-[#0B111E] border-l border-white/10 shadow-modal flex flex-col transition-[transform,translate] ${
-            mobileOpen ? 'translate-x-0 duration-300' : 'translate-x-full duration-200'
-          }`}
+          aria-label="Menu Toàn Mỹ Group"
+          className={`absolute inset-y-0 right-0 w-full max-w-xs bg-[#0B111E] border-l border-white/10 shadow-modal flex flex-col transition-[transform,translate] ${mobileOpen ? 'translate-x-0 duration-300' : 'translate-x-full duration-200'
+            }`}
         >
           <div className="flex h-16 items-center justify-between px-5 border-b border-white/10">
             <div className="flex items-center gap-2.5">
               <OneHubLogo variant="light" size={28} />
-              <span className="text-base font-extrabold tracking-tight text-white">ONE HUB</span>
+              <span className="text-base font-extrabold tracking-tight text-white">Toàn Mỹ Group</span>
             </div>
             <button
               type="button"
@@ -278,13 +269,12 @@ export default function OneHubHeader({
               type="button"
               tabIndex={mobileOpen ? 0 : -1}
               onClick={() => go('home')}
-              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-semibold text-left transition-colors ${
-                currentRoute === 'home'
-                  ? 'bg-white text-slate-950'
-                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
-              }`}
+              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-semibold text-left transition-colors ${currentRoute === 'home'
+                ? 'bg-white text-slate-950'
+                : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                }`}
             >
-              Trang chủ ONE HUB
+              Trang chủ Toàn Mỹ Group
             </button>
 
             <p className="px-3.5 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -300,11 +290,10 @@ export default function OneHubHeader({
                   type="button"
                   tabIndex={mobileOpen ? 0 : -1}
                   onClick={() => go('category-vertical', { category: cat.slug })}
-                  className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${
-                    isCatActive
-                      ? 'bg-white text-slate-950 font-semibold'
-                      : 'text-slate-200 hover:bg-white/10 hover:text-white'
-                  }`}
+                  className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${isCatActive
+                    ? 'bg-white text-slate-950 font-semibold'
+                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                    }`}
                 >
                   {cat.name}
                 </button>
@@ -316,11 +305,10 @@ export default function OneHubHeader({
               type="button"
               tabIndex={mobileOpen ? 0 : -1}
               onClick={() => go('explore')}
-              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${
-                currentRoute === 'explore'
-                  ? 'bg-white text-slate-950 font-semibold'
-                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
-              }`}
+              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${currentRoute === 'explore'
+                ? 'bg-white text-slate-950 font-semibold'
+                : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                }`}
             >
               Khám phá tất cả dịch vụ
             </button>
@@ -328,11 +316,10 @@ export default function OneHubHeader({
               type="button"
               tabIndex={mobileOpen ? 0 : -1}
               onClick={() => go('blog')}
-              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${
-                currentRoute === 'blog' || currentRoute === 'blog-post'
-                  ? 'bg-white text-slate-950 font-semibold'
-                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
-              }`}
+              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${currentRoute === 'blog' || currentRoute === 'blog-post'
+                ? 'bg-white text-slate-950 font-semibold'
+                : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                }`}
             >
               Blog kiến thức
             </button>
@@ -340,11 +327,10 @@ export default function OneHubHeader({
               type="button"
               tabIndex={mobileOpen ? 0 : -1}
               onClick={() => go('account')}
-              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${
-                currentRoute === 'account'
-                  ? 'bg-white text-slate-950 font-semibold'
-                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
-              }`}
+              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${currentRoute === 'account'
+                ? 'bg-white text-slate-950 font-semibold'
+                : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                }`}
             >
               Tài khoản &amp; Hồ sơ
             </button>

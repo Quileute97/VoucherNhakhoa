@@ -9,12 +9,12 @@ export default function OneHubFooter({ onNavigate }) {
     <footer className="bg-[#06090F] text-slate-300 border-t border-white/10">
       <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16 py-14 sm:py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
-          {/* About ONE HUB */}
+          {/* About Toàn Mỹ Group */}
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-3">
               <OneHubLogo variant="light" size={38} />
               <div>
-                <p className="text-base font-extrabold tracking-tight text-white">ONE HUB</p>
+                <p className="text-base font-extrabold tracking-tight text-white">Toàn Mỹ Group</p>
                 <p className="text-xs text-white/55">Một điểm chạm. Mọi trải nghiệm.</p>
               </div>
             </div>
@@ -130,7 +130,7 @@ export default function OneHubFooter({ onNavigate }) {
         </div>
 
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} ONE HUB Digital Ecosystem. Bảo lưu mọi quyền.</p>
+          <p>© {new Date().getFullYear()} Toàn Mỹ Group. Bảo lưu mọi quyền.</p>
           <p>Khám phá dịch vụ – Kết nối cộng đồng – Đặt lịch dễ dàng.</p>
         </div>
       </div>

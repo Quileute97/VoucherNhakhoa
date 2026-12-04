@@ -391,7 +391,7 @@ export default function BookingWidget({
 
         <div className="rounded-2xl border border-white/10 bg-black/45 p-4 flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <span className="text-xs text-slate-400 block">Mã đặt lịch ONE HUB</span>
+            <span className="text-xs text-slate-400 block">Mã đặt lịch Toàn Mỹ Group</span>
             <span className="mt-0.5 block text-lg font-bold font-mono text-white tabular-nums">
               {completedBooking.bookingCode}
             </span>
@@ -408,7 +408,7 @@ export default function BookingWidget({
 
           <div className="p-2 bg-white rounded-xl shrink-0">
             <QRCodeSVG
-              value={`ONEHUB:${completedBooking.bookingCode}:${form.phone}`}
+              value={`TOANMYGROUP:${completedBooking.bookingCode}:${form.phone}`}
               size={72}
               level="M"
             />

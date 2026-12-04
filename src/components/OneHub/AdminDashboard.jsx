@@ -88,7 +88,7 @@ export default function AdminDashboard({ onNavigate }) {
         <div className="size-14 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center mx-auto">
           <Shield className="size-7 text-[#FF5722]" aria-hidden="true" />
         </div>
-        <h1 className="text-2xl font-bold text-white">Khu vực Quản trị viên Nền tảng ONE HUB</h1>
+        <h1 className="text-2xl font-bold text-white">Khu vực Quản trị viên Nền tảng Toàn Mỹ Group</h1>
         <p className="text-sm text-slate-300 leading-relaxed">
           Chỉ vai trò <strong>Super Admin</strong> hoặc <strong>Platform Admin</strong> mới được phép thêm ngành hàng mới, cấu hình gói dịch vụ và soạn thảo Blog chuẩn SEO.
         </p>
@@ -200,13 +200,13 @@ export default function AdminDashboard({ onNavigate }) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/15 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-teal-300">
-              ONE HUB Admin Studio
+              Toàn Mỹ Group Admin Studio
             </span>
             <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-white">
               Quản trị Ngành hàng, Gói dịch vụ &amp; Blog chuẩn SEO
             </h1>
             <p className="mt-1 text-sm text-slate-400">
-              Mọi thay đổi được đồng bộ trực tiếp lên thanh điều hướng, chuyên trang ngành và trang Blog ONE HUB.
+              Mọi thay đổi được đồng bộ trực tiếp lên thanh điều hướng, chuyên trang ngành và trang Blog Toàn Mỹ Group.
             </p>
           </div>
 
@@ -269,7 +269,7 @@ export default function AdminDashboard({ onNavigate }) {
             {/* 4-Tab Navigation Bar */}
             <div
               role="tablist"
-              aria-label="Phân khu quản trị ONE HUB"
+              aria-label="Phân khu quản trị Toàn Mỹ Group"
               className="flex items-center gap-1.5 overflow-x-auto scrollbar-clean glass-pill rounded-2xl p-1.5 w-fit max-w-full"
             >
               {[
@@ -317,7 +317,7 @@ export default function AdminDashboard({ onNavigate }) {
                       <span>Tạo Ngành / Chuyên mục mới</span>
                     </h2>
                     <p className="mt-1 text-xs text-slate-400">
-                      Ngành mới sẽ tự động hiển thị trên thanh điều hướng ONE HUB và có ngay chuyên trang riêng tại `/chuyen-muc/[slug]`.
+                      Ngành mới sẽ tự động hiển thị trên thanh điều hướng Toàn Mỹ Group và có ngay chuyên trang riêng tại `/chuyen-muc/[slug]`.
                     </p>
                   </div>
 
@@ -398,7 +398,7 @@ export default function AdminDashboard({ onNavigate }) {
                         required
                         value={catForm.shortDescription}
                         onChange={(e) => setCatForm({ ...catForm, shortDescription: e.target.value })}
-                        placeholder="Mô tả giá trị cốt lõi của ngành hàng hiển thị trên Trang chủ ONE HUB..."
+                        placeholder="Mô tả giá trị cốt lõi của ngành hàng hiển thị trên Trang chủ Toàn Mỹ Group..."
                         className="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
                       />
                     </div>

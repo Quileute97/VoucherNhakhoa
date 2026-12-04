@@ -131,7 +131,7 @@ export default function SimpleMarkdown({ content = '' }) {
         <figure key={`img-${idx}`} className="my-4 space-y-1.5">
           <img
             src={imgMatch[2]}
-            alt={imgMatch[1] || 'ONE HUB Blog'}
+            alt={imgMatch[1] || 'Toàn Mỹ Group Blog'}
             className="w-full rounded-2xl border border-white/10 object-cover max-h-[420px]"
           />
           {imgMatch[1] && (

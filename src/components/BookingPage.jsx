@@ -599,7 +599,7 @@ export default function BookingPage({
 
   return (
     <div className="min-h-screen bg-ambient-mesh text-foreground flex flex-col">
-      {/* Thanh phụ ngữ cảnh trang đặt lịch (không sticky để tránh trùng thanh điều hướng ONE HUB) */}
+      {/* Thanh phụ ngữ cảnh trang đặt lịch (không sticky để tránh trùng thanh điều hướng Toàn Mỹ Group) */}
       <div className="relative z-20 bg-white/[0.03] border-b border-white/10">
         <div className="max-w-[880px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">

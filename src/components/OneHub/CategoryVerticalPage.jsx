@@ -570,7 +570,7 @@ export default function CategoryVerticalPage({
                       onClick={() => onNavigate('home')}
                       className="inline-flex min-h-10 items-center justify-center rounded-xl bg-white text-slate-950 px-5 py-2 text-sm font-medium"
                     >
-                      Quay về ONE HUB
+                      Quay về Toàn Mỹ Group
                     </button>
                   </div>
                 )}
@@ -661,7 +661,7 @@ export default function CategoryVerticalPage({
 
             <div className="lg:col-span-4 space-y-3">
               <h3 className="text-sm font-semibold text-white uppercase tracking-wider pb-2 border-b border-white/10">
-                Hệ sinh thái ONE HUB
+                Hệ sinh thái Toàn Mỹ Group
               </h3>
               <div className="space-y-2.5">
                 <button
@@ -675,7 +675,7 @@ export default function CategoryVerticalPage({
                     </div>
                     <div className="min-w-0">
                       <span className="block font-semibold text-white truncate">
-                        Trang chủ Hệ sinh thái ONE HUB
+                        Trang chủ Hệ sinh thái Toàn Mỹ Group
                       </span>
                       <span className="block text-xs text-slate-400 truncate">
                         Khám phá đủ 5 chuyên trang dịch vụ
@@ -710,7 +710,7 @@ export default function CategoryVerticalPage({
           </div>
 
           <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-            <p>© {new Date().getFullYear()} {showcase.brandName} · Thành viên hệ sinh thái ONE HUB.</p>
+            <p>© {new Date().getFullYear()} {showcase.brandName} · Thành viên hệ sinh thái Toàn Mỹ Group.</p>
             <p>{showcase.shortAddress}</p>
           </div>
         </div>

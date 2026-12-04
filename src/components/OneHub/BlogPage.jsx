@@ -23,12 +23,12 @@ export default function BlogPage({ postSlug = '', onNavigate }) {
     const prevDesc = metaDescEl?.getAttribute('content') || '';
 
     if (activePost) {
-      document.title = activePost.metaTitle || `${activePost.title} | ONE HUB Blog`;
+      document.title = activePost.metaTitle || `${activePost.title} | Toàn Mỹ Group Blog`;
       if (metaDescEl && activePost.metaDescription) {
         metaDescEl.setAttribute('content', activePost.metaDescription);
       }
     } else {
-      document.title = 'Blog Kiến Thức & Cẩm Nang Dịch Vụ | ONE HUB';
+      document.title = 'Blog Kiến Thức & Cẩm Nang Dịch Vụ | Toàn Mỹ Group';
     }
 
     return () => {
@@ -141,13 +141,13 @@ export default function BlogPage({ postSlug = '', onNavigate }) {
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/15 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-teal-300">
               <Sparkles className="size-3" aria-hidden="true" />
-              <span>ONE HUB Editorial &amp; SEO Blog</span>
+              <span>Toàn Mỹ Group Editorial &amp; SEO Blog</span>
             </span>
             <h1 className="mt-2 text-2xl sm:text-3xl font-bold text-white">
               Kiến thức chuyên môn &amp; Cẩm nang trải nghiệm
             </h1>
             <p className="mt-1.5 text-sm text-slate-400">
-              Tổng hợp bài viết tư vấn, kinh nghiệm thực tế từ hệ sinh thái đa ngành ONE HUB.
+              Tổng hợp bài viết tư vấn, kinh nghiệm thực tế từ hệ sinh thái đa ngành Toàn Mỹ Group.
             </p>
           </div>
 
@@ -221,7 +221,7 @@ export default function BlogPage({ postSlug = '', onNavigate }) {
                     <div className="p-5 space-y-2.5">
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="rounded-full bg-teal-500/15 border border-teal-500/30 px-2.5 py-0.5 font-semibold text-teal-300">
-                          {catObj?.name || 'ONE HUB'}
+                          {catObj?.name || 'Toàn Mỹ Group'}
                         </span>
                         <span className="text-slate-400 tabular-nums">
                           {post.readingMinutes || 2} phút đọc

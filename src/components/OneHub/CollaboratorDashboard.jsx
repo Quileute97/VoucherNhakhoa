@@ -67,7 +67,7 @@ export default function CollaboratorDashboard({ onNavigate }) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              ONE HUB Collaborator Ecosystem
+              Toàn Mỹ Group Collaborator Ecosystem
             </span>
             <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
               Hệ Sinh Thái Cộng Tác Viên Đa Doanh Nghiệp
@@ -152,7 +152,7 @@ export default function CollaboratorDashboard({ onNavigate }) {
                 type="email"
                 value={regForm.email}
                 onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
-                placeholder="ctv@onehub.vn"
+                placeholder="ctv@toanmygroup.vn"
                 className="w-full h-10 rounded-xl border border-white/15 px-3.5 text-sm outline-none focus:border-[#FF5722]"
               />
             </div>
@@ -211,7 +211,7 @@ export default function CollaboratorDashboard({ onNavigate }) {
                   Mở rộng danh mục doanh nghiệp hợp tác
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Bấm tham gia để kích hoạt mã giới thiệu <span className="font-mono">#{dashData.collaborator.referralCode}</span> cho bất kỳ doanh nghiệp nào trên ONE HUB.
+                  Bấm tham gia để kích hoạt mã giới thiệu <span className="font-mono">#{dashData.collaborator.referralCode}</span> cho bất kỳ doanh nghiệp nào trên Toàn Mỹ Group.
                 </p>
               </div>
 

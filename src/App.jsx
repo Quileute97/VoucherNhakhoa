@@ -282,7 +282,7 @@ function OneHubRouterShell() {
     );
   }
 
-  // Standard ONE HUB Ecosystem Shell (Synchronized with /tao-voucher dark glass aesthetic)
+  // Standard Toàn Mỹ Group Ecosystem Shell (Synchronized with /tao-voucher dark glass aesthetic)
   return (
     <div className="min-h-screen flex flex-col bg-ambient-mesh text-slate-100 selection:bg-[#FF5722] selection:text-white">
       <OneHubHeader

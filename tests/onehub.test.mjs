@@ -22,7 +22,7 @@ import {
 } from '../src/services/onehubService.js';
 
 async function runOneHubSuite() {
-  console.log('=== ONE HUB PHASE 10 AUTOMATED TEST SUITE ===\n');
+  console.log('=== TOÀN MỸ GROUP PHASE 10 AUTOMATED TEST SUITE ===\n');
   resetEcosystemStateForTests();
 
   // 1. Initial 5 Service Categories & Dynamic Extensibility
@@ -131,7 +131,7 @@ async function runOneHubSuite() {
     id: 'cust-unified-01',
     fullName: 'Lê Minh Khách Hàng',
     phone: '0933444555',
-    email: 'khach@onehub.vn',
+    email: 'khach@toanmygroup.vn',
     role: 'customer',
   };
 
@@ -223,7 +223,7 @@ async function runOneHubSuite() {
   assert.equal(blocked, true, 'Burst exceeding threshold must be rate-limited');
   console.log('   ✅ Passed: Security rate limiter active.\n');
 
-  console.log('=== ALL ONE HUB PHASE 10 UNIT & INTEGRATION TESTS PASSED 100% ===\n');
+  console.log('=== ALL TOÀN MỸ GROUP PHASE 10 UNIT & INTEGRATION TESTS PASSED 100% ===\n');
 }
 
 runOneHubSuite().catch((err) => {

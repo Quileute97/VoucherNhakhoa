@@ -1,5 +1,5 @@
-﻿/**
- * Complete 7-section flagship website data for each ONE HUB vertical
+/**
+ * Complete 7-section flagship website data for each Toàn Mỹ Group vertical
  * Mirrors the exact depth and structure of the Nha Khoa HH Dental website:
  * Top Bar + Navbar -> 3-Tab Hero -> Filterable Services & Pricing -> Facilities/Tech + 4 Metrics
  * -> 6-Step Process + 3 Testimonials -> Embedded Booking -> Full Footer + Mobile Sticky CTA
@@ -29,7 +29,7 @@ export const VERTICAL_SHOWCASES = {
         eyebrow: 'Phân tích 50+ chỉ số thành phần cơ thể chuẩn y học',
         title: 'Giảm mỡ khoa học, giữ khối cơ săn chắc không cần nhịn ăn',
         desc: 'Đọc vị chính xác tỷ lệ mỡ nội tạng, tốc độ chuyển hoá cơ bản (BMR) và thiết kế thực đơn cá nhân hoá theo đúng nhịp sinh hoạt của bạn.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: 'https://images.unsplash.com/photo-1490645935967-10de6ba17061?auto=format&fit=crop&w=1000&q=80',
         ctaText: 'Đặt lịch đo InBody ngay',
       },
@@ -40,7 +40,7 @@ export const VERTICAL_SHOWCASES = {
         eyebrow: 'Chuyên gia dinh dưỡng đồng hành hàng ngày 1:1',
         title: 'Tái thiết lập thói quen ăn uống & chuyển hoá bền vững',
         desc: 'Lộ trình giảm 4–8kg mỡ an toàn trong 8 tuần với nhật ký bữa ăn được chuyên gia góp ý mỗi ngày, không dùng thuốc giảm cân cấp tốc.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=1000&q=80',
         ctaText: 'Đăng ký lộ trình 8 tuần',
       },
@@ -51,7 +51,7 @@ export const VERTICAL_SHOWCASES = {
         eyebrow: 'Linh hoạt cho lịch tiếp khách & công tác bận rộn',
         title: 'Kiểm soát cân nặng hiệu quả ngay cả khi lịch trình dày đặc',
         desc: 'Giải pháp cân bằng năng lượng thông minh giúp cải thiện giấc ngủ, giảm mệt mỏi buổi chiều và duy trì chỉ số mỡ máu khoẻ mạnh.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1000&q=80',
         ctaText: 'Đặt lịch tư vấn chuyên sâu',
       },
@@ -204,7 +204,7 @@ export const VERTICAL_SHOWCASES = {
         eyebrow: 'Micro Neumann U87 · Preamp Neve · Cách âm chuẩn phòng thu',
         title: 'Nâng tầm giọng hát & sản phẩm âm nhạc chuẩn phát hành',
         desc: 'Không gian thu âm yên tĩnh tuyệt đối cùng kỹ thuật viên âm thanh giàu kinh nghiệm hướng dẫn trực tiếp từ khâu thu đến mix/master hoàn thiện.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1000&q=80',
         ctaText: 'Đặt lịch thu âm ngay',
       },
@@ -215,7 +215,7 @@ export const VERTICAL_SHOWCASES = {
         eyebrow: '3 góc máy 4K Sony FX3 · 4 Micro Shure SM7B · Ánh sáng điện ảnh',
         title: 'Sản xuất Podcast & Video thương hiệu chuyên nghiệp trong 1 buổi',
         desc: 'Bước vào là bấm máy ngay với bối cảnh setup sẵn theo nhận diện thương hiệu, bàn trộn hình trực tiếp giúp nhận file thô ngay khi kết thúc ca quay.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: 'https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=1000&q=80',
         ctaText: 'Đặt lịch phòng Podcast',
       },
@@ -226,7 +226,7 @@ export const VERTICAL_SHOWCASES = {
         eyebrow: 'Đội ngũ Producer đa dòng nhạc Pop · R&B · Indie · Ballad',
         title: 'Biến bản demo trên điện thoại thành bản thu hoàn chỉnh',
         desc: 'Đồng hành cùng producer từ khâu chọn tone, dựng beat độc quyền, thu nhạc cụ live đến hoàn thiện bản master chuẩn Spotify & YouTube.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1000&q=80',
         ctaText: 'Đặt lịch họp với Producer',
       },
@@ -324,7 +324,7 @@ export const VERTICAL_SHOWCASES = {
       { value: '500+', label: 'Tập Podcast & ca khúc phát hành từ SonicRoom' },
     ],
     steps: [
-      { num: '01', title: 'Đặt lịch & Chọn gói ca thu', desc: 'Giữ khung giờ phòng thu trực tuyến trên ONE HUB.' },
+      { num: '01', title: 'Đặt lịch & Chọn gói ca thu', desc: 'Giữ khung giờ phòng thu trực tuyến trên Toàn Mỹ Group.' },
       { num: '02', title: 'Gửi beat / Kịch bản trước', desc: 'Kỹ thuật viên chuẩn bị bối cảnh, ánh sáng và tone nhạc sẵn.' },
       { num: '03', title: 'Check âm & Bấm máy đúng giờ', desc: 'Không mất thời gian chờ đợi lắp đặt thiết bị.' },
       { num: '04', title: 'Thu âm / Ghi hình cùng ekip', desc: 'Hỗ trợ chỉnh đài từ, nhịp phách và biểu cảm tự nhiên.' },
@@ -379,7 +379,7 @@ export const VERTICAL_SHOWCASES = {
         eyebrow: 'Sân khấu mộc mạc · Ban nhạc trình diễn trực tiếp 20:00 – 22:30',
         title: 'Thưởng thức âm nhạc sống trọn vẹn trong không gian ấm cúng',
         desc: 'Đặt bàn trước để giữ vị trí đẹp hướng thẳng sân khấu, thả lỏng sau ngày làm việc cùng những bản tình ca acoustic và cocktail thủ công.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1000&q=80',
         ctaText: 'Đặt bàn đêm nhạc tối nay',
       },
@@ -390,7 +390,7 @@ export const VERTICAL_SHOWCASES = {
         eyebrow: 'Tối Thứ 6 & Thứ 7 · Khách mời ca sĩ & ban nhạc Indie',
         title: 'Đêm diễn thân mật kết nối nghệ sĩ và khán giả ở khoảng cách gần',
         desc: 'Số lượng ghế giới hạn chỉ 60 khách mỗi đêm để đảm bảo chất lượng âm thanh trung thực và trải nghiệm giao lưu gần gũi nhất.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1000&q=80',
         ctaText: 'Giữ vé cuối tuần ngay',
       },
@@ -401,7 +401,7 @@ export const VERTICAL_SHOWCASES = {
         eyebrow: 'Phục vụ nhóm 10–40 khách · Hỗ trợ ban nhạc & trang trí',
         title: 'Tổ chức đêm tiệc âm nhạc riêng tư cho doanh nghiệp & bạn bè',
         desc: 'Trọn gói không gian, hệ thống âm thanh sân khấu, ban nhạc đệm đàn trực tiếp và thực đơn finger food theo yêu cầu.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1000&q=80',
         ctaText: 'Đặt lịch tư vấn sự kiện',
       },
@@ -512,7 +512,7 @@ export const VERTICAL_SHOWCASES = {
         avatarClass: 'bg-amber-600/10 text-amber-800',
         name: 'Ngọc Hân · Phú Nhuận',
         treatment: 'Đêm nhạc Acoustic',
-        content: 'Band hát live cực tình cảm, đặt bàn trước trên ONE HUB đến có sẵn bàn gần sân khấu rất chỉn chu.',
+        content: 'Band hát live cực tình cảm, đặt bàn trước trên Toàn Mỹ Group đến có sẵn bàn gần sân khấu rất chỉn chu.',
       },
       {
         initials: 'QT',
@@ -554,7 +554,7 @@ export const VERTICAL_SHOWCASES = {
         eyebrow: 'Đào tạo thực chiến 1 ngày · Cầm tay chỉ việc cùng Founder',
         title: 'Xây dựng hệ thống bán hàng & mạng lưới CTV tự động tăng trưởng',
         desc: 'Nắm trọn quy trình thiết kế chính sách hoa hồng, triển khai mã QR giới thiệu và vận hành CRM khép kín giúp nhân đôi doanh thu bền vững.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: 'https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1000&q=80',
         ctaText: 'Đăng ký suất Workshop ngay',
       },
@@ -563,9 +563,9 @@ export const VERTICAL_SHOWCASES = {
         tabLabel: 'Kết nối B2B',
         serviceName: 'Phiên Kết Nối Doanh Nghiệp B2B (Business Matching)',
         eyebrow: 'Tổ chức sáng Thứ 5 hàng tuần · 40+ Chủ doanh nghiệp tham dự',
-        title: 'Mở rộng đối tác phân phối chéo trong cộng đồng ONE HUB',
+        title: 'Mở rộng đối tác phân phối chéo trong cộng đồng Toàn Mỹ Group',
         desc: 'Gặp gỡ trực tiếp các chủ cơ sở Nha khoa, Sức khoẻ, F&B, Studio và dịch vụ cao cấp để chia sẻ tệp khách hàng và ký kết hợp tác thực tế.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=1000&q=80',
         ctaText: 'Giữ ghế Business Matching',
       },
@@ -576,7 +576,7 @@ export const VERTICAL_SHOWCASES = {
         eyebrow: 'Thiết kế riêng theo bài toán thực tế của từng doanh nghiệp',
         title: 'Chuẩn hoá kịch bản tư vấn & nâng tỷ lệ chốt lịch hẹn lên 2X',
         desc: 'Chuyên gia trực tiếp đánh giá phễu khách hàng, đào tạo đội ngũ lễ tân – tư vấn viên và thiết lập bộ chỉ số KPI minh bạch.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?auto=format&fit=crop&w=1000&q=80',
         ctaText: 'Đặt lịch khảo sát doanh nghiệp',
       },
@@ -628,7 +628,7 @@ export const VERTICAL_SHOWCASES = {
       {
         id: 'bt-5',
         category: 'networking',
-        title: 'Thẻ Thành Viên Cộng Đồng Founder ONE HUB (Quý)',
+        title: 'Thẻ Thành Viên Cộng Đồng Founder Toàn Mỹ Group (Quý)',
         price: 'Miễn phí (0đ)',
         meta: 'Tham dự miễn phí toàn bộ phiên B2B & ưu đãi workshop',
         image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
@@ -679,7 +679,7 @@ export const VERTICAL_SHOWCASES = {
       { num: '03', title: 'Check-in & Nhận tài liệu', desc: 'Nhận trọn bộ workbook, biểu mẫu SOP và thẻ tên kết nối.' },
       { num: '04', title: 'Thực hành trên Case thật', desc: 'Giải trực tiếp bài toán doanh thu, đội ngũ ngay tại hội trường.' },
       { num: '05', title: 'Phiên kết nối B2B mở rộng', desc: 'Giới thiệu sản phẩm/dịch vụ và bắt tay hợp tác cùng đối tác.' },
-      { num: '06', title: 'Đồng hành trong cộng đồng', desc: 'Tham gia nhóm Founder ONE HUB để chia sẻ nguồn lực dài hạn.' },
+      { num: '06', title: 'Đồng hành trong cộng đồng', desc: 'Tham gia nhóm Founder Toàn Mỹ Group để chia sẻ nguồn lực dài hạn.' },
     ],
     testimonials: [
       {
@@ -713,7 +713,7 @@ export function buildVerticalShowcase(category, businesses = []) {
   }
 
   const firstBiz = businesses[0];
-  const fallbackName = category?.name || 'Dịch vụ ONE HUB';
+  const fallbackName = category?.name || 'Dịch vụ Toàn Mỹ Group';
   const fallbackVi = category?.nameVi || 'Hệ sinh thái dịch vụ chuyên nghiệp';
   const cover = category?.coverImageUrl || '/hhdental/hero-implant.webp';
 
@@ -730,7 +730,7 @@ export function buildVerticalShowcase(category, businesses = []) {
 
   return {
     slug: category?.slug || 'custom',
-    brandName: firstBiz?.name || `ONE HUB ${fallbackName}`,
+    brandName: firstBiz?.name || `Toàn Mỹ Group ${fallbackName}`,
     brandSubtitle: `${fallbackVi} · TP. Hồ Chí Minh`,
     phone: firstBiz?.phone || '0938 033 032',
     phoneHref: `tel:${(firstBiz?.phone || '0938033032').replace(/\s+/g, '')}`,
@@ -738,7 +738,7 @@ export function buildVerticalShowcase(category, businesses = []) {
     address: firstBiz?.address || 'Chung cư Kingdom, Quận 10, TP. Hồ Chí Minh',
     shortAddress: firstBiz?.address || 'Quận 10, TP.HCM',
     hours: 'T2 – CN: 08:30 – 20:00',
-    credential: 'Đối tác xác thực hệ sinh thái ONE HUB',
+    credential: 'Đối tác xác thực hệ sinh thái Toàn Mỹ Group',
     heroBg: 'bg-zinc-950',
     heroBorder: 'border-zinc-800',
     heroCardBg: 'bg-zinc-900',
@@ -748,23 +748,23 @@ export function buildVerticalShowcase(category, businesses = []) {
         id: 'main',
         tabLabel: fallbackName,
         serviceName: mappedServices[0]?.title || fallbackName,
-        eyebrow: `ONE HUB · ${fallbackName.toUpperCase()}`,
+        eyebrow: `TOÀN MỸ GROUP · ${fallbackName.toUpperCase()}`,
         title: `${fallbackName} – ${fallbackVi}`,
-        desc: category?.shortDescription || 'Trải nghiệm dịch vụ chất lượng cao được tuyển chọn và đặt lịch tức thì trên nền tảng ONE HUB.',
-        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên ONE HUB',
+        desc: category?.shortDescription || 'Trải nghiệm dịch vụ chất lượng cao được tuyển chọn và đặt lịch tức thì trên nền tảng Toàn Mỹ Group.',
+        priceNote: 'Miễn phí trải nghiệm (0đ) · Đặt lịch giữ chỗ trước trên Toàn Mỹ Group',
         img: cover,
         ctaText: `Đặt lịch ${fallbackName} ngay`,
       },
     ],
     trustBadges: [
-      'Đối tác xác thực pháp lý trên ONE HUB',
+      'Đối tác xác thực pháp lý trên Toàn Mỹ Group',
       'Bảng giá công khai, không phụ phí ẩn',
       'Tích điểm & áp dụng mã ưu đãi CTV',
     ],
     serviceCategories: [{ id: 'all', name: 'Tất cả dịch vụ' }],
     services: mappedServices,
     facilitiesTitle: `Tiêu chuẩn chất lượng chuyên mục ${fallbackName}`,
-    facilitiesDesc: 'Mọi đối tác hoạt động trong chuyên mục đều được kiểm duyệt quy trình và đánh giá minh bạch bởi cộng đồng ONE HUB.',
+    facilitiesDesc: 'Mọi đối tác hoạt động trong chuyên mục đều được kiểm duyệt quy trình và đánh giá minh bạch bởi cộng đồng Toàn Mỹ Group.',
     facilities: [
       {
         id: 'dyn-1',
@@ -783,7 +783,7 @@ export function buildVerticalShowcase(category, businesses = []) {
       {
         id: 'dyn-3',
         subtitle: 'Kết nối cộng đồng',
-        title: 'Tích hợp hệ sinh thái CTV ONE HUB',
+        title: 'Tích hợp hệ sinh thái CTV Toàn Mỹ Group',
         desc: 'Bảo toàn mã giới thiệu và quyền lợi ưu đãi xuyên suốt hành trình sử dụng dịch vụ.',
         image: cover,
       },
@@ -800,7 +800,7 @@ export function buildVerticalShowcase(category, businesses = []) {
       { num: '03', title: 'Nhập mã ưu đãi (nếu có)', desc: 'Tự động ghi nhận quyền lợi từ đối tác & CTV.' },
       { num: '04', title: 'Nhận mã QR Check-in', desc: 'Lưu phiếu hẹn điện tử ngay trên màn hình.' },
       { num: '05', title: 'Trải nghiệm tại cơ sở', desc: 'Được ưu tiên tiếp đón đúng khung giờ đã đặt.' },
-      { num: '06', title: 'Đánh giá & Chia sẻ', desc: 'Gửi phản hồi thực tế cho cộng đồng ONE HUB.' },
+      { num: '06', title: 'Đánh giá & Chia sẻ', desc: 'Gửi phản hồi thực tế cho cộng đồng Toàn Mỹ Group.' },
     ],
     testimonials: [],
   };

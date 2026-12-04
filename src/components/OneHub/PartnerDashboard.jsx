@@ -97,7 +97,7 @@ export default function PartnerDashboard({ onNavigate }) {
       const actingOwner = user || {
         id: `usr-owner-${Date.now().toString(36)}`,
         fullName: `Chủ cơ sở ${regForm.name}`,
-        email: 'owner@onehub.vn',
+        email: 'owner@toanmygroup.vn',
         role: 'business_owner',
       };
       if (!user) switchDemoAccount(actingOwner);
@@ -120,7 +120,7 @@ export default function PartnerDashboard({ onNavigate }) {
         initialServicePrice: '500000',
         defaultCommissionRate: '15',
       });
-      flash(`Đã khởi tạo doanh nghiệp "${created.name}" trên ONE HUB!`);
+      flash(`Đã khởi tạo doanh nghiệp "${created.name}" trên Toàn Mỹ Group!`);
     } catch (err) {
       flash(err.message, true);
     }
@@ -133,7 +133,7 @@ export default function PartnerDashboard({ onNavigate }) {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              ONE HUB Business Portal · Multi-Tenant Workspace
+              Toàn Mỹ Group Business Portal · Multi-Tenant Workspace
             </span>
             <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
               Cổng Quản Trị Doanh Nghiệp &amp; Đối Tác Dịch Vụ
@@ -229,7 +229,7 @@ export default function PartnerDashboard({ onNavigate }) {
           <section className="max-w-3xl rounded-3xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-6 sm:p-8 space-y-6">
             <div>
               <h2 className="text-xl font-bold text-white">
-                Đăng ký Doanh nghiệp lên hệ sinh thái ONE HUB
+                Đăng ký Doanh nghiệp lên hệ sinh thái Toàn Mỹ Group
               </h2>
               <p className="mt-1 text-sm text-slate-300">
                 Một doanh nghiệp có thể hoạt động đồng thời ở một hoặc nhiều danh mục dịch vụ (ví dụ: Studio kết hợp Live Music).
@@ -350,7 +350,7 @@ export default function PartnerDashboard({ onNavigate }) {
                   type="submit"
                   className="inline-flex min-h-11 items-center justify-center rounded-xl bg-white text-slate-950 px-6 py-2.5 text-sm font-semibold  hover:bg-slate-200 outline-none"
                 >
-                  Khởi tạo Doanh nghiệp trên ONE HUB
+                  Khởi tạo Doanh nghiệp trên Toàn Mỹ Group
                 </button>
                 {workspace && (
                   <button
@@ -405,7 +405,7 @@ export default function PartnerDashboard({ onNavigate }) {
               <div className="space-y-6">
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-5">
-                    <span className="text-xs text-slate-400">Tổng lịch hẹn ONE HUB</span>
+                    <span className="text-xs text-slate-400">Tổng lịch hẹn Toàn Mỹ Group</span>
                     <span className="mt-1 block text-2xl font-bold text-white tabular-nums">
                       {workspace.analytics.totalBookings}
                     </span>
@@ -469,7 +469,7 @@ export default function PartnerDashboard({ onNavigate }) {
 
                 {workspace.bookings.length === 0 ? (
                   <div className="p-10 text-center text-sm text-slate-400">
-                    Chưa có lịch hẹn nào cho cơ sở này trên ONE HUB.
+                    Chưa có lịch hẹn nào cho cơ sở này trên Toàn Mỹ Group.
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
@@ -858,7 +858,7 @@ export default function PartnerDashboard({ onNavigate }) {
                   </h3>
                   {workspace.customers.length === 0 ? (
                     <p className="text-xs text-slate-400">
-                      Dữ liệu khách hàng được cô lập nghiêm ngặt theo từng cơ sở. Hiện chưa có khách đặt lịch trực tiếp trên ONE HUB cho đơn vị này.
+                      Dữ liệu khách hàng được cô lập nghiêm ngặt theo từng cơ sở. Hiện chưa có khách đặt lịch trực tiếp trên Toàn Mỹ Group cho đơn vị này.
                     </p>
                   ) : (
                     <ul className="space-y-2 text-sm">

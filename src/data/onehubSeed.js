@@ -1,5 +1,5 @@
 /**
- * ONE HUB Initial Ecosystem Seed Data
+ * Toàn Mỹ Group Initial Ecosystem Seed Data
  * Configurable service categories, multi-category businesses, services, locations,
  * commission rules, and verified reviews.
  */
@@ -133,7 +133,7 @@ export const INITIAL_BUSINESSES = [
     categoryIds: ['cat-weight-control'],
     phone: '090 882 1450',
     email: 'hello@balancelab.vn',
-    websiteUrl: 'https://onehub.vn/balancelab',
+    websiteUrl: 'https://toanmygroup.vn/balancelab',
     city: 'TP. Hồ Chí Minh',
     district: 'Quận 3',
     address: '84 Trương Định, Phường 9, Quận 3, TP. Hồ Chí Minh',
@@ -159,7 +159,7 @@ export const INITIAL_BUSINESSES = [
     categoryIds: ['cat-studio', 'cat-live-music'], // Multi-category business!
     phone: '091 450 9920',
     email: 'booking@sonicroom.vn',
-    websiteUrl: 'https://onehub.vn/sonicroom',
+    websiteUrl: 'https://toanmygroup.vn/sonicroom',
     city: 'TP. Hồ Chí Minh',
     district: 'Quận 1',
     address: '42 Nguyễn Thị Minh Khai, Quận 1, TP. Hồ Chí Minh',
@@ -185,7 +185,7 @@ export const INITIAL_BUSINESSES = [
     categoryIds: ['cat-live-music'],
     phone: '098 712 6688',
     email: 'reserve@velvetacoustic.vn',
-    websiteUrl: 'https://onehub.vn/velvet',
+    websiteUrl: 'https://toanmygroup.vn/velvet',
     city: 'TP. Hồ Chí Minh',
     district: 'Phú Nhuận',
     address: '19 Hoa Mai, Phường 2, Phú Nhuận, TP. Hồ Chí Minh',
@@ -211,7 +211,7 @@ export const INITIAL_BUSINESSES = [
     categoryIds: ['cat-business-training'],
     phone: '094 330 8899',
     email: 'academy@apexhub.vn',
-    websiteUrl: 'https://onehub.vn/apex',
+    websiteUrl: 'https://toanmygroup.vn/apex',
     city: 'TP. Hồ Chí Minh',
     district: 'Bình Thạnh',
     address: '168 Điện Biên Phủ, Quận Bình Thạnh, TP. Hồ Chí Minh',
@@ -333,7 +333,7 @@ export const INITIAL_SERVICES = [
     imageUrl: '/hhdental/service-nieng-rang.webp',
     active: true,
   },
-  // Weight Control (Miễn phí trải nghiệm trên ONE HUB)
+  // Weight Control (Miễn phí trải nghiệm trên Toàn Mỹ Group)
   {
     id: 'srv-wl-inbody',
     code: 'WC1',
@@ -358,7 +358,7 @@ export const INITIAL_SERVICES = [
     durationMinutes: 60,
     active: true,
   },
-  // Studio (Miễn phí trải nghiệm trên ONE HUB)
+  // Studio (Miễn phí trải nghiệm trên Toàn Mỹ Group)
   {
     id: 'srv-st-vocal',
     code: 'ST1',
@@ -383,14 +383,14 @@ export const INITIAL_SERVICES = [
     durationMinutes: 120,
     active: true,
   },
-  // Live Music (Miễn phí trải nghiệm trên ONE HUB)
+  // Live Music (Miễn phí trải nghiệm trên Toàn Mỹ Group)
   {
     id: 'srv-lm-acoustic',
     code: 'LM1',
     businessId: 'biz-velvet-lounge',
     categoryId: 'cat-live-music',
     name: 'Đặt Bàn Đêm Nhạc Acoustic (Kèm Đồ Uống)',
-    description: 'Giữ bàn vị trí đẹp hướng sân khấu đêm nhạc acoustic từ 20:00, trải nghiệm cộng đồng ONE HUB.',
+    description: 'Giữ bàn vị trí đẹp hướng sân khấu đêm nhạc acoustic từ 20:00, trải nghiệm cộng đồng Toàn Mỹ Group.',
     defaultPrice: 0,
     priceUnit: 'khách',
     durationMinutes: 150,
@@ -408,7 +408,7 @@ export const INITIAL_SERVICES = [
     durationMinutes: 120,
     active: true,
   },
-  // Business Training (Miễn phí trải nghiệm trên ONE HUB)
+  // Business Training (Miễn phí trải nghiệm trên Toàn Mỹ Group)
   {
     id: 'srv-bt-workshop',
     code: 'BT1',
@@ -427,7 +427,7 @@ export const INITIAL_SERVICES = [
     businessId: 'biz-apex-academy',
     categoryId: 'cat-business-training',
     name: 'Phiên Kết Nối Doanh Nghiệp B2B (Business Matching)',
-    description: 'Gặp gỡ trực tiếp hơn 40 chủ doanh nghiệp trong hệ sinh thái ONE HUB, mở rộng đối tác chéo.',
+    description: 'Gặp gỡ trực tiếp hơn 40 chủ doanh nghiệp trong hệ sinh thái Toàn Mỹ Group, mở rộng đối tác chéo.',
     defaultPrice: 0,
     priceUnit: 'vé tham dự',
     durationMinutes: 180,
@@ -529,7 +529,7 @@ export const INITIAL_REVIEWS = [
     reviewerName: 'Chị Mai Lan',
     serviceName: 'Bọc Răng Sứ Thẩm Mỹ Cao Cấp',
     rating: 5,
-    comment: 'Đặt lịch qua ONE HUB tới nơi được chụp CT 3D miễn phí ngay, bác sĩ tư vấn giữ tủy tối đa rất tận tâm.',
+    comment: 'Đặt lịch qua Toàn Mỹ Group tới nơi được chụp CT 3D miễn phí ngay, bác sĩ tư vấn giữ tủy tối đa rất tận tâm.',
     createdAt: '2026-11-18T09:30:00Z',
   },
   {
@@ -565,7 +565,7 @@ export const INITIAL_REVIEWS = [
     reviewerName: 'Ngọc Hân',
     serviceName: 'Đặt Bàn Đêm Nhạc Acoustic (Kèm Đồ Uống)',
     rating: 5,
-    comment: 'Band hát live cực tình cảm, đặt bàn trước trên ONE HUB đến có sẵn bàn gần sân khấu rất tiện.',
+    comment: 'Band hát live cực tình cảm, đặt bàn trước trên Toàn Mỹ Group đến có sẵn bàn gần sân khấu rất tiện.',
     createdAt: '2026-11-25T21:10:00Z',
   },
   {
