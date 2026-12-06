@@ -8,6 +8,8 @@ import CategoryVerticalPage from './components/OneHub/CategoryVerticalPage.jsx';
 import BusinessProfilePage from './components/OneHub/BusinessProfilePage.jsx';
 import AccountPage from './components/OneHub/AccountPage.jsx';
 import AdminDashboard from './components/OneHub/AdminDashboard.jsx';
+import PartnerDashboard from './components/OneHub/PartnerDashboard.jsx';
+import CollaboratorDashboard from './components/OneHub/CollaboratorDashboard.jsx';
 import BlogPage from './components/OneHub/BlogPage.jsx';
 import LiveSupportWidget from './components/OneHub/shared/LiveSupportWidget.jsx';
 
@@ -66,7 +68,15 @@ function parseLocationToRoute() {
   if (pathname.includes('/kham-pha') || pathname.includes('/explore')) {
     return { route: 'explore', slug: '', category, ref, service, serviceId };
   }
-  if (pathname.includes('/tai-khoan') || pathname.includes('/login') || pathname.includes('/profile')) {
+  if (
+    pathname.includes('/tai-khoan') ||
+    pathname.includes('/login') ||
+    pathname.includes('/register') ||
+    pathname.includes('/profile') ||
+    hash.includes('access_token=') ||
+    hash.includes('type=recovery') ||
+    hash.includes('error_description=')
+  ) {
     return { route: 'account', slug: '', category, ref, service, serviceId };
   }
   if (pathname.startsWith('/blog/')) {
@@ -78,6 +88,12 @@ function parseLocationToRoute() {
   }
   if (pathname.includes('/quan-tri') || pathname.includes('/admin')) {
     return { route: 'admin', slug: '', category, ref, service, serviceId };
+  }
+  if (pathname.includes('/doi-tac') || pathname.includes('/partner-portal')) {
+    return { route: 'partner-portal', slug: '', category, ref, service, serviceId };
+  }
+  if (pathname.includes('/cong-tac-vien') || pathname.includes('/collaborator')) {
+    return { route: 'collaborator', slug: '', category, ref, service, serviceId };
   }
 
   return { route: 'home', slug: '', category: 'all', ref, service, serviceId };
@@ -162,6 +178,10 @@ function OneHubRouterShell() {
         path = '/blog';
       } else if (resolvedRoute === 'admin') {
         path = '/quan-tri';
+      } else if (resolvedRoute === 'partner-portal') {
+        path = '/doi-tac';
+      } else if (resolvedRoute === 'collaborator') {
+        path = '/cong-tac-vien';
       } else {
         path = qs.toString() ? `/?${qs.toString()}` : '/';
       }
@@ -322,6 +342,8 @@ function OneHubRouterShell() {
         )}
         {navState.route === 'account' && <AccountPage onNavigate={navigateTo} />}
         {navState.route === 'admin' && <AdminDashboard onNavigate={navigateTo} />}
+        {navState.route === 'partner-portal' && <PartnerDashboard onNavigate={navigateTo} />}
+        {navState.route === 'collaborator' && <CollaboratorDashboard onNavigate={navigateTo} />}
         {(navState.route === 'blog' || navState.route === 'blog-post') && (
           <BlogPage
             postSlug={navState.route === 'blog-post' ? navState.slug : ''}

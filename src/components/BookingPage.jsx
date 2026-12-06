@@ -15,10 +15,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Loader2,
-  ExternalLink
+  ExternalLink,
+  Gift,
 } from 'lucide-react';
 import { verifyPartner } from '../lib/supabase';
 import { createUnifiedBooking } from '../services/onehubService';
+import { useOneHub } from '../context/OneHubContext.jsx';
 
 const BOOKING_SERVICES = [
   {
@@ -70,6 +72,22 @@ const TIME_SLOTS = [
   { value: '17:30', label: '17:30 (Ngoài giờ)' },
   { value: '18:30', label: '18:30 (Tối)' },
 ];
+
+function ClaimedVoucher500kBanner() {
+  const { activeVoucher } = useOneHub();
+  if (!activeVoucher) return null;
+  return (
+    <div className="rounded-2xl border border-[#cfb06c]/45 bg-gradient-to-r from-[#cfb06c]/20 via-[#FF5722]/15 to-teal-500/15 px-4 py-3 flex items-center gap-3 text-xs sm:text-sm text-white">
+      <div className="size-8 rounded-xl bg-[#cfb06c]/25 border border-[#cfb06c]/40 flex items-center justify-center text-[#f5d78e] shrink-0">
+        <Gift className="size-4" aria-hidden="true" />
+      </div>
+      <span>
+        Đang áp dụng <strong>Voucher giảm 500.000 đồng</strong> từ lời mời{' '}
+        <span className="font-mono text-[#f5d78e]">#{activeVoucher.inviterRef}</span> cho lịch hẹn này!
+      </span>
+    </div>
+  );
+}
 
 const WEEKDAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const MONTH_NAMES = [
@@ -628,7 +646,8 @@ export default function BookingPage({
       </div>
 
       <main className="flex-1 py-6 sm:py-10 px-4 sm:px-6">
-        <div className="max-w-[880px] mx-auto">
+        <div className="max-w-[880px] mx-auto space-y-5">
+          <ClaimedVoucher500kBanner />
           {bookingSuccess ? (
             /* ===================== TRẠNG THÁI: ĐẶT LỊCH THÀNH CÔNG ===================== */
             <div className="max-w-2xl mx-auto rounded-2xl border border-border bg-surface p-5 sm:p-8">

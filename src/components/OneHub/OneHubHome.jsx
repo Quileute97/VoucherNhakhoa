@@ -7,10 +7,14 @@ import {
   TrendingUp,
   Stethoscope,
   ShieldCheck,
+  Gift,
 } from 'lucide-react';
 import { useOneHub } from '../../context/OneHubContext.jsx';
 import CategoryGrid from './shared/CategoryGrid.jsx';
 import BusinessCard from './shared/BusinessCard.jsx';
+import HeroVoucher500kCard, {
+  Voucher500kCelebrationModal,
+} from './shared/HeroVoucher500kCard.jsx';
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -72,11 +76,14 @@ const PARTNER_PILLARS = [
 ];
 
 export default function OneHubHome({ onNavigate }) {
-  const { categories, businesses } = useOneHub();
+  const { categories, businesses, activeVoucher, claimVoucher500k } = useOneHub();
   const featuredBusinesses = businesses.filter((b) => b.isFeatured).slice(0, 6);
 
   return (
     <div className="text-slate-100">
+      {/* Hiệu ứng pháo hoa & Modal chúc mừng giảm 500.000 đồng khi quét QR hoặc mở link mời */}
+      <Voucher500kCelebrationModal onNavigate={onNavigate} />
+
       {/* B. HERO SECTION — Moody Glass Luxury Workspace đồng bộ 100% với /tao-voucher */}
       <section className="relative overflow-hidden border-b border-white/10 py-14 sm:py-20 lg:py-24">
         <div
@@ -90,8 +97,39 @@ export default function OneHubHome({ onNavigate }) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#090D14] via-[#090D14]/75 to-black/75 z-0 backdrop-blur-[6px]" />
 
         <div className="relative z-10 max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
+          {/* Active 500.000đ Voucher Ribbon when claimed */}
+          {activeVoucher && (
+            <div className="mb-8 rounded-2xl border border-[#cfb06c]/45 bg-gradient-to-r from-[#cfb06c]/20 via-[#FF5722]/15 to-teal-500/15 backdrop-blur-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm text-white">
+                <span className="size-8 rounded-xl bg-[#cfb06c]/25 border border-[#cfb06c]/40 flex items-center justify-center text-[#f5d78e] shrink-0">
+                  <Gift className="size-4" aria-hidden="true" />
+                </span>
+                <span>
+                  Đã kích hoạt <strong>Voucher giảm 500.000 đồng</strong> (Mã lời mời:{' '}
+                  <span className="font-mono text-[#f5d78e]">#{activeVoucher.inviterRef}</span>) cho tài khoản đặt lịch của bạn!
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => claimVoucher500k(activeVoucher.inviterRef)}
+                  className="h-8 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 px-3 text-xs font-semibold text-white transition-colors"
+                >
+                  Xem hiệu ứng
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('booking', { ref: activeVoucher.inviterRef })}
+                  className="h-8 rounded-full bg-white hover:bg-slate-200 px-3.5 text-xs font-bold text-slate-950 transition-colors"
+                >
+                  Dùng ngay →
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            <div className="lg:col-span-7 flex flex-col items-start">
+            <div className="lg:col-span-6 flex flex-col items-start">
               <span className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/15 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-teal-300 backdrop-blur-md">
                 <span className="size-1.5 rounded-full bg-[#FF5722]" aria-hidden="true" />
                 <span>TOÀN MỸ GROUP ECOSYSTEM</span>
@@ -149,59 +187,9 @@ export default function OneHubHome({ onNavigate }) {
               </div>
             </div>
 
-            {/* Right Glassmorphic 5-Vertical Bento Photo Showcase (No bottom text lines) */}
-            <div className="lg:col-span-5">
-              <div className="glass-panel-glow rounded-3xl p-3.5 sm:p-4 space-y-3">
-                {/* Hàng 1: 2 ảnh lớn (Dental Care & Weight Control) */}
-                <div className="grid grid-cols-2 gap-3">
-                  {categories.slice(0, 2).map((cat) => (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => onNavigate('category-vertical', { category: cat.slug })}
-                      className="group relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-900 border border-white/10 text-left outline-none focus:border-[#FF5722]"
-                    >
-                      <img
-                        src={cat.coverImageUrl}
-                        alt={cat.name}
-                        className="w-full h-full object-cover transition-[transform,scale] duration-300 group-hover:scale-105"
-                        onError={(e) => {
-                          e.target.src = '/hhdental/hero-implant.webp';
-                        }}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent" />
-                      <span className="absolute bottom-2.5 left-2.5 inline-flex items-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-2.5 py-1 text-xs font-semibold text-white">
-                        {cat.name}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-
-                {/* Hàng 2: 3 ảnh (Studio, Live Music & Business Training) */}
-                <div className="grid grid-cols-3 gap-3">
-                  {categories.slice(2, 5).map((cat) => (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => onNavigate('category-vertical', { category: cat.slug })}
-                      className="group relative aspect-[4/3] w-full rounded-2xl overflow-hidden bg-slate-900 border border-white/10 text-left outline-none focus:border-[#FF5722]"
-                    >
-                      <img
-                        src={cat.coverImageUrl}
-                        alt={cat.name}
-                        className="w-full h-full object-cover transition-[transform,scale] duration-300 group-hover:scale-105"
-                        onError={(e) => {
-                          e.target.src = '/hhdental/hero-implant.webp';
-                        }}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
-                      <span className="absolute bottom-2 left-2 right-2 truncate inline-flex items-center rounded-full bg-black/55 backdrop-blur-md border border-white/15 px-2 py-0.5 text-[11px] font-semibold text-white w-fit max-w-[calc(100%-1rem)]">
-                        {cat.name}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
+            {/* Right VIP 500.000đ Discount Voucher Card + Invite Link & QR */}
+            <div className="lg:col-span-6">
+              <HeroVoucher500kCard />
             </div>
           </div>
         </div>

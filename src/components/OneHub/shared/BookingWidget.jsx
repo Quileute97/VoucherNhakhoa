@@ -10,8 +10,10 @@ import {
   ChevronRight,
   Loader2,
   ShieldCheck,
+  Gift,
 } from 'lucide-react';
 import { createUnifiedBooking } from '../../../services/onehubService.js';
+import { useOneHub } from '../../../context/OneHubContext.jsx';
 import { formatVnd } from './BusinessCard.jsx';
 
 const DEFAULT_TIME_SLOTS = [
@@ -307,6 +309,7 @@ export default function BookingWidget({
   });
   const [errors, setErrors] = useState({ name: '', phone: '' });
   const [serverError, setServerError] = useState('');
+  const { activeVoucher } = useOneHub();
   const [submitting, setSubmitting] = useState(false);
   const [completedBooking, setCompletedBooking] = useState(null);
 
@@ -562,6 +565,12 @@ export default function BookingWidget({
             placeholder="Ví dụ: P102"
             className="w-full h-11 md:h-10 rounded-xl border border-white/15 bg-black/45 px-3.5 text-base md:text-sm font-mono text-white placeholder:font-sans placeholder:text-white/35 outline-none transition-colors focus:border-[#FF5722]"
           />
+          {activeVoucher && (
+            <p className="pt-1 flex items-center gap-1.5 text-xs font-semibold text-[#f5d78e]">
+              <Gift className="size-3.5 shrink-0" aria-hidden="true" />
+              <span>Đã áp dụng tự động Voucher giảm 500.000 đồng từ lời mời!</span>
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">

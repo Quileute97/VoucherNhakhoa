@@ -5,10 +5,41 @@ import {
   getBusinesses,
   syncLiveSupabaseData,
   recordAuditLog,
+  registerOrGetCollaborator,
 } from '../services/onehubService.js';
 
 const AUTH_STORAGE_KEY = 'onehub_active_user_v1';
 const REF_STORAGE_KEY = 'onehub_active_ref_code';
+const PENDING_OAUTH_ROLE_KEY = 'tmg_pending_oauth_role_v1';
+const VOUCHER_STORAGE_KEY = 'tmg_claimed_voucher_500k_v1';
+
+function localizeAuthError(rawMessage = '') {
+  const msg = String(rawMessage || '').trim();
+  const lower = msg.toLowerCase();
+  if (!msg) return 'Đã xảy ra lỗi xác thực. Vui lòng thử lại.';
+  if (lower.includes('invalid login credentials')) {
+    return 'Email hoặc mật khẩu chưa chính xác. Vui lòng kiểm tra lại.';
+  }
+  if (lower.includes('email not confirmed')) {
+    return 'Email này chưa được xác nhận. Vui lòng kiểm tra hộp thư đến (hoặc mục Spam) để kích hoạt tài khoản.';
+  }
+  if (lower.includes('user already registered') || lower.includes('already been registered')) {
+    return 'Email này đã được đăng ký tài khoản. Vui lòng chuyển sang mục Đăng nhập.';
+  }
+  if (lower.includes('password should be at least')) {
+    return 'Mật khẩu cần có tối thiểu 6 ký tự.';
+  }
+  if (lower.includes('rate limit') || lower.includes('too many requests') || lower.includes('security purposes')) {
+    return 'Bạn thao tác quá nhiều lần liên tiếp. Vui lòng đợi ít phút rồi thử lại.';
+  }
+  if (lower.includes('unable to validate email') || lower.includes('invalid email')) {
+    return 'Định dạng địa chỉ Email không hợp lệ.';
+  }
+  if (lower.includes('provider is not enabled')) {
+    return 'Phương thức đăng nhập Google hiện đang bảo trì cấu hình trên máy chủ.';
+  }
+  return msg;
+}
 
 export const DEMO_WORKSPACE_ACCOUNTS = [
   {
@@ -90,6 +121,17 @@ export function OneHubProvider({ children }) {
   const [categories, setCategories] = useState(() => getCategories());
   const [businesses, setBusinesses] = useState(() => getBusinesses());
   const [version, setVersion] = useState(0);
+  const [authRecoveryMode, setAuthRecoveryMode] = useState(false);
+  const [oauthError, setOauthError] = useState('');
+  const [activeVoucher, setActiveVoucher] = useState(() => {
+    try {
+      const raw = localStorage.getItem(VOUCHER_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [showVoucherCelebration, setShowVoucherCelebration] = useState(false);
 
   const refreshEcosystem = useCallback(() => {
     setCategories(getCategories());
@@ -108,54 +150,205 @@ export function OneHubProvider({ children }) {
     }
   }, []);
 
+  const claimVoucher500k = useCallback(
+    (inviterRef = '') => {
+      const cleanRef = (inviterRef || activeRefCode || 'TMG500K').trim().toUpperCase();
+      if (inviterRef && inviterRef.trim()) {
+        setActiveRefCode(cleanRef);
+      }
+      const voucherObj = {
+        code: 'VOUCHER-500K',
+        amount: 500000,
+        inviterRef: cleanRef,
+        claimedAt: new Date().toISOString(),
+      };
+      setActiveVoucher(voucherObj);
+      setShowVoucherCelebration(true);
+      try {
+        localStorage.setItem(VOUCHER_STORAGE_KEY, JSON.stringify(voucherObj));
+      } catch {
+        // Ignore
+      }
+      return voucherObj;
+    },
+    [activeRefCode, setActiveRefCode]
+  );
+
+  const dismissVoucherCelebration = useCallback(() => {
+    setShowVoucherCelebration(false);
+  }, []);
+
+  const hydrateSupabaseUser = useCallback(async (supaUser) => {
+    if (!supaUser) return null;
+    const meta = supaUser.user_metadata || {};
+    const appMeta = supaUser.app_metadata || {};
+
+    // Never trust user_metadata for admin roles (only allow non-privileged roles from user_metadata/pending OAuth)
+    let pendingRole = '';
+    try {
+      pendingRole = sessionStorage.getItem(PENDING_OAUTH_ROLE_KEY) || '';
+      if (pendingRole) sessionStorage.removeItem(PENDING_OAUTH_ROLE_KEY);
+    } catch {
+      // Ignore
+    }
+
+    const allowedSelfRoles = ['customer', 'collaborator', 'business_owner'];
+    let resolvedRole = allowedSelfRoles.includes(meta.role)
+      ? meta.role
+      : allowedSelfRoles.includes(pendingRole)
+        ? pendingRole
+        : 'customer';
+
+    // Check app_metadata first if server assigned an admin role
+    if (['super_admin', 'platform_admin'].includes(appMeta.role)) {
+      resolvedRole = appMeta.role;
+    }
+
+    let fullName =
+      meta.full_name ||
+      meta.name ||
+      supaUser.email?.split('@')[0] ||
+      'Thành viên Toàn Mỹ Group';
+    let phone = meta.phone || '';
+    let avatarUrl = meta.avatar_url || meta.picture || '';
+    let referralCode = meta.referral_code || undefined;
+
+    // Merge locally saved profile edits (e.g. phone added after Google login)
+    try {
+      const localOverridesRaw = localStorage.getItem(`tmg_profile_override_${supaUser.id}`);
+      if (localOverridesRaw) {
+        const over = JSON.parse(localOverridesRaw);
+        if (over.fullName) fullName = over.fullName;
+        if (over.phone) phone = over.phone;
+        if (over.referralCode) referralCode = over.referralCode;
+      }
+    } catch {
+      // Ignore
+    }
+
+    try {
+      const { data: prof } = await supabase
+        .from('profiles')
+        .select('role, platform_role, full_name, phone, avatar_url, partner_id')
+        .eq('user_id', supaUser.id)
+        .maybeSingle();
+      if (prof) {
+        if (prof.platform_role) resolvedRole = prof.platform_role;
+        else if (prof.role === 'admin') resolvedRole = 'platform_admin';
+        else if (prof.role === 'partner') resolvedRole = 'collaborator';
+        else if (prof.role === 'frontdesk') resolvedRole = 'employee';
+        if (prof.full_name) fullName = prof.full_name;
+        if (prof.phone) phone = prof.phone;
+        if (prof.avatar_url) avatarUrl = prof.avatar_url;
+      }
+    } catch {
+      // Ignore profile fetch error
+    }
+
+    if (resolvedRole === 'collaborator' && !referralCode) {
+      try {
+        const collab = await registerOrGetCollaborator({
+          fullName,
+          phone: phone || '0900000000',
+          email: supaUser.email || '',
+        });
+        referralCode = collab?.referralCode;
+      } catch {
+        // Ignore
+      }
+    }
+
+    const provider =
+      appMeta.provider ||
+      (Array.isArray(appMeta.providers) && appMeta.providers.includes('google') ? 'google' : 'email');
+
+    const unified = {
+      id: supaUser.id,
+      fullName,
+      email: supaUser.email || '',
+      phone,
+      avatarUrl,
+      authProvider: provider,
+      role: resolvedRole,
+      referralCode,
+      isSupabaseSession: true,
+    };
+    setUser(unified);
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(unified));
+    return unified;
+  }, []);
+
   // Hydrate live Supabase services & auth session on mount
   useEffect(() => {
     syncLiveSupabaseData().then(() => {
       refreshEcosystem();
     });
 
-    const { data: authSub } = supabase.auth.onAuthStateChange(async (_event, session) => {
+    // Capture OAuth error or Voucher 500k invite link from URL
+    if (typeof window !== 'undefined') {
+      const searchParams = new URLSearchParams(window.location.search);
+      const hashStr = window.location.hash?.startsWith('#') ? window.location.hash.slice(1) : '';
+      const hashParams = new URLSearchParams(hashStr);
+      const errDesc =
+        searchParams.get('error_description') || hashParams.get('error_description') || '';
+      if (errDesc) {
+        setOauthError(localizeAuthError(decodeURIComponent(errDesc.replace(/\+/g, ' '))));
+      }
+
+      const voucherParam = (
+        searchParams.get('voucher') ||
+        searchParams.get('gift') ||
+        hashParams.get('voucher') ||
+        ''
+      ).toLowerCase();
+      if (voucherParam === '500k' || voucherParam === '500000' || voucherParam === '1') {
+        const refParam = searchParams.get('ref') || hashParams.get('ref') || 'TMG500K';
+        claimVoucher500k(refParam);
+        // Clean `voucher=` param from URL after triggering celebration while keeping `ref=` intact
+        searchParams.delete('voucher');
+        searchParams.delete('gift');
+        const nextSearch = searchParams.toString();
+        const nextUrl = nextSearch
+          ? `${window.location.pathname}?${nextSearch}`
+          : window.location.pathname;
+        window.history.replaceState({}, document.title, nextUrl);
+      }
+    }
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (data?.session?.user) {
+        hydrateSupabaseUser(data.session.user);
+      }
+    });
+
+    const { data: authSub } = supabase.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setAuthRecoveryMode(true);
+      }
       if (session?.user) {
-        const supaUser = session.user;
-        let resolvedRole = supaUser.user_metadata?.role || 'customer';
-        let fullName = supaUser.user_metadata?.full_name || supaUser.email?.split('@')[0] || 'Thành viên Toàn Mỹ Group';
-
-        try {
-          const { data: prof } = await supabase
-            .from('profiles')
-            .select('role, platform_role, full_name, partner_id')
-            .eq('user_id', supaUser.id)
-            .maybeSingle();
-          if (prof) {
-            if (prof.platform_role) resolvedRole = prof.platform_role;
-            else if (prof.role === 'partner') resolvedRole = 'collaborator';
-            else if (prof.role === 'frontdesk') resolvedRole = 'employee';
-            if (prof.full_name) fullName = prof.full_name;
-          }
-        } catch {
-          // Ignore profile fetch error
+        await hydrateSupabaseUser(session.user);
+        // Clean sensitive OAuth hash tokens from browser URL bar once session is established
+        if (
+          typeof window !== 'undefined' &&
+          window.location.hash &&
+          window.location.hash.includes('access_token=')
+        ) {
+          window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
         }
-
-        const unified = {
-          id: supaUser.id,
-          fullName,
-          email: supaUser.email || '',
-          phone: supaUser.user_metadata?.phone || '',
-          role: resolvedRole,
-          isSupabaseSession: true,
-        };
-        setUser(unified);
-        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(unified));
       }
     });
 
     return () => {
       authSub?.subscription?.unsubscribe();
     };
-  }, [refreshEcosystem]);
+  }, [refreshEcosystem, hydrateSupabaseUser, claimVoucher500k]);
 
   const loginWithCredentials = async ({ email, password }) => {
     const cleanEmail = (email || '').trim().toLowerCase();
+    if (!cleanEmail || !password) {
+      return { success: false, error: 'Vui lòng nhập đầy đủ Email và Mật khẩu.' };
+    }
+
     // Attempt live Supabase Auth first
     const { data, error } = await supabase.auth.signInWithPassword({
       email: cleanEmail,
@@ -163,6 +356,7 @@ export function OneHubProvider({ children }) {
     });
 
     if (!error && data?.user) {
+      await hydrateSupabaseUser(data.user);
       await recordAuditLog({
         action: 'USER_LOGIN_SUPABASE',
         entity: 'auth',
@@ -194,51 +388,144 @@ export function OneHubProvider({ children }) {
 
     return {
       success: false,
-      error: error?.message || 'Email hoặc mật khẩu chưa chính xác.',
+      error: localizeAuthError(error?.message),
     };
   };
 
+  const loginWithGoogle = async ({ preferredRole = 'customer' } = {}) => {
+    setOauthError('');
+    try {
+      if (typeof window !== 'undefined' && preferredRole) {
+        sessionStorage.setItem(PENDING_OAUTH_ROLE_KEY, preferredRole);
+      }
+      const redirectTo =
+        typeof window !== 'undefined'
+          ? `${window.location.origin}/tai-khoan`
+          : undefined;
+
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          queryParams: {
+            prompt: 'select_account',
+          },
+        },
+      });
+
+      if (error) {
+        return { success: false, error: localizeAuthError(error.message) };
+      }
+
+      await recordAuditLog({
+        action: 'USER_OAUTH_GOOGLE_INIT',
+        entity: 'auth',
+        payload: { preferredRole },
+        actor: 'guest',
+      });
+
+      return { success: true, url: data?.url };
+    } catch (err) {
+      return {
+        success: false,
+        error: localizeAuthError(err?.message || 'Không thể khởi tạo đăng nhập Google.'),
+      };
+    }
+  };
+
   const registerUnifiedAccount = async ({ fullName, email, phone, password, role = 'customer' }) => {
-    if (!fullName?.trim() || !email?.trim() || !password || password.length < 6) {
+    const cleanName = (fullName || '').trim();
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const cleanPhone = (phone || '').trim().replace(/\s+/g, '');
+
+    if (!cleanName || !cleanEmail || !password || password.length < 6) {
       return {
         success: false,
         error: 'Vui lòng điền họ tên, email hợp lệ và mật khẩu tối thiểu 6 ký tự.',
       };
     }
 
-    const cleanEmail = email.trim().toLowerCase();
+    if (cleanPhone && !/^(0|\+84)\d{8,10}$/.test(cleanPhone)) {
+      return {
+        success: false,
+        error: 'Số điện thoại chưa đúng định dạng Việt Nam (VD: 0912345678).',
+      };
+    }
+
+    const localAccountsRaw = localStorage.getItem('onehub_registered_accounts_v1');
+    const localAccounts = localAccountsRaw ? JSON.parse(localAccountsRaw) : [];
+    if (localAccounts.some((a) => a.email.toLowerCase() === cleanEmail)) {
+      return {
+        success: false,
+        error: 'Email này đã có tài khoản trên hệ thống. Vui lòng chuyển sang tab Đăng nhập.',
+      };
+    }
+
     const safeRole = ['customer', 'collaborator', 'business_owner'].includes(role) ? role : 'customer';
+    let referralCode =
+      safeRole === 'collaborator'
+        ? `TMG-${Math.random().toString(36).slice(2, 6).toUpperCase()}`
+        : undefined;
+
+    if (safeRole === 'collaborator') {
+      try {
+        const collab = await registerOrGetCollaborator({
+          fullName: cleanName,
+          phone: cleanPhone || '0900000000',
+          email: cleanEmail,
+          referralCode,
+        });
+        if (collab?.referralCode) referralCode = collab.referralCode;
+      } catch {
+        // Ignore
+      }
+    }
 
     // Attempt non-destructive Supabase Auth signUp + local unified profile persistence
     let userId = `usr-${Date.now().toString(36)}`;
+    let emailConfirmationSent = false;
     try {
-      const { data } = await supabase.auth.signUp({
+      const redirectTo =
+        typeof window !== 'undefined' ? `${window.location.origin}/tai-khoan` : undefined;
+      const { data, error } = await supabase.auth.signUp({
         email: cleanEmail,
         password,
         options: {
+          emailRedirectTo: redirectTo,
           data: {
-            full_name: fullName.trim(),
-            phone: (phone || '').trim(),
+            full_name: cleanName,
+            phone: cleanPhone,
             role: safeRole,
+            referral_code: referralCode,
           },
         },
       });
-      if (data?.user?.id) userId = data.user.id;
+      if (error && error.message?.toLowerCase().includes('already registered')) {
+        return {
+          success: false,
+          error: localizeAuthError(error.message),
+        };
+      }
+      if (data?.user?.id) {
+        userId = data.user.id;
+        if (!data.session) {
+          emailConfirmationSent = true;
+        }
+      }
     } catch {
-      // Continue with unified account session if email confirmation is required
+      // Continue with unified account session
     }
 
     const newAccount = {
       id: userId,
-      fullName: fullName.trim(),
+      fullName: cleanName,
       email: cleanEmail,
-      phone: (phone || '').trim(),
+      phone: cleanPhone,
+      authProvider: 'email',
       role: safeRole,
-      referralCode: safeRole === 'collaborator' ? `OH-${Math.random().toString(36).slice(2, 6).toUpperCase()}` : undefined,
+      referralCode,
     };
 
-    const localAccountsRaw = localStorage.getItem('onehub_registered_accounts_v1');
-    const localAccounts = localAccountsRaw ? JSON.parse(localAccountsRaw) : [];
     const filtered = localAccounts.filter((a) => a.email.toLowerCase() !== cleanEmail);
     filtered.push({ ...newAccount, password });
     localStorage.setItem('onehub_registered_accounts_v1', JSON.stringify(filtered));
@@ -252,7 +539,106 @@ export function OneHubProvider({ children }) {
       actor: userId,
     });
 
-    return { success: true, user: newAccount };
+    return {
+      success: true,
+      user: newAccount,
+      emailConfirmationSent,
+    };
+  };
+
+  const requestPasswordReset = async (email) => {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (!cleanEmail) {
+      return { success: false, error: 'Vui lòng nhập địa chỉ Email đã đăng ký.' };
+    }
+    try {
+      const redirectTo =
+        typeof window !== 'undefined' ? `${window.location.origin}/tai-khoan` : undefined;
+      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+        redirectTo,
+      });
+      if (error) {
+        return { success: false, error: localizeAuthError(error.message) };
+      }
+      return {
+        success: true,
+        message: `Đã gửi liên kết đặt lại mật khẩu tới ${cleanEmail}. Vui lòng kiểm tra hộp thư đến (hoặc mục Spam).`,
+      };
+    } catch (err) {
+      return { success: false, error: localizeAuthError(err?.message) };
+    }
+  };
+
+  const updateNewPassword = async (newPassword) => {
+    if (!newPassword || newPassword.length < 6) {
+      return { success: false, error: 'Mật khẩu mới cần có tối thiểu 6 ký tự.' };
+    }
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) {
+        return { success: false, error: localizeAuthError(error.message) };
+      }
+      setAuthRecoveryMode(false);
+      return { success: true, message: 'Đã cập nhật mật khẩu mới thành công!' };
+    } catch (err) {
+      return { success: false, error: localizeAuthError(err?.message) };
+    }
+  };
+
+  const updateUserProfile = async ({ fullName, phone }) => {
+    if (!user) return { success: false, error: 'Bạn chưa đăng nhập.' };
+    const cleanName = (fullName || user.fullName || '').trim();
+    const cleanPhone = (phone || '').trim().replace(/\s+/g, '');
+
+    if (!cleanName) {
+      return { success: false, error: 'Họ và tên không được để trống.' };
+    }
+    if (cleanPhone && !/^(0|\+84)\d{8,10}$/.test(cleanPhone)) {
+      return {
+        success: false,
+        error: 'Số điện thoại chưa đúng định dạng Việt Nam (VD: 0912345678).',
+      };
+    }
+
+    const updatedUser = {
+      ...user,
+      fullName: cleanName,
+      phone: cleanPhone,
+    };
+
+    try {
+      localStorage.setItem(
+        `tmg_profile_override_${user.id}`,
+        JSON.stringify({
+          fullName: cleanName,
+          phone: cleanPhone,
+          referralCode: user.referralCode,
+        })
+      );
+
+      // Update local registered accounts if present
+      const localAccountsRaw = localStorage.getItem('onehub_registered_accounts_v1');
+      if (localAccountsRaw) {
+        const list = JSON.parse(localAccountsRaw).map((acc) =>
+          acc.id === user.id || acc.email === user.email
+            ? { ...acc, fullName: cleanName, phone: cleanPhone }
+            : acc
+        );
+        localStorage.setItem('onehub_registered_accounts_v1', JSON.stringify(list));
+      }
+
+      if (user.isSupabaseSession) {
+        await supabase.auth.updateUser({
+          data: { full_name: cleanName, phone: cleanPhone },
+        });
+      }
+    } catch {
+      // Non-fatal
+    }
+
+    setUser(updatedUser);
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(updatedUser));
+    return { success: true, user: updatedUser };
   };
 
   const switchDemoAccount = (account) => {
@@ -281,7 +667,19 @@ export function OneHubProvider({ children }) {
         setActiveRefCode,
         refreshEcosystem,
         loginWithCredentials,
+        loginWithGoogle,
         registerUnifiedAccount,
+        requestPasswordReset,
+        updateNewPassword,
+        updateUserProfile,
+        authRecoveryMode,
+        setAuthRecoveryMode,
+        oauthError,
+        setOauthError,
+        activeVoucher,
+        showVoucherCelebration,
+        claimVoucher500k,
+        dismissVoucherCelebration,
         switchDemoAccount,
         logout,
       }}

@@ -6,6 +6,8 @@ import {
   ChevronDown,
   Shield,
   LogOut,
+  Building2,
+  Sparkles,
 } from 'lucide-react';
 import { useOneHub } from '../../context/OneHubContext.jsx';
 import { ROLE_LABELS } from '../../data/onehubSeed.js';
@@ -138,9 +140,18 @@ export default function OneHubHeader({
                   onClick={() => setUserMenuOpen((p) => !p)}
                   className="inline-flex min-h-9 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap outline-none hover:bg-white/15 transition-colors"
                 >
-                  <span className="size-6 rounded-full bg-[#FF5722] text-white text-xs font-bold flex items-center justify-center shrink-0">
-                    {user.fullName?.charAt(0)?.toUpperCase() || 'U'}
-                  </span>
+                  {user.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.fullName}
+                      referrerPolicy="no-referrer"
+                      className="size-6 rounded-full object-cover border border-white/25 shrink-0"
+                    />
+                  ) : (
+                    <span className="size-6 rounded-full bg-[#FF5722] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                      {user.fullName?.charAt(0)?.toUpperCase() || 'U'}
+                    </span>
+                  )}
                   <span className="hidden sm:inline max-w-[130px] truncate">{user.fullName}</span>
                   <ChevronDown
                     className={`size-3.5 text-white/60 transition-[transform,rotate] duration-150 ${userMenuOpen ? 'rotate-180 text-white' : ''
@@ -175,6 +186,32 @@ export default function OneHubHeader({
                       <User className="size-4 shrink-0" aria-hidden="true" />
                       <span>Hồ sơ &amp; Lịch hẹn của tôi</span>
                     </button>
+
+                    {user.role === 'collaborator' && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        tabIndex={userMenuOpen ? 0 : -1}
+                        onClick={() => go('collaborator')}
+                        className="flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-sm text-slate-200 hover:bg-white/10 hover:text-white outline-none text-left"
+                      >
+                        <Sparkles className="size-4 shrink-0 text-teal-300" aria-hidden="true" />
+                        <span>Không gian Cộng tác viên</span>
+                      </button>
+                    )}
+
+                    {['business_owner', 'business_manager'].includes(user.role) && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        tabIndex={userMenuOpen ? 0 : -1}
+                        onClick={() => go('partner-portal')}
+                        className="flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-sm text-slate-200 hover:bg-white/10 hover:text-white outline-none text-left"
+                      >
+                        <Building2 className="size-4 shrink-0 text-amber-300" aria-hidden="true" />
+                        <span>Cổng Quản trị Doanh nghiệp</span>
+                      </button>
+                    )}
 
                     {['super_admin', 'platform_admin'].includes(user.role) && (
                       <button
