@@ -93,7 +93,7 @@ export default function Navbar({ currentRoute, onNavigate, onBookService }) {
               </span>
               <span className="text-teal-500" aria-hidden="true">·</span>
               <a
-                href="https://hh-dental-crm.drminhdat-work.workers.dev/"
+                href="https://crm-toanmygroup.cloud/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-amber-300 hover:text-white font-medium outline-none transition-colors whitespace-nowrap"

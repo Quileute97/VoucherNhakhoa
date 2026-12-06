@@ -183,7 +183,7 @@ export default function SeoBlogEditor({
       previewDesc:
         metaDesc ||
         'Nhập Meta Description (120–160 ký tự) chứa từ khóa chính để tăng tỷ lệ click (CTR) trên Google Search.',
-      previewUrl: `https://vouchernhakhoa.drminhdat-work.workers.dev/blog/${slug || 'duong-dan-bai-viet'}`,
+      previewUrl: `https://onetouch-toanmygroup.cloud/blog/${slug || 'duong-dan-bai-viet'}`,
     };
   }, [form]);
 

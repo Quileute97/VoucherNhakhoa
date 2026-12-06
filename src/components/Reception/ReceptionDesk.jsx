@@ -161,7 +161,7 @@ export default function ReceptionDesk({ onNavigateToWebsite, onNavigateToGenerat
             </button>
 
             <a
-              href="https://hh-dental-crm.drminhdat-work.workers.dev/"
+              href="https://crm-toanmygroup.cloud/"
               target="_blank"
               rel="noopener noreferrer"
               className="px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-xs"

@@ -7,6 +7,7 @@ import {
   recordAuditLog,
   registerOrGetCollaborator,
 } from '../services/onehubService.js';
+import { getAuthRedirectOrigin } from '../config/siteConfig.js';
 
 const AUTH_STORAGE_KEY = 'onehub_active_user_v1';
 const REF_STORAGE_KEY = 'onehub_active_ref_code';
@@ -398,10 +399,7 @@ export function OneHubProvider({ children }) {
       if (typeof window !== 'undefined' && preferredRole) {
         sessionStorage.setItem(PENDING_OAUTH_ROLE_KEY, preferredRole);
       }
-      const redirectTo =
-        typeof window !== 'undefined'
-          ? `${window.location.origin}/tai-khoan`
-          : undefined;
+      const redirectTo = `${getAuthRedirectOrigin()}/tai-khoan`;
 
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
@@ -485,8 +483,7 @@ export function OneHubProvider({ children }) {
     let userId = `usr-${Date.now().toString(36)}`;
     let emailConfirmationSent = false;
     try {
-      const redirectTo =
-        typeof window !== 'undefined' ? `${window.location.origin}/tai-khoan` : undefined;
+      const redirectTo = `${getAuthRedirectOrigin()}/tai-khoan`;
       const { data, error } = await supabase.auth.signUp({
         email: cleanEmail,
         password,
@@ -552,8 +549,7 @@ export function OneHubProvider({ children }) {
       return { success: false, error: 'Vui lòng nhập địa chỉ Email đã đăng ký.' };
     }
     try {
-      const redirectTo =
-        typeof window !== 'undefined' ? `${window.location.origin}/tai-khoan` : undefined;
+      const redirectTo = `${getAuthRedirectOrigin()}/tai-khoan`;
       const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
         redirectTo,
       });

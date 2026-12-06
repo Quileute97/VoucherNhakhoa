@@ -24,6 +24,7 @@ import {
   IdCard
 } from 'lucide-react';
 import { verifyPartner } from '../lib/supabase';
+import { SITE_DOMAIN, getCanonicalOrigin } from '../config/siteConfig.js';
 import HumanCard from './HumanCard';
 
 export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebsite, onNavigateToReception }) {
@@ -113,16 +114,12 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
     }
   };
 
-  // Link đặt lịch thực tế được mã hóa vào mã QR
-  // Khi chạy localhost/127.0.0.1: Tự động dùng IP mạng LAN (192.168.1.4) để điện thoại quét màn hình là mở được ngay!
-  const isLocalHost = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-  const baseBookingOrigin = isLocalHost
-    ? `http://192.168.1.4:${window.location.port || '5174'}`
-    : (typeof window !== 'undefined' ? window.location.origin : 'http://127.0.0.1:5174');
+  // Link đặt lịch thực tế được mã hóa vào mã QR (chuẩn hóa về https://onetouch-toanmygroup.cloud trên Production)
+  const baseBookingOrigin = getCanonicalOrigin();
 
   const activePartnerCode = partner?.code || partnerIdInput || 'P102';
   const actualBookingUrl = `${baseBookingOrigin}/dat-lich?ref=${activePartnerCode}`;
-  const displayShortLink = `hhdental.vn/dat-lich?ref=${activePartnerCode}`;
+  const displayShortLink = `${SITE_DOMAIN}/dat-lich?ref=${activePartnerCode}`;
 
   // Tin nhắn chia sẻ qua Zalo
   const zaloShareContent = `Nha khoa ${branchName} đang tặng ${voucherName} (${discount}) nè! Bạn bấm link này đặt lịch ủng hộ mình nha: ${actualBookingUrl}`;
@@ -298,8 +295,8 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
       {toast && (
         <div className="fixed top-20 right-6 z-50 animate-bounce duration-300">
           <div className={`px-4 py-2.5 rounded-full shadow-2xl backdrop-blur-xl border flex items-center gap-2.5 text-xs font-semibold ${toast.type === 'error'
-              ? 'bg-rose-950/90 text-rose-200 border-rose-800/50'
-              : 'bg-teal-950/90 text-teal-200 border-teal-700/50'
+            ? 'bg-rose-950/90 text-rose-200 border-rose-800/50'
+            : 'bg-teal-950/90 text-teal-200 border-teal-700/50'
             }`}>
             {toast.type === 'error' ? <AlertCircle className="w-4 h-4 text-rose-400" /> : <CheckCircle2 className="w-4 h-4 text-teal-400" />}
             <span>{toast.message}</span>
@@ -317,8 +314,8 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
             onClick={handlePrevStep}
             disabled={currentStep === 1}
             className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${currentStep === 1
-                ? 'opacity-25 cursor-not-allowed text-slate-500'
-                : 'hover:bg-white/10 text-white active:scale-95'
+              ? 'opacity-25 cursor-not-allowed text-slate-500'
+              : 'hover:bg-white/10 text-white active:scale-95'
               }`}
           >
             <ArrowLeft className="w-4 h-4" />
@@ -367,8 +364,8 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
                     setCurrentStep(s);
                   }}
                   className={`h-1.5 w-7 sm:w-10 rounded-full cursor-pointer transition-all duration-300 ${s <= currentStep
-                      ? 'bg-[#FF5722]'
-                      : 'bg-white/20'
+                    ? 'bg-[#FF5722]'
+                    : 'bg-white/20'
                     }`}
                 />
               ))}
@@ -407,8 +404,8 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
             type="button"
             onClick={() => setCodeType('qr')}
             className={`px-3 py-1 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${codeType === 'qr'
-                ? 'bg-white text-slate-950 font-bold shadow-md'
-                : 'text-white/60 hover:text-white'
+              ? 'bg-white text-slate-950 font-bold shadow-md'
+              : 'text-white/60 hover:text-white'
               }`}
           >
             <QrCode className="w-3.5 h-3.5" />
@@ -419,8 +416,8 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
             type="button"
             onClick={() => setCodeType('barcode')}
             className={`px-3 py-1 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${codeType === 'barcode'
-                ? 'bg-white text-slate-950 font-bold shadow-md'
-                : 'text-white/60 hover:text-white'
+              ? 'bg-white text-slate-950 font-bold shadow-md'
+              : 'text-white/60 hover:text-white'
               }`}
           >
             <Barcode className="w-3.5 h-3.5" />
@@ -450,8 +447,8 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
             type="button"
             onClick={() => setSelectedStyle('ivory')}
             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#F7F5F0] text-slate-950 font-black text-[11px] italic flex items-center justify-center transition-all ${selectedStyle === 'ivory'
-                ? 'ring-2 ring-[#FF5722] ring-offset-2 ring-offset-black scale-110 shadow-lg'
-                : 'opacity-80 hover:opacity-100 hover:scale-105'
+              ? 'ring-2 ring-[#FF5722] ring-offset-2 ring-offset-black scale-110 shadow-lg'
+              : 'opacity-80 hover:opacity-100 hover:scale-105'
               }`}
             title="Ivory Classic"
           >
@@ -463,8 +460,8 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
             type="button"
             onClick={() => setSelectedStyle('terracotta')}
             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#E84D2B] text-white font-black text-[11px] italic flex items-center justify-center transition-all ${selectedStyle === 'terracotta'
-                ? 'ring-2 ring-[#FF5722] ring-offset-2 ring-offset-black scale-110 shadow-lg'
-                : 'opacity-80 hover:opacity-100 hover:scale-105'
+              ? 'ring-2 ring-[#FF5722] ring-offset-2 ring-offset-black scale-110 shadow-lg'
+              : 'opacity-80 hover:opacity-100 hover:scale-105'
               }`}
             title="Terracotta Orange"
           >
@@ -476,8 +473,8 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
             type="button"
             onClick={() => setSelectedStyle('white')}
             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white text-slate-950 font-black text-[11px] italic flex items-center justify-center transition-all ${selectedStyle === 'white'
-                ? 'ring-2 ring-[#FF5722] ring-offset-2 ring-offset-black scale-110 shadow-lg'
-                : 'opacity-80 hover:opacity-100 hover:scale-105'
+              ? 'ring-2 ring-[#FF5722] ring-offset-2 ring-offset-black scale-110 shadow-lg'
+              : 'opacity-80 hover:opacity-100 hover:scale-105'
               }`}
             title="Studio White"
           >
@@ -489,8 +486,8 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
             type="button"
             onClick={() => setSelectedStyle('dark')}
             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#16181F] text-white border border-white/20 font-black text-[11px] italic flex items-center justify-center transition-all ${selectedStyle === 'dark'
-                ? 'ring-2 ring-[#FF5722] ring-offset-2 ring-offset-black scale-110 shadow-lg'
-                : 'opacity-80 hover:opacity-100 hover:scale-105'
+              ? 'ring-2 ring-[#FF5722] ring-offset-2 ring-offset-black scale-110 shadow-lg'
+              : 'opacity-80 hover:opacity-100 hover:scale-105'
               }`}
             title="Matte Obsidian"
           >
@@ -502,8 +499,8 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
             type="button"
             onClick={() => setSelectedStyle('gold')}
             className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-tr from-[#1C1813] to-[#CFB06C] text-[#F6E3B4] border border-[#CFB06C]/40 font-black text-[11px] italic flex items-center justify-center transition-all ${selectedStyle === 'gold'
-                ? 'ring-2 ring-[#FF5722] ring-offset-2 ring-offset-black scale-110 shadow-lg'
-                : 'opacity-80 hover:opacity-100 hover:scale-105'
+              ? 'ring-2 ring-[#FF5722] ring-offset-2 ring-offset-black scale-110 shadow-lg'
+              : 'opacity-80 hover:opacity-100 hover:scale-105'
               }`}
             title="Luxury Gold"
           >

@@ -1,6 +1,7 @@
 import React, { forwardRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { ShieldCheck, Sparkles, Award, QrCode } from 'lucide-react';
+import { getCanonicalOrigin } from '../config/siteConfig.js';
 
 /**
  * Thẻ VIP / Voucher Ticket Card chuyên nghiệp cho CTV Nha khoa HH Dental
@@ -13,7 +14,7 @@ export const VoucherCard = forwardRef(({ partner, theme = 'obsidian-gold', qrTar
   const partnerTitle = partner?.title || 'Cộng Tác Viên Chính Thức';
   
   // URL mã hóa vào QR Code
-  const qrUrl = qrTargetUrl || `${window.location.origin}/dat-lich?ref=${partnerCode}`;
+  const qrUrl = qrTargetUrl || `${getCanonicalOrigin()}/dat-lich?ref=${partnerCode}`;
 
   // Mã định danh vé VIP độc quyền
   const ticketSerial = `VIP-${partnerCode}-${new Date().getFullYear()}`;

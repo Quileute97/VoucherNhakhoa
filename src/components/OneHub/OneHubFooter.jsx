@@ -80,8 +80,18 @@ export default function OneHubFooter({ onNavigate }) {
                   onClick={() => onNavigate('reception')}
                   className="flex min-h-9 w-full items-center rounded-lg px-2 -mx-2 hover:bg-white/5 hover:text-white text-left outline-none transition-colors"
                 >
-                  Quầy Lễ Tân Nha khoa (CRM)
+                  Quầy Lễ Tân Nha khoa (Nội bộ)
                 </button>
+              </li>
+              <li>
+                <a
+                  href="https://crm-toanmygroup.cloud/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-h-9 w-full items-center rounded-lg px-2 -mx-2 hover:bg-white/5 hover:text-teal-300 text-left outline-none transition-colors"
+                >
+                  Hệ thống CRM (crm-toanmygroup.cloud)
+                </a>
               </li>
             </ul>
           </div>

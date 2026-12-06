@@ -14,6 +14,7 @@ import {
   Link2,
 } from 'lucide-react';
 import { useOneHub } from '../../../context/OneHubContext.jsx';
+import { getCanonicalOrigin } from '../../../config/siteConfig.js';
 import OneHubLogo from './OneHubLogo.jsx';
 
 export function Voucher500kCelebrationModal({ onNavigate }) {
@@ -192,10 +193,7 @@ export default function HeroVoucher500kCard() {
     'TMG500K'
   ).toUpperCase();
 
-  const origin =
-    typeof window !== 'undefined'
-      ? window.location.origin
-      : 'https://toanmygroup.vn';
+  const origin = getCanonicalOrigin();
 
   const inviteUrl = `${origin}/?voucher=500k&ref=${encodeURIComponent(inviteCode)}`;
 

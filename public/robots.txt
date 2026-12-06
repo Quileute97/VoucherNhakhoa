@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /le-tan
+Disallow: /quan-tri
+Disallow: /admin
+
+Sitemap: https://onetouch-toanmygroup.cloud/sitemap.xml
+Host: https://onetouch-toanmygroup.cloud

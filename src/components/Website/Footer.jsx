@@ -175,9 +175,9 @@ export default function Footer({ onNavigate }) {
                 <ChevronRight className="size-4 text-slate-400 shrink-0" aria-hidden="true" />
               </button>
 
-              {/* Hệ thống CRM HH Dental Production */}
+              {/* Hệ thống CRM Toàn Mỹ Group Production */}
               <a
-                href="https://hh-dental-crm.drminhdat-work.workers.dev/"
+                href="https://crm-toanmygroup.cloud/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full p-3 rounded-xl bg-white/[0.03] hover:bg-white/[0.12] border border-white/15 text-slate-200 flex items-center justify-between gap-3 text-xs outline-none transition-colors text-left"
@@ -188,13 +188,13 @@ export default function Footer({ onNavigate }) {
                   </div>
                   <div className="min-w-0">
                     <span className="flex items-center gap-1.5 font-semibold text-white">
-                      <span className="truncate">Hệ thống CRM HH Dental</span>
+                      <span className="truncate">Hệ thống CRM Toàn Mỹ Group</span>
                       <span className="rounded bg-teal-500/20 px-1.5 py-0.5 text-xs font-mono text-teal-200 shrink-0 leading-none">
                         LIVE
                       </span>
                     </span>
                     <span className="mt-0.5 block text-xs text-slate-400 truncate">
-                      hh-dental-crm.drminhdat-work.workers.dev
+                      crm-toanmygroup.cloud
                     </span>
                   </div>
                 </div>

@@ -3,6 +3,7 @@ import { ArrowLeft, Clock, Tag, Search, Calendar, Sparkles } from 'lucide-react'
 import { useOneHub } from '../../context/OneHubContext.jsx';
 import { getBlogPosts, getBlogPostBySlug } from '../../services/onehubService.js';
 import SimpleMarkdown from './shared/SimpleMarkdown.jsx';
+import { SITE_ORIGIN } from '../../config/siteConfig.js';
 
 export default function BlogPage({ postSlug = '', onNavigate }) {
   const { categories, version } = useOneHub();
@@ -26,6 +27,13 @@ export default function BlogPage({ postSlug = '', onNavigate }) {
       document.title = activePost.metaTitle || `${activePost.title} | Toàn Mỹ Group Blog`;
       if (metaDescEl && activePost.metaDescription) {
         metaDescEl.setAttribute('content', activePost.metaDescription);
+      }
+      const canonicalEl = document.querySelector('link[rel="canonical"]');
+      if (canonicalEl) {
+        canonicalEl.setAttribute(
+          'href',
+          activePost.canonicalUrl || `${SITE_ORIGIN}/blog/${activePost.slug}`
+        );
       }
     } else {
       document.title = 'Blog Kiến Thức & Cẩm Nang Dịch Vụ | Toàn Mỹ Group';

@@ -83,7 +83,7 @@ Chụp phim **CT Cone Beam 3D** giúp bác sĩ quan sát chính xác mật độ
     metaTitle: 'Khám tổng quát & Chụp phim CT 3D miễn phí 0đ | HH Dental Toàn Mỹ Group',
     metaDescription:
       'Đăng ký khám răng tổng quát & chụp phim CT 3D miễn phí 0đ tại Nha Khoa HH Dental Chung cư Kingdom, Quận 10. Đặt lịch nhanh 30 giây trên Toàn Mỹ Group.',
-    canonicalUrl: '',
+    canonicalUrl: 'https://onetouch-toanmygroup.cloud/blog/kham-tong-quat-chup-phim-ct-3d-mien-phi-tai-hh-dental',
     status: 'published',
     authorName: 'Ban Biên Tập Toàn Mỹ Group',
     readingMinutes: 3,
@@ -115,7 +115,7 @@ Chụp phim **CT Cone Beam 3D** giúp bác sĩ quan sát chính xác mật độ
     metaTitle: 'Toàn Mỹ Group — Hệ sinh thái đa dịch vụ Một điểm chạm tại TP.HCM',
     metaDescription:
       'Toàn Mỹ Group kết nối 5 chuyên ngành Dental Care, Weight Control, Studio, Live Music & Business Training. Đặt lịch dễ dàng chỉ trong 30 giây.',
-    canonicalUrl: '',
+    canonicalUrl: 'https://onetouch-toanmygroup.cloud/blog/toan-my-group-he-sinh-thai-da-dich-vu-mot-diem-cham',
     status: 'published',
     authorName: 'Ban Biên Tập Toàn Mỹ Group',
     readingMinutes: 2,
@@ -172,7 +172,8 @@ export function loadEcosystemState() {
         const migratedRaw = raw
           .replace(/ONE HUB/g, 'Toàn Mỹ Group')
           .replace(/@onehub\.vn/gi, '@toanmygroup.vn')
-          .replace(/https:\/\/onehub\.vn/gi, 'https://toanmygroup.vn');
+          .replace(/https:\/\/(onehub|toanmygroup)\.vn/gi, 'https://onetouch-toanmygroup.cloud')
+          .replace(/https:\/\/hh-dental-crm\.drminhdat-work\.workers\.dev\/?/gi, 'https://crm-toanmygroup.cloud/');
         const parsed = JSON.parse(migratedRaw);
         if (parsed && Array.isArray(parsed.categories) && Array.isArray(parsed.businesses)) {
           if (!Array.isArray(parsed.blogPosts)) {

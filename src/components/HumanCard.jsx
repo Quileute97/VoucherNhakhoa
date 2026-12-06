@@ -15,7 +15,7 @@ export const HumanCard = forwardRef(({
   branchName = 'HH DENTAL - PHỐ HUẾ',
   voucherName = 'VOUCHER KHÁM 0Đ',
   discount = 'GIẢM 500.000Đ DỊCH VỤ SỨ & NIỀNG RĂNG',
-  url = 'hhdental.vn/dat-lich?ref=P102',
+  url = 'onetouch-toanmygroup.cloud/dat-lich?ref=P102',
   qrValue = null,
   theme = 'ivory',
   codeType = 'qr', // 'qr' hoặc 'barcode'
@@ -26,7 +26,7 @@ export const HumanCard = forwardRef(({
   const displayBranch = (branchName || 'HH DENTAL').toUpperCase();
   const displayVoucher = (voucherName || 'VOUCHER ĐẶC BIỆT').toUpperCase();
   const displayDiscount = discount || 'GIẢM 500.000Đ';
-  const displayUrl = url || `hhdental.vn/dat-lich?ref=${cleanId}`;
+  const displayUrl = url || `onetouch-toanmygroup.cloud/dat-lich?ref=${cleanId}`;
 
   // 3D Tilt state
   const [rotateX, setRotateX] = useState(0);

@@ -762,12 +762,12 @@ export default function BookingPage({
                     Quầy Lễ Tân nội bộ
                   </button>
                   <a
-                    href="https://hh-dental-crm.drminhdat-work.workers.dev/"
+                    href="https://crm-toanmygroup.cloud/"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="min-h-8 inline-flex items-center gap-1 text-primary hover:underline outline-none font-medium whitespace-nowrap"
                   >
-                    <span>Mở HH Dental CRM</span>
+                    <span>Mở CRM Toàn Mỹ Group</span>
                     <ExternalLink className="size-3" aria-hidden="true" />
                   </a>
                 </div>

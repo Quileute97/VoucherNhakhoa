@@ -12,6 +12,7 @@ import PartnerDashboard from './components/OneHub/PartnerDashboard.jsx';
 import CollaboratorDashboard from './components/OneHub/CollaboratorDashboard.jsx';
 import BlogPage from './components/OneHub/BlogPage.jsx';
 import LiveSupportWidget from './components/OneHub/shared/LiveSupportWidget.jsx';
+import { SITE_ORIGIN, SITE_TITLE_DEFAULT } from './config/siteConfig.js';
 
 // Existing Preserved Dental Care Modules (100% Intact)
 import MainLanding from './components/Website/MainLanding.jsx';
@@ -108,6 +109,47 @@ function OneHubRouterShell() {
       setActiveRefCode(navState.ref);
     }
   }, [navState.ref, setActiveRefCode]);
+
+  // Dynamic per-route Canonical URL, Open Graph URL & <title> for onetouch-toanmygroup.cloud
+  useEffect(() => {
+    const cleanPath = window.location.pathname === '/' ? '/' : window.location.pathname.replace(/\/+$/, '');
+    const canonicalHref = `${SITE_ORIGIN}${cleanPath}`;
+
+    let canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.setAttribute('rel', 'canonical');
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.setAttribute('href', canonicalHref);
+
+    const ogUrlEl = document.querySelector('meta[property="og:url"]');
+    if (ogUrlEl) ogUrlEl.setAttribute('content', canonicalHref);
+
+    // BlogPage sets its own article-specific title; handle all other routes here
+    if (navState.route !== 'blog' && navState.route !== 'blog-post') {
+      const routeTitles = {
+        home: SITE_TITLE_DEFAULT,
+        'dental-vertical': 'Nha Khoa HH Dental · Chuyên khoa Răng Hàm Mặt | Toàn Mỹ Group',
+        explore: 'Khám phá Dịch vụ & Đối tác Xác thực | Toàn Mỹ Group',
+        booking: 'Đặt lịch hẹn Ưu tiên Trực tuyến | Toàn Mỹ Group',
+        account: 'Đăng nhập & Tài khoản Thống nhất | Toàn Mỹ Group',
+        generator: 'Tạo Thẻ QR Voucher 4K | Toàn Mỹ Group',
+        reception: 'Quầy Lễ Tân CRM | Toàn Mỹ Group',
+        admin: 'Quản trị Hệ thống | Toàn Mỹ Group',
+        'partner-portal': 'Cổng Quản trị Doanh nghiệp | Toàn Mỹ Group',
+        collaborator: 'Hệ sinh thái Cộng tác viên | Toàn Mỹ Group',
+      };
+      if (navState.route === 'category-vertical') {
+        const cat = categories.find((c) => c.slug === navState.category);
+        document.title = cat
+          ? `${cat.name} (${cat.nameVi}) | Toàn Mỹ Group`
+          : SITE_TITLE_DEFAULT;
+      } else {
+        document.title = routeTitles[navState.route] || SITE_TITLE_DEFAULT;
+      }
+    }
+  }, [navState.route, navState.category, navState.slug, categories]);
 
   useEffect(() => {
     const onPop = () => {

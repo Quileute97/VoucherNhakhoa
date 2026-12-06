@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Copy, Check, QrCode, ExternalLink } from 'lucide-react';
 import { formatVnd } from './BusinessCard.jsx';
+import { getCanonicalOrigin } from '../../../config/siteConfig.js';
 
 export default function ReferralTracker({
   referralCode = 'P102',
@@ -15,8 +16,7 @@ export default function ReferralTracker({
   );
   const [copied, setCopied] = useState(false);
 
-  const origin =
-    typeof window !== 'undefined' ? window.location.origin : 'https://toanmygroup.vn';
+  const origin = getCanonicalOrigin();
 
   const selectedBiz =
     joinedBusinesses.find((b) => b.slug === selectedBizSlug) || joinedBusinesses[0];
