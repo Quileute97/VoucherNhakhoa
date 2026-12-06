@@ -160,6 +160,7 @@ function createInitialState() {
       },
     ],
     auditLogs: [],
+    supportThreads: [],
   };
 }
 
@@ -176,6 +177,9 @@ export function loadEcosystemState() {
         if (parsed && Array.isArray(parsed.categories) && Array.isArray(parsed.businesses)) {
           if (!Array.isArray(parsed.blogPosts)) {
             parsed.blogPosts = structuredClone(INITIAL_BLOG_POSTS);
+          }
+          if (!Array.isArray(parsed.supportThreads)) {
+            parsed.supportThreads = [];
           }
           if (migratedRaw !== raw) {
             window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
@@ -1433,9 +1437,327 @@ export async function getPlatformAdminOverview(user) {
     businesses: state.businesses.map((b) => enrichBusiness(b, state)),
     services: state.services,
     blogPosts: getBlogPosts({ status: 'all' }),
+    supportThreads: getSupportThreads(),
     collaborators: state.collaborators,
     bookings: state.bookings,
     commissions: state.commissionTransactions,
     auditLogs: [...state.auditLogs, ...remoteAuditLogs].slice(0, 30),
   };
+}
+
+// =============================================================================
+// MODULE 11: CUSTOMER LIVE SUPPORT (Bottom-Corner Widget + Admin Live Inbox)
+// =============================================================================
+function buildSmartSupportReply(rawText, routeContext = '') {
+  const q = String(rawText || '').toLowerCase();
+  const phoneMatch = rawText.match(/(?:0|\+84)\s*\d[\d\s.-]{7,10}\d/);
+
+  if (phoneMatch) {
+    const cleanPhone = phoneMatch[0].replace(/[^\d+]/g, '');
+    return {
+      text: `Cảm ơn bạn! Tư vấn viên Toàn Mỹ Group đã ghi nhận số điện thoại ${cleanPhone} và sẽ gọi hỗ trợ trực tiếp trong ít phút. Nếu cần gấp, bạn có thể bấm gọi ngay Hotline 0938 033 032.`,
+      ctaLabel: 'Đặt lịch ưu tiên 0đ',
+      ctaRoute: 'booking',
+    };
+  }
+
+  if (
+    q.includes('nha khoa') ||
+    q.includes('răng') ||
+    q.includes('implant') ||
+    q.includes('niềng') ||
+    q.includes('ct 3d') ||
+    q.includes('khám')
+  ) {
+    return {
+      text: 'Tại chuyên khoa Nha Khoa HH Dental (Chung cư Kingdom, Quận 10), khách hàng đặt lịch trước được Miễn phí 100% (0đ) khám tổng quát & chụp phim CT Cone Beam 3D cùng Bác sĩ CKI. Bạn muốn giữ lịch khung giờ nào ạ?',
+      ctaLabel: 'Đặt lịch khám răng 0đ',
+      ctaRoute: 'dental-vertical',
+    };
+  }
+
+  if (q.includes('giá') || q.includes('chi phí') || q.includes('bao nhiêu') || q.includes('bảng giá')) {
+    return {
+      text: 'Toàn bộ gói dịch vụ thuộc 5 chuyên ngành của Toàn Mỹ Group đều niêm yết công khai, nhiều gói trải nghiệm đầu tiên hoàn toàn Miễn phí (0đ). Bạn có thể xem chi tiết bảng giá minh bạch ngay tại trang Khám phá.',
+      ctaLabel: 'Xem bảng giá dịch vụ',
+      ctaRoute: 'explore',
+    };
+  }
+
+  if (q.includes('địa chỉ') || q.includes('ở đâu') || q.includes('giờ mở cửa') || q.includes('làm việc')) {
+    return {
+      text: 'Trụ sở chính Toàn Mỹ Group & Nha Khoa HH Dental: Chung cư Kingdom, Quận 10, TP.HCM. Giờ làm việc: Thứ 2 – Thứ 7 (08:30 – 19:30) và Chủ Nhật (08:30 – 17:00). Hotline hỗ trợ 24/7: 0938 033 032.',
+      ctaLabel: null,
+      ctaRoute: null,
+    };
+  }
+
+  if (
+    q.includes('voucher') ||
+    q.includes('mã giới thiệu') ||
+    q.includes('ctv') ||
+    q.includes('cộng tác viên') ||
+    q.includes('hoa hồng')
+  ) {
+    return {
+      text: 'Khi đặt lịch kèm Mã giới thiệu CTV (ví dụ: P102), quyền lợi ưu đãi của bạn sẽ được áp dụng tự động. Nếu bạn muốn hợp tác làm CTV hoặc tạo thẻ QR Voucher, đội ngũ Toàn Mỹ Group sẵn sàng hỗ trợ ngay!',
+      ctaLabel: 'Tạo thẻ QR Voucher',
+      ctaRoute: 'generator',
+    };
+  }
+
+  if (q.includes('tư vấn viên') || q.includes('nhân viên') || q.includes('gặp người') || q.includes('gọi lại')) {
+    return {
+      text: 'Đã chuyển yêu cầu của bạn tới bàn trực Tư vấn viên Toàn Mỹ Group! Bạn vui lòng để lại Số điện thoại ngay trong khung chat này (hoặc gọi 0938 033 032) để chuyên viên kết nối ngay lập tức nhé.',
+      ctaLabel: null,
+      ctaRoute: null,
+    };
+  }
+
+  return {
+    text: `Cảm ơn bạn đã nhắn tin cho Toàn Mỹ Group${routeContext ? ` (${routeContext})` : ''}! Tư vấn viên trực tuyến đã nhận được tin nhắn và sẽ phản hồi ngay. Bạn có thể để lại Số điện thoại để được ưu tiên gọi tư vấn trong 3 phút nhé!`,
+    ctaLabel: 'Khám phá dịch vụ',
+    ctaRoute: 'explore',
+  };
+}
+
+export function getSupportThreads() {
+  const state = loadEcosystemState();
+  const list = Array.isArray(state.supportThreads) ? state.supportThreads : [];
+  return [...list].sort(
+    (a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0)
+  );
+}
+
+export function getOrCreateSupportThread({
+  sessionId,
+  customerName = '',
+  customerPhone = '',
+  routeContext = '',
+} = {}) {
+  const cleanSession = String(sessionId || 'guest-default').trim();
+  const state = loadEcosystemState();
+  if (!Array.isArray(state.supportThreads)) state.supportThreads = [];
+
+  let thread = state.supportThreads.find((t) => t.sessionId === cleanSession);
+  if (!thread) {
+    const now = new Date().toISOString();
+    thread = {
+      id: makeId('sup'),
+      sessionId: cleanSession,
+      customerName: customerName.trim() || 'Khách hàng trực tuyến',
+      customerPhone: customerPhone.trim() || '',
+      routeContext: routeContext || 'Trang chủ',
+      status: 'open', // 'open' | 'resolved'
+      humanAssigned: false,
+      unreadForAdmin: false,
+      unreadForCustomer: false,
+      createdAt: now,
+      updatedAt: now,
+      messages: [
+        {
+          id: makeId('msg'),
+          sender: 'agent',
+          senderName: 'CSKH Toàn Mỹ Group',
+          text: 'Xin chào! 👋 Đội ngũ Live Support Toàn Mỹ Group đang trực tuyến. Bạn cần tư vấn dịch vụ, kiểm tra bảng giá hay đặt lịch ưu tiên 0đ hôm nay ạ?',
+          createdAt: now,
+        },
+      ],
+    };
+    state.supportThreads.unshift(thread);
+    saveEcosystemState(state);
+  }
+  return thread;
+}
+
+export function sendCustomerSupportMessage({
+  sessionId,
+  text,
+  customerName = '',
+  customerPhone = '',
+  routeContext = '',
+} = {}) {
+  const rl = checkRateLimit(`live_support_${sessionId || 'anon'}`, 20, 60_000);
+  if (!rl.allowed) {
+    throw new Error(`Bạn gửi tin nhắn quá nhanh. Vui lòng đợi ${rl.retryAfterSeconds} giây.`);
+  }
+
+  const cleanText = String(text || '').trim();
+  if (!cleanText) {
+    throw new Error('Vui lòng nhập nội dung tin nhắn.');
+  }
+
+  const state = loadEcosystemState();
+  if (!Array.isArray(state.supportThreads)) state.supportThreads = [];
+
+  const cleanSession = String(sessionId || 'guest-default').trim();
+  let thread = state.supportThreads.find((t) => t.sessionId === cleanSession);
+  const now = new Date().toISOString();
+
+  if (!thread) {
+    thread = {
+      id: makeId('sup'),
+      sessionId: cleanSession,
+      customerName: customerName.trim() || 'Khách hàng trực tuyến',
+      customerPhone: customerPhone.trim() || '',
+      routeContext: routeContext || 'Trang chủ',
+      status: 'open',
+      humanAssigned: false,
+      unreadForAdmin: true,
+      unreadForCustomer: false,
+      createdAt: now,
+      updatedAt: now,
+      messages: [],
+    };
+    state.supportThreads.unshift(thread);
+  }
+
+  const extractedPhone = cleanText.match(/(?:0|\+84)\s*\d[\d\s.-]{7,10}\d/);
+  if (customerName.trim()) thread.customerName = customerName.trim();
+  if (customerPhone.trim()) {
+    thread.customerPhone = customerPhone.trim();
+  } else if (extractedPhone && !thread.customerPhone) {
+    thread.customerPhone = extractedPhone[0].replace(/[^\d+]/g, '');
+  }
+  if (routeContext) thread.routeContext = routeContext;
+
+  thread.status = 'open';
+  thread.unreadForAdmin = true;
+  thread.updatedAt = now;
+
+  thread.messages.push({
+    id: makeId('msg'),
+    sender: 'customer',
+    senderName: thread.customerName || 'Khách hàng',
+    text: cleanText,
+    createdAt: now,
+  });
+
+  // Instant smart reply when human agent hasn't taken over the thread yet
+  if (!thread.humanAssigned) {
+    const auto = buildSmartSupportReply(cleanText, routeContext);
+    thread.messages.push({
+      id: makeId('msg'),
+      sender: 'bot',
+      senderName: 'Trợ lý Toàn Mỹ Group',
+      text: auto.text,
+      ctaLabel: auto.ctaLabel || null,
+      ctaRoute: auto.ctaRoute || null,
+      createdAt: new Date(Date.now() + 250).toISOString(),
+    });
+  }
+
+  saveEcosystemState(state);
+  return thread;
+}
+
+export function updateSupportCustomerContact({
+  sessionId,
+  customerName = '',
+  customerPhone = '',
+} = {}) {
+  const cleanPhone = String(customerPhone || '').trim();
+  if (!cleanPhone) {
+    throw new Error('Vui lòng nhập số điện thoại liên hệ.');
+  }
+
+  const state = loadEcosystemState();
+  if (!Array.isArray(state.supportThreads)) state.supportThreads = [];
+  const cleanSession = String(sessionId || 'guest-default').trim();
+  let thread = state.supportThreads.find((t) => t.sessionId === cleanSession);
+  const now = new Date().toISOString();
+
+  if (!thread) {
+    getOrCreateSupportThread({ sessionId: cleanSession, customerName, customerPhone: cleanPhone });
+    return updateSupportCustomerContact({ sessionId: cleanSession, customerName, customerPhone: cleanPhone });
+  }
+
+  if (customerName.trim()) thread.customerName = customerName.trim();
+  thread.customerPhone = cleanPhone;
+  thread.unreadForAdmin = true;
+  thread.status = 'open';
+  thread.updatedAt = now;
+
+  thread.messages.push({
+    id: makeId('msg'),
+    sender: 'bot',
+    senderName: 'CSKH Toàn Mỹ Group',
+    text: `Đã lưu thông tin liên hệ: ${thread.customerName} (${thread.customerPhone}). Chuyên viên Toàn Mỹ Group sẽ kết nối hỗ trợ bạn ngay!`,
+    createdAt: now,
+  });
+
+  saveEcosystemState(state);
+  return thread;
+}
+
+export async function replySupportThread(actorUser, threadId, text) {
+  if (!actorUser || !['super_admin', 'platform_admin', 'business_owner', 'employee'].includes(actorUser.role)) {
+    throw new Error('FORBIDDEN: Bạn không có quyền phản hồi hội thoại hỗ trợ.');
+  }
+  const cleanText = String(text || '').trim();
+  if (!cleanText) {
+    throw new Error('Vui lòng nhập nội dung phản hồi.');
+  }
+
+  const state = loadEcosystemState();
+  const thread = (state.supportThreads || []).find((t) => t.id === threadId);
+  if (!thread) {
+    throw new Error('Không tìm thấy phiên hội thoại hỗ trợ.');
+  }
+
+  const now = new Date().toISOString();
+  thread.humanAssigned = true;
+  thread.status = 'open';
+  thread.unreadForAdmin = false;
+  thread.unreadForCustomer = true;
+  thread.updatedAt = now;
+
+  thread.messages.push({
+    id: makeId('msg'),
+    sender: 'agent',
+    senderName: actorUser.fullName || 'Tư vấn viên Toàn Mỹ Group',
+    text: cleanText,
+    createdAt: now,
+  });
+
+  saveEcosystemState(state);
+  await recordAuditLog({
+    action: 'SUPPORT_REPLIED',
+    entity: 'support_threads',
+    payload: { threadId, customerPhone: thread.customerPhone },
+    actor: actorUser.id,
+  });
+  return thread;
+}
+
+export function markSupportThreadRead({ sessionId = '', threadId = '', viewer = 'customer' } = {}) {
+  const state = loadEcosystemState();
+  const list = state.supportThreads || [];
+  const thread = threadId
+    ? list.find((t) => t.id === threadId)
+    : list.find((t) => t.sessionId === sessionId);
+  if (!thread) return null;
+
+  if (viewer === 'admin') {
+    thread.unreadForAdmin = false;
+  } else {
+    thread.unreadForCustomer = false;
+  }
+  saveEcosystemState(state);
+  return thread;
+}
+
+export async function resolveSupportThread(actorUser, threadId) {
+  if (!actorUser || !['super_admin', 'platform_admin'].includes(actorUser.role)) {
+    throw new Error('FORBIDDEN: Chỉ quản trị viên mới có quyền đóng phiên hỗ trợ.');
+  }
+  const state = loadEcosystemState();
+  const thread = (state.supportThreads || []).find((t) => t.id === threadId);
+  if (!thread) throw new Error('Không tìm thấy phiên hỗ trợ.');
+
+  thread.status = thread.status === 'resolved' ? 'open' : 'resolved';
+  thread.unreadForAdmin = false;
+  thread.updatedAt = new Date().toISOString();
+  saveEcosystemState(state);
+  return thread;
 }

@@ -19,6 +19,10 @@ import {
   getCollaboratorDashboardData,
   getCustomerBookings,
   checkRateLimit,
+  getOrCreateSupportThread,
+  sendCustomerSupportMessage,
+  replySupportThread,
+  getSupportThreads,
 } from '../src/services/onehubService.js';
 
 async function runOneHubSuite() {
@@ -222,6 +226,32 @@ async function runOneHubSuite() {
   }
   assert.equal(blocked, true, 'Burst exceeding threshold must be rate-limited');
   console.log('   ✅ Passed: Security rate limiter active.\n');
+
+  // 8. Customer Live Support & Admin Live Reply Flow
+  console.log('8. Testing Customer Live Support Widget & Admin Reply Flow...');
+  const initSup = getOrCreateSupportThread({ sessionId: 'sess-test-01', routeContext: 'Trang chủ' });
+  assert.equal(initSup.messages.length, 1, 'Initial welcome message created');
+
+  const afterCust = sendCustomerSupportMessage({
+    sessionId: 'sess-test-01',
+    text: 'Cho mình hỏi khám răng CT 3D 0đ, số mình là 0909888777',
+    customerName: 'Chị Lan',
+    routeContext: 'Nha khoa HH Dental',
+  });
+  assert.equal(afterCust.customerPhone, '0909888777', 'Auto-extracted customer phone number');
+  assert.equal(afterCust.unreadForAdmin, true);
+  assert.equal(afterCust.messages.length, 3, 'Includes welcome + customer message + smart reply');
+
+  const adminActor = { id: 'admin-1', fullName: 'CSKH Toàn Mỹ Group', role: 'platform_admin' };
+  const afterAdmin = await replySupportThread(
+    adminActor,
+    afterCust.id,
+    'Dạ chào chị Lan, em đã giữ lịch khám CT 3D 0đ cho chị ạ!'
+  );
+  assert.equal(afterAdmin.humanAssigned, true);
+  assert.equal(afterAdmin.unreadForCustomer, true);
+  assert.equal(getSupportThreads().length, 1);
+  console.log('   ✅ Passed: Live Support customer chat, phone capture & admin live reply.\n');
 
   console.log('=== ALL TOÀN MỸ GROUP PHASE 10 UNIT & INTEGRATION TESTS PASSED 100% ===\n');
 }

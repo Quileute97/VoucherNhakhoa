@@ -9,6 +9,7 @@ import BusinessProfilePage from './components/OneHub/BusinessProfilePage.jsx';
 import AccountPage from './components/OneHub/AccountPage.jsx';
 import AdminDashboard from './components/OneHub/AdminDashboard.jsx';
 import BlogPage from './components/OneHub/BlogPage.jsx';
+import LiveSupportWidget from './components/OneHub/shared/LiveSupportWidget.jsx';
 
 // Existing Preserved Dental Care Modules (100% Intact)
 import MainLanding from './components/Website/MainLanding.jsx';
@@ -194,6 +195,19 @@ function OneHubRouterShell() {
         ? navState.category
         : '';
 
+  const showCustomerLiveSupport =
+    navState.route !== 'reception' &&
+    navState.route !== 'admin' &&
+    navState.route !== 'generator';
+
+  const supportNode = showCustomerLiveSupport ? (
+    <LiveSupportWidget
+      currentRoute={navState.route}
+      activeCategorySlug={activeCategorySlug}
+      onNavigate={navigateTo}
+    />
+  ) : null;
+
   // Standalone full-screen vertical / operational views (Single unified OneHubHeader — no duplicate navbars!)
   if (navState.route === 'dental-vertical') {
     return (
@@ -207,6 +221,7 @@ function OneHubRouterShell() {
           onNavigate={(r) => navigateTo(r === 'website' ? 'dental-vertical' : r)}
           onBookService={(srvName) => navigateTo('booking', { service: srvName })}
         />
+        {supportNode}
       </div>
     );
   }
@@ -224,6 +239,7 @@ function OneHubRouterShell() {
           initialServiceId={navState.serviceId}
           onNavigate={navigateTo}
         />
+        {supportNode}
       </div>
     );
   }
@@ -261,6 +277,7 @@ function OneHubRouterShell() {
           onBackToWebsite={() => navigateTo('dental-vertical')}
           onGoToReception={() => navigateTo('reception')}
         />
+        {supportNode}
       </div>
     );
   }
@@ -314,6 +331,7 @@ function OneHubRouterShell() {
       </main>
 
       <OneHubFooter onNavigate={navigateTo} />
+      {supportNode}
     </div>
   );
 }

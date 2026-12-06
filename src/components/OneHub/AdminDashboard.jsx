@@ -12,6 +12,9 @@ import {
   CheckCircle2,
   Clock,
   Sparkles,
+  MessageCircle,
+  Send,
+  Phone,
 } from 'lucide-react';
 import { useOneHub, DEMO_WORKSPACE_ACCOUNTS } from '../../context/OneHubContext.jsx';
 import {
@@ -21,6 +24,9 @@ import {
   deleteAdminServicePackage,
   saveBlogPost,
   deleteBlogPost,
+  replySupportThread,
+  markSupportThreadRead,
+  resolveSupportThread,
 } from '../../services/onehubService.js';
 import { CategoryIcon } from './shared/CategoryGrid.jsx';
 import { formatVnd } from './shared/BusinessCard.jsx';
@@ -68,12 +74,23 @@ export default function AdminDashboard({ onNavigate }) {
   // Form 3: Blog SEO Editor editing target
   const [editingPost, setEditingPost] = useState(null);
 
+  // Tab Live Support state
+  const [selectedThreadId, setSelectedThreadId] = useState('');
+  const [supportReply, setSupportReply] = useState('');
+
   const isAdmin = user && ['super_admin', 'platform_admin'].includes(user.role);
 
   useEffect(() => {
-    if (isAdmin) {
+    if (!isAdmin) return undefined;
+    const load = () => {
       getPlatformAdminOverview(user).then(setOverview).catch(() => setOverview(null));
-    }
+    };
+    load();
+    const onStorage = (e) => {
+      if (!e.key || e.key.includes('ecosystem_state')) load();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, [isAdmin, user, version]);
 
   const showNotice = (text, type = 'success') => {
@@ -183,6 +200,41 @@ export default function AdminDashboard({ onNavigate }) {
     }
   };
 
+  const supportThreads = overview?.supportThreads || [];
+  const activeSupportThread =
+    supportThreads.find((t) => t.id === selectedThreadId) || supportThreads[0] || null;
+  const unreadSupportCount = supportThreads.filter((t) => t.unreadForAdmin).length;
+
+  const handleSelectThread = (thread) => {
+    setSelectedThreadId(thread.id);
+    if (thread.unreadForAdmin) {
+      markSupportThreadRead({ threadId: thread.id, viewer: 'admin' });
+      refreshEcosystem();
+    }
+  };
+
+  const handleSendSupportReply = async (e) => {
+    e.preventDefault();
+    if (!activeSupportThread || !supportReply.trim()) return;
+    try {
+      await replySupportThread(user, activeSupportThread.id, supportReply);
+      setSupportReply('');
+      refreshEcosystem();
+      showNotice(`Đã gửi phản hồi tới ${activeSupportThread.customerName}!`);
+    } catch (err) {
+      showNotice(err.message, 'error');
+    }
+  };
+
+  const handleToggleResolveThread = async (threadId) => {
+    try {
+      await resolveSupportThread(user, threadId);
+      refreshEcosystem();
+    } catch (err) {
+      showNotice(err.message, 'error');
+    }
+  };
+
   const matchingBusinessesForSelectedCat = overview
     ? overview.businesses.filter((b) => (b.categoryIds || []).includes(srvForm.categoryId))
     : [];
@@ -276,6 +328,12 @@ export default function AdminDashboard({ onNavigate }) {
                 { id: 'categories', label: 'Thêm Ngành mới', icon: Layers, count: overview.categories.length },
                 { id: 'services', label: 'Gói dịch vụ mới', icon: Package, count: overview.services?.length || 0 },
                 { id: 'blog', label: 'Blog (Soạn thảo SEO)', icon: FileText, count: overview.blogPosts?.length || 0 },
+                {
+                  id: 'support',
+                  label: unreadSupportCount > 0 ? `Live Support (${unreadSupportCount} mới)` : 'Live Support',
+                  icon: MessageCircle,
+                  count: supportThreads.length,
+                },
                 { id: 'audit', label: 'Nhật ký hệ thống', icon: Activity, count: overview.auditLogs.length },
               ].map((tab) => {
                 const Icon = tab.icon;
@@ -759,6 +817,179 @@ export default function AdminDashboard({ onNavigate }) {
                       </article>
                     ))}
                   </div>
+                </section>
+              </div>
+            )}
+
+            {/* ================= TAB LIVE SUPPORT KHÁCH HÀNG ================= */}
+            {activeTab === 'support' && (
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Danh sách phiên chat */}
+                <section className="lg:col-span-4 rounded-2xl border border-white/10 bg-[#0F172A]/80 backdrop-blur-xl p-4 space-y-3">
+                  <div className="flex items-center justify-between px-1">
+                    <h2 className="text-sm font-bold text-white flex items-center gap-2">
+                      <MessageCircle className="size-4 text-[#FF5722]" aria-hidden="true" />
+                      <span>Hội thoại khách hàng ({supportThreads.length})</span>
+                    </h2>
+                    {unreadSupportCount > 0 && (
+                      <span className="rounded-full bg-[#FF5722]/20 border border-[#FF5722]/40 px-2 py-0.5 text-[11px] font-bold text-[#FF7849]">
+                        {unreadSupportCount} chưa đọc
+                      </span>
+                    )}
+                  </div>
+
+                  {supportThreads.length === 0 ? (
+                    <p className="py-8 text-center text-xs text-slate-400">
+                      Chưa có phiên trò chuyện Live Support nào từ khách hàng.
+                    </p>
+                  ) : (
+                    <div className="space-y-2 max-h-[520px] overflow-y-auto scrollbar-clean">
+                      {supportThreads.map((th) => {
+                        const isSelected = activeSupportThread?.id === th.id;
+                        const lastMsg = th.messages?.[th.messages.length - 1];
+                        return (
+                          <button
+                            key={th.id}
+                            type="button"
+                            onClick={() => handleSelectThread(th)}
+                            className={`w-full rounded-xl border p-3.5 text-left transition-colors outline-none ${
+                              isSelected
+                                ? 'border-[#FF5722] bg-white/10'
+                                : 'border-white/10 bg-black/30 hover:bg-white/5'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-bold text-white truncate flex items-center gap-1.5">
+                                {th.unreadForAdmin && (
+                                  <span className="size-2 rounded-full bg-[#FF5722] shrink-0" />
+                                )}
+                                <span className="truncate">{th.customerName}</span>
+                              </span>
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[10px] font-semibold shrink-0 ${
+                                  th.status === 'resolved'
+                                    ? 'bg-white/10 text-slate-400'
+                                    : 'bg-emerald-500/20 text-emerald-300'
+                                }`}
+                              >
+                                {th.status === 'resolved' ? 'Đã xử lý' : 'Đang mở'}
+                              </span>
+                            </div>
+
+                            {th.customerPhone && (
+                              <p className="mt-1 text-[11px] font-mono text-teal-300 tabular-nums">
+                                SĐT: {th.customerPhone}
+                              </p>
+                            )}
+                            <p className="mt-1 text-xs text-slate-400 line-clamp-1">
+                              {lastMsg?.text || 'Bắt đầu hội thoại'}
+                            </p>
+                            <p className="mt-1 text-[10px] text-slate-500">
+                              Nguồn: {th.routeContext || 'Trang chủ'}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </section>
+
+                {/* Khung chat phản hồi trực tiếp */}
+                <section className="lg:col-span-8 rounded-2xl border border-white/10 bg-[#0F172A]/80 backdrop-blur-xl overflow-hidden flex flex-col min-h-[480px]">
+                  {!activeSupportThread ? (
+                    <div className="flex-1 flex items-center justify-center p-10 text-sm text-slate-400">
+                      Chọn một cuộc hội thoại bên trái để xem nội dung và phản hồi trực tiếp.
+                    </div>
+                  ) : (
+                    <>
+                      <div className="px-5 py-4 border-b border-white/10 bg-black/30 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h3 className="text-sm font-bold text-white">
+                            {activeSupportThread.customerName}
+                          </h3>
+                          <p className="text-xs text-slate-400">
+                            Trang đang xem: {activeSupportThread.routeContext || 'Trang chủ'} ·{' '}
+                            {activeSupportThread.customerPhone
+                              ? `SĐT: ${activeSupportThread.customerPhone}`
+                              : 'Chưa để lại SĐT'}
+                          </p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          {activeSupportThread.customerPhone && (
+                            <a
+                              href={`tel:${activeSupportThread.customerPhone}`}
+                              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-teal-500/35 bg-teal-500/15 hover:bg-teal-500/25 px-3 text-xs font-semibold text-teal-200 transition-colors tabular-nums"
+                            >
+                              <Phone className="size-3.5" aria-hidden="true" />
+                              <span>Gọi ngay</span>
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleToggleResolveThread(activeSupportThread.id)}
+                            className="inline-flex h-8 items-center rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 px-3 text-xs font-medium text-slate-200 transition-colors"
+                          >
+                            {activeSupportThread.status === 'resolved'
+                              ? 'Mở lại phiên'
+                              : 'Đánh dấu đã xử lý'}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex-1 p-5 space-y-3 max-h-[380px] overflow-y-auto scrollbar-clean">
+                        {(activeSupportThread.messages || []).map((m) => {
+                          const isCustomer = m.sender === 'customer';
+                          return (
+                            <div
+                              key={m.id}
+                              className={`flex flex-col ${isCustomer ? 'items-start' : 'items-end'}`}
+                            >
+                              <span className="mb-1 text-[11px] text-slate-400">
+                                {m.senderName} ·{' '}
+                                {m.createdAt
+                                  ? new Date(m.createdAt).toLocaleTimeString('vi-VN', {
+                                      hour: '2-digit',
+                                      minute: '2-digit',
+                                    })
+                                  : ''}
+                              </span>
+                              <div
+                                className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-xs sm:text-sm leading-relaxed ${
+                                  isCustomer
+                                    ? 'bg-white/10 border border-white/15 text-white rounded-bl-sm'
+                                    : 'bg-[#FF5722] text-white rounded-br-sm'
+                                }`}
+                              >
+                                {m.text}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <form
+                        onSubmit={handleSendSupportReply}
+                        className="p-4 border-t border-white/10 bg-black/30 flex items-center gap-2.5"
+                      >
+                        <input
+                          type="text"
+                          value={supportReply}
+                          onChange={(e) => setSupportReply(e.target.value)}
+                          placeholder="Nhập tin nhắn phản hồi trực tiếp tới khách hàng..."
+                          className="flex-1 h-10 rounded-xl border border-white/15 bg-[#090D14] px-4 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                        />
+                        <button
+                          type="submit"
+                          disabled={!supportReply.trim()}
+                          className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#FF5722] hover:bg-[#F4511E] disabled:opacity-40 px-4 text-xs sm:text-sm font-bold text-white transition-colors"
+                        >
+                          <Send className="size-4" aria-hidden="true" />
+                          <span>Gửi trả lời</span>
+                        </button>
+                      </form>
+                    </>
+                  )}
                 </section>
               </div>
             )}
