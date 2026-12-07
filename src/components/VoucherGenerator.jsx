@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { toPng } from 'html-to-image';
 import confetti from 'canvas-confetti';
 import {
   ArrowLeft,
@@ -25,6 +24,12 @@ import {
 } from 'lucide-react';
 import { verifyPartner } from '../lib/supabase';
 import { SITE_DOMAIN, getCanonicalOrigin } from '../config/siteConfig.js';
+import {
+  captureVoucherPng,
+  getMobileEnv,
+  triggerBlobDownload,
+  MobileVoucherSaveModal,
+} from '../utils/voucherExport.jsx';
 import HumanCard from './HumanCard';
 
 export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebsite, onNavigateToReception }) {
@@ -55,6 +60,7 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
 
   // Xuất ảnh & chia sẻ
   const [isDownloading, setIsDownloading] = useState(false);
+  const [mobileExportData, setMobileExportData] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedZaloMsg, setCopiedZaloMsg] = useState(false);
   const [toast, setToast] = useState(null);
@@ -124,30 +130,32 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
   // Tin nhắn chia sẻ qua Zalo
   const zaloShareContent = `Nha khoa ${branchName} đang tặng ${voucherName} (${discount}) nè! Bạn bấm link này đặt lịch ủng hộ mình nha: ${actualBookingUrl}`;
 
-  // Xuất ảnh PNG độ nét cao (4K Retina)
+  // Xuất ảnh PNG độ nét cao tương thích 100% Điện thoại (iPhone Safari, Android, Zalo/Messenger) & Máy tính
   const handleDownloadImage = async () => {
-    if (!cardRef.current) return;
+    if (!cardRef.current || isDownloading) return;
     setIsDownloading(true);
 
     try {
-      const dataUrl = await toPng(cardRef.current, {
-        cacheBust: true,
-        pixelRatio: 3, // Siêu nét 4K Retina
-        quality: 1,
-      });
-
       const fileName = `Voucher_${activePartnerCode}.png`;
-      const link = document.createElement('a');
-      link.download = fileName;
-      link.href = dataUrl;
-      link.click();
+      const exported = await captureVoucherPng(cardRef.current, fileName);
+      const { isMobile, isIOS, isInAppWebView } = getMobileEnv();
+
+      if (isMobile) {
+        // Trên Android Chrome tiêu chuẩn: vừa tải tệp vừa mở bảng xem/chia sẻ nhanh
+        if (!isIOS && !isInAppWebView) {
+          triggerBlobDownload(exported.blob, fileName);
+        }
+        setMobileExportData(exported);
+      } else {
+        triggerBlobDownload(exported.blob, fileName);
+        showToast(`Đã tải ảnh Voucher ${fileName} về máy!`);
+      }
 
       confetti({
-        particleCount: 80,
-        spread: 80,
-        origin: { y: 0.6 }
+        particleCount: 70,
+        spread: 75,
+        origin: { y: 0.6 },
       });
-      showToast(`Đã tải ảnh Voucher ${fileName} về máy!`);
     } catch (err) {
       console.error('Lỗi khi xuất ảnh:', err);
       showToast('Lỗi xuất ảnh: ' + (err.message || 'Thử lại sau'), 'error');
@@ -290,6 +298,13 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
       />
       {/* Lớp gradient tối & blur kính mờ */}
       <div className="absolute inset-0 bg-gradient-to-t from-[#090D14] via-black/60 to-black/75 z-0 backdrop-blur-[6px]" />
+
+      {/* Modal lưu ảnh chuyên dụng cho Điện thoại (iOS / Android / Zalo / Messenger) */}
+      <MobileVoucherSaveModal
+        exportData={mobileExportData}
+        onClose={() => setMobileExportData(null)}
+        onSaved={(msg) => showToast(msg)}
+      />
 
       {/* ===================== TOAST THÔNG BÁO ===================== */}
       {toast && (

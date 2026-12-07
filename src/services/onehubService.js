@@ -942,6 +942,7 @@ export async function createUnifiedBooking({
   appointmentTime = '09:30',
   notes = '',
   referralCode = '',
+  voucherAmount = 0,
 }) {
   const rl = checkRateLimit(`booking_${customerPhone || 'anon'}`, 10, 60_000);
   if (!rl.allowed) {
@@ -976,33 +977,55 @@ export async function createUnifiedBooking({
   const resolvedServiceName = serviceName || matchedService?.name || 'Dịch vụ tư vấn tiêu chuẩn';
   const unitPrice = Number(matchedService?.defaultPrice ?? 0);
 
+  // Auto-detect active 500k voucher from browser storage if not explicitly passed
+  let effectiveVoucherAmount = Number(voucherAmount || 0);
+  let activeStoredVoucherRef = '';
+  if (typeof window !== 'undefined' && window.localStorage) {
+    try {
+      const rawV = window.localStorage.getItem('tmg_claimed_voucher_500k_v1');
+      if (rawV) {
+        const parsedV = JSON.parse(rawV);
+        if (parsedV?.amount) effectiveVoucherAmount = Math.max(effectiveVoucherAmount, Number(parsedV.amount));
+        if (parsedV?.inviterRef) activeStoredVoucherRef = String(parsedV.inviterRef).trim().toUpperCase();
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  const inputRef = (referralCode || activeStoredVoucherRef || '').trim();
+
   // Resolve collaborator attribution if referralCode provided
-  const collaborator = referralCode ? await resolveReferralCollaborator(referralCode) : null;
-  const effectiveRefCode = collaborator?.referralCode || (referralCode ? referralCode.trim().toUpperCase() : '');
+  const collaborator = inputRef ? await resolveReferralCollaborator(inputRef) : null;
+  const effectiveRefCode = collaborator?.referralCode || (inputRef ? inputRef.toUpperCase() : '');
 
   let bookingCode = `OH-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
   let legacyCustomer = null;
 
-  // CRITICAL PHASE 5 REQUIREMENT:
-  // If booking is for HH Dental / Dental Care CRM bridge, execute live Supabase `createBookingCustomer`
-  // so existing ReceptionDesk (/le-tan) and external Cloudflare CRM receive the appointment immediately!
-  if (biz.legacyCrmMode === 'hh_dental_customers') {
-    const dentalRes = await createBookingCustomer({
+  // ĐỒNG BỘ 100% LỊCH HẸN TRÊN TOÀN HỆ SINH THÁI VỀ TOÀN MỸ CRM (https://crm-toanmygroup.cloud/)
+  // Trong môi trường browser thực tế (hoặc đối với biz-hh-dental), luôn đẩy trực tiếp vào bảng `public.customers`!
+  const shouldPushLiveCrm =
+    typeof window !== 'undefined' || biz.legacyCrmMode === 'hh_dental_customers';
+
+  if (shouldPushLiveCrm) {
+    const crmRes = await createBookingCustomer({
       name: cleanName,
       phone: cleanPhone,
       treatment: resolvedServiceName,
-      appointmentDate,
+      businessName: biz.id === 'biz-hh-dental' ? '' : biz.name,
+      appointmentDate: appointmentDate || new Date().toISOString().slice(0, 10),
       appointmentTime,
       note: notes,
       refCode: effectiveRefCode,
+      voucherAmount: effectiveVoucherAmount,
     });
 
-    if (!dentalRes.success) {
-      return dentalRes;
+    if (!crmRes.success) {
+      return crmRes;
     }
 
-    bookingCode = dentalRes.bookingCode || bookingCode;
-    legacyCustomer = dentalRes.customer || null;
+    bookingCode = crmRes.bookingCode || bookingCode;
+    legacyCustomer = crmRes.customer || null;
   }
 
   const newBooking = {

@@ -19,6 +19,15 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   },
 });
 
+// Client công khai độc lập phiên đăng nhập (đảm bảo đẩy Lead đặt hẹn về CRM không bao giờ bị chặn bởi RLS của user OAuth mới)
+export const publicCrmClient = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+  },
+});
+
 /**
  * Kiểm tra Mã CTV / Số điện thoại từ bảng `partners`
  * Query chuẩn: select id, code, name, phone, title, status from partners where (code = :input or phone = :input) and status = 'ACTIVE'
@@ -32,11 +41,18 @@ export async function verifyPartner(input) {
     };
   }
 
-  const cleanInput = input.trim();
+  const cleanInput = input.trim().replace(/[,()]/g, '');
+  if (!cleanInput) {
+    return {
+      success: false,
+      error: 'Mã đối tác không hợp lệ.',
+      partner: null,
+    };
+  }
   const upperCode = cleanInput.toUpperCase();
 
   try {
-    const { data, error } = await supabase
+    const { data, error } = await publicCrmClient
       .from('partners')
       .select('id, code, name, phone, title, status')
       .or(`code.eq.${upperCode},code.eq.${cleanInput},phone.eq.${cleanInput}`)
@@ -79,7 +95,17 @@ export async function verifyPartner(input) {
  * Đăng ký đặt lịch khách hàng gắn liền với CTV (owner_partner_id)
  * Tự động chèn khách hàng mới vào bảng `customers` với status = 'lead'
  */
-export async function createBookingCustomer({ name, phone, treatment, appointmentDate, appointmentTime, note, refCode }) {
+export async function createBookingCustomer({
+  name,
+  phone,
+  treatment,
+  businessName = '',
+  appointmentDate,
+  appointmentTime,
+  note,
+  refCode,
+  voucherAmount = 0,
+}) {
   if (!name || !name.trim()) {
     return { success: false, error: 'Vui lòng nhập họ và tên của bạn.' };
   }
@@ -87,28 +113,35 @@ export async function createBookingCustomer({ name, phone, treatment, appointmen
     return { success: false, error: 'Vui lòng nhập số điện thoại liên hệ.' };
   }
 
-  // 1. Kiểm tra đối tác bảo trợ qua refCode nếu có
+  const rawRefInput = refCode && refCode.trim() ? refCode.trim().toUpperCase() : '';
+
+  // 1. Kiểm tra đối tác bảo trợ qua refCode nếu có trong bảng `partners`
   let partnerId = null;
   let partnerCode = null;
-  if (refCode && refCode.trim()) {
-    const verified = await verifyPartner(refCode.trim());
+  let campaignInviteCode = '';
+
+  if (rawRefInput) {
+    const verified = await verifyPartner(rawRefInput);
     if (verified.success && verified.partner) {
       partnerId = verified.partner.id;
       partnerCode = verified.partner.code;
+    } else {
+      // Nếu là mã chiến dịch / link mời Voucher (VD: TMG500K, TMG-XXXX) chưa nằm trong bảng partners
+      campaignInviteCode = rawRefInput;
     }
   }
 
-  // Nếu không có mã CTV hoặc mã không tồn tại, tự động gán cho Đối tác sáng lập để không vi phạm NOT NULL của DB
+  // Tự động gán về Đối tác gốc (depth = 0) để thỏa mãn khóa ngoại NOT NULL và hiển thị ngay trên CRM
   if (!partnerId) {
     try {
-      const { data: rootPartner } = await supabase
+      const { data: rootPartners } = await publicCrmClient
         .from('partners')
         .select('id, code')
         .eq('status', 'ACTIVE')
         .order('depth', { ascending: true })
-        .limit(1)
-        .maybeSingle();
+        .limit(1);
 
+      const rootPartner = Array.isArray(rootPartners) ? rootPartners[0] : null;
       if (rootPartner) {
         partnerId = rootPartner.id;
         if (!partnerCode) {
@@ -122,42 +155,101 @@ export async function createBookingCustomer({ name, phone, treatment, appointmen
 
   // 2. Tạo mã khách hàng & mã booking chuyên nghiệp
   const year = new Date().getFullYear();
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000);
-  const customerCode = `KH-${year}-${randomSuffix}`;
-  const bookingCode = `VIP-${year}-${randomSuffix}`;
+  const makeSuffix = () =>
+    `${Math.floor(1000 + Math.random() * 9000)}${String(Date.now()).slice(-2)}`;
+  const suffix = makeSuffix();
+  const customerCode = `KH-${year}-${suffix}`;
+  const bookingCode = `VIP-${year}-${suffix.slice(0, 4)}`;
 
-  const treatmentText = treatment || 'Khám tổng quát & Chụp X-Quang 0đ';
+  const has500kVoucher =
+    Number(voucherAmount) >= 500000 ||
+    campaignInviteCode === 'TMG500K' ||
+    rawRefInput === 'TMG500K';
+
+  const treatmentBase = treatment || 'Khám tổng quát & Chụp X-Quang 0đ';
+  const treatmentWithBiz =
+    businessName && !treatmentBase.toLowerCase().includes(businessName.toLowerCase())
+      ? `[${businessName}] ${treatmentBase}`
+      : treatmentBase;
+
   const fullNote = [
     appointmentDate ? `Ngày hẹn: ${appointmentDate}` : '',
     appointmentTime ? `Giờ: ${appointmentTime}` : '',
-    note ? `Tình trạng: ${note}` : '',
+    has500kVoucher ? 'Ưu đãi: Voucher giảm 500.000đ' : '',
+    campaignInviteCode ? `Link mời: #${campaignInviteCode}` : '',
+    note ? `Ghi chú: ${note}` : '',
     partnerCode ? `Mã CTV: ${partnerCode}` : '',
     `Mã đặt lịch: ${bookingCode}`,
-  ].filter(Boolean).join(' | ');
+  ]
+    .filter(Boolean)
+    .join(' | ');
+
+  const payloadRow = {
+    code: customerCode,
+    name: name.trim(),
+    phone: phone.trim(),
+    owner_partner_id: partnerId,
+    referrer_customer_id: null,
+    depth: 1,
+    treatment: `${treatmentWithBiz} [${fullNote}]`,
+    status: 'lead', // Chuyển thẳng vào danh sách Tiếp nhận mới (Lead) trên https://crm-toanmygroup.cloud/
+  };
 
   try {
-    const { data, error } = await supabase
+    let { data, error } = await publicCrmClient
       .from('customers')
-      .insert([
-        {
-          code: customerCode,
-          name: name.trim(),
-          phone: phone.trim(),
-          owner_partner_id: partnerId,
-          referrer_customer_id: null,
-          depth: 1,
-          treatment: `${treatmentText} [${fullNote}]`,
-          status: 'lead', // Khách mới chuyển ngay sang danh sách chờ khám của Lễ tân
-        },
-      ])
+      .insert([payloadRow])
       .select()
       .single();
 
+    // Nếu trùng mã code ngẫu nhiên hoặc trùng SĐT khách cũ đặt lịch lại
+    if (error && error.code === '23505') {
+      const msg = (error.message || '').toLowerCase();
+      if (msg.includes('phone')) {
+        const upd = await publicCrmClient
+          .from('customers')
+          .update({
+            name: name.trim(),
+            treatment: payloadRow.treatment,
+            status: 'lead',
+          })
+          .eq('phone', phone.trim())
+          .select()
+          .maybeSingle();
+        if (!upd.error && upd.data) {
+          data = upd.data;
+          error = null;
+        }
+      } else {
+        const retrySuffix = makeSuffix();
+        const retryRes = await publicCrmClient
+          .from('customers')
+          .insert([{ ...payloadRow, code: `KH-${year}-${retrySuffix}` }])
+          .select()
+          .single();
+        data = retryRes.data;
+        error = retryRes.error;
+      }
+    }
+
+    // Dự phòng nếu RLS cho phép INSERT nhưng hạn chế SELECT dòng vừa tạo
+    if (error && (error.code === '42501' || (error.message || '').includes('row-level security'))) {
+      const insertOnly = await publicCrmClient.from('customers').insert([payloadRow]);
+      if (!insertOnly.error) {
+        return {
+          success: true,
+          bookingCode,
+          customer: { code: customerCode, name: payloadRow.name, phone: payloadRow.phone },
+          partnerCode: campaignInviteCode || partnerCode,
+        };
+      }
+    }
+
     if (error) {
-      console.error('Lỗi khi lưu khách hàng vào Supabase:', error);
+      console.error('Lỗi khi lưu khách hàng vào Supabase CRM:', error);
       return {
         success: false,
-        error: 'Lỗi ghi nhận đặt lịch: ' + error.message,
+        error: 'Lỗi ghi nhận đặt lịch lên CRM: ' + error.message,
       };
     }
 
@@ -165,13 +257,13 @@ export async function createBookingCustomer({ name, phone, treatment, appointmen
       success: true,
       bookingCode,
       customer: data,
-      partnerCode,
+      partnerCode: campaignInviteCode || partnerCode,
     };
   } catch (err) {
     console.error('Lỗi ngoại lệ khi đặt lịch:', err);
     return {
       success: false,
-      error: 'Không thể kết nối máy chủ đặt lịch: ' + (err.message || 'Lỗi không xác định'),
+      error: 'Không thể kết nối máy chủ CRM: ' + (err.message || 'Lỗi không xác định'),
     };
   }
 }

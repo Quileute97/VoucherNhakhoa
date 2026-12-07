@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { QRCodeSVG } from 'qrcode.react';
 import {
@@ -8,28 +8,76 @@ import {
   Check,
   QrCode,
   Share2,
+  Download,
+  Loader2,
   CheckCircle2,
   ArrowRight,
   X,
   Link2,
+  Phone,
+  User,
+  Calendar,
+  ExternalLink,
 } from 'lucide-react';
 import { useOneHub } from '../../../context/OneHubContext.jsx';
-import { getCanonicalOrigin } from '../../../config/siteConfig.js';
+import { createUnifiedBooking } from '../../../services/onehubService.js';
+import { getCanonicalOrigin, CRM_ORIGIN } from '../../../config/siteConfig.js';
+import {
+  captureVoucherPng,
+  getMobileEnv,
+  triggerBlobDownload,
+  MobileVoucherSaveModal,
+} from '../../../utils/voucherExport.jsx';
 import OneHubLogo from './OneHubLogo.jsx';
 
 export function Voucher500kCelebrationModal({ onNavigate }) {
   const {
+    user,
+    businesses,
     activeVoucher,
     showVoucherCelebration,
     dismissVoucherCelebration,
+    refreshEcosystem,
   } = useOneHub();
 
   const [displayAmount, setDisplayAmount] = useState(0);
+
+  const tomorrowIso = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  })();
+
+  const [quickForm, setQuickForm] = useState({
+    name: '',
+    phone: '',
+    businessId: 'biz-hh-dental',
+    appointmentDate: tomorrowIso,
+    appointmentTime: '09:30',
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [bookedResult, setBookedResult] = useState(null);
+
+  useEffect(() => {
+    if (user) {
+      setQuickForm((prev) => ({
+        ...prev,
+        name: prev.name || user.fullName || '',
+        phone: prev.phone || user.phone || '',
+      }));
+    }
+  }, [user]);
 
   // Fire multi-wave celebration confetti & animate 0 -> 500.000đ counter when opened
   useEffect(() => {
     if (!showVoucherCelebration) return undefined;
 
+    setBookedResult(null);
+    setFormError('');
     setDisplayAmount(0);
     const duration = 700;
     const target = 500000;
@@ -90,21 +138,71 @@ export function Voucher500kCelebrationModal({ onNavigate }) {
   if (!showVoucherCelebration) return null;
 
   const inviterCode = activeVoucher?.inviterRef || 'TMG500K';
+  const selectedBiz =
+    businesses.find((b) => b.id === quickForm.businessId) || businesses[0];
+  const primaryService = selectedBiz?.services?.[0];
+
+  const handleQuickBookSubmit = async (e) => {
+    e.preventDefault();
+    if (submitting) return;
+    setFormError('');
+
+    const cleanName = quickForm.name.trim();
+    const digits = quickForm.phone.replace(/\D/g, '');
+    if (!cleanName) {
+      setFormError('Vui lòng nhập họ và tên của bạn.');
+      return;
+    }
+    if (digits.length < 9 || digits.length > 11) {
+      setFormError('Vui lòng nhập số điện thoại hợp lệ (9–11 chữ số).');
+      return;
+    }
+
+    setSubmitting(true);
+    const res = await createUnifiedBooking({
+      businessId: selectedBiz?.id || 'biz-hh-dental',
+      serviceId: primaryService?.id || null,
+      serviceName: primaryService?.name || 'Khám tổng quát & Chụp X-Quang 0đ',
+      customerUser: user,
+      customerName: cleanName,
+      customerPhone: quickForm.phone.trim(),
+      customerEmail: user?.email || '',
+      appointmentDate: quickForm.appointmentDate || tomorrowIso,
+      appointmentTime: quickForm.appointmentTime || '09:30',
+      notes: `Đặt hẹn trực tiếp từ link mời Voucher 500.000đ (#${inviterCode})`,
+      referralCode: inviterCode,
+      voucherAmount: 500000,
+    });
+    setSubmitting(false);
+
+    if (!res.success) {
+      setFormError(res.error || 'Không thể gửi lịch hẹn. Vui lòng thử lại.');
+      return;
+    }
+
+    setBookedResult(res);
+    refreshEcosystem();
+    try {
+      confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 } });
+    } catch {
+      // Ignore
+    }
+  };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Chúc mừng nhận Voucher giảm 500.000 đồng"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto"
     >
       <div
         onClick={dismissVoucherCelebration}
-        className="absolute inset-0"
+        className="fixed inset-0"
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full max-w-lg rounded-3xl overflow-hidden border border-[#cfb06c]/50 bg-gradient-to-b from-[#131B2E] via-[#0D1322] to-[#080C15] p-6 sm:p-8 text-center shadow-[0_25px_80px_-10px_rgba(245,215,142,0.35)]">
+      <div className="relative z-10 my-auto w-full max-w-lg rounded-3xl overflow-hidden border border-[#cfb06c]/50 bg-gradient-to-b from-[#131B2E] via-[#0D1322] to-[#080C15] p-5 sm:p-7 text-center shadow-[0_25px_80px_-10px_rgba(245,215,142,0.35)]">
         {/* Ambient golden glow */}
         <div
           className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 size-64 rounded-full bg-gradient-to-r from-[#FF5722]/30 via-[#cfb06c]/35 to-teal-400/25 blur-3xl"
@@ -120,64 +218,225 @@ export function Voucher500kCelebrationModal({ onNavigate }) {
           <X className="size-4" aria-hidden="true" />
         </button>
 
-        <div className="relative space-y-4">
-          <div className="mx-auto size-16 rounded-2xl bg-gradient-to-tr from-[#cfb06c] via-[#f7e7b4] to-[#FF7849] p-0.5 shadow-xl">
-            <div className="w-full h-full rounded-[14px] bg-[#0B111E] flex items-center justify-center">
-              <Gift className="size-8 text-[#f5d78e] animate-bounce" aria-hidden="true" />
+        {bookedResult ? (
+          /* ---------- ĐẶT HẸN THÀNH CÔNG -> ĐÃ ĐỒNG BỘ CRM ---------- */
+          <div className="relative space-y-4 py-2">
+            <div className="mx-auto size-14 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300">
+              <CheckCircle2 className="size-8" aria-hidden="true" />
             </div>
-          </div>
 
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#cfb06c]/40 bg-[#cfb06c]/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#f5d78e]">
-            <Sparkles className="size-3.5" aria-hidden="true" />
-            <span>Kích hoạt ưu đãi lời mời thành công</span>
-          </div>
-
-          <div className="space-y-1">
-            <p className="text-sm font-medium text-slate-300">
-              Chúc mừng! Bạn được tặng ngay Voucher giảm giá
-            </p>
-            <p className="text-4xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-[#fff3cc] via-[#f5d78e] to-[#FF7849] bg-clip-text text-transparent tabular-nums py-1">
-              -{displayAmount.toLocaleString('vi-VN')} đồng
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-left space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-slate-400">Mã quà tặng kích hoạt:</span>
-              <span className="font-mono font-bold text-[#f5d78e] bg-white/10 px-2.5 py-0.5 rounded-md">
-                #{inviterCode}
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-0.5 text-xs font-bold text-emerald-300">
+                Đã đồng bộ trực tiếp về Toàn Mỹ CRM
               </span>
+              <h3 className="text-xl sm:text-2xl font-extrabold text-white">
+                Đặt hẹn &amp; Giữ Voucher 500.000đ thành công!
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-300">
+                Bộ phận Lễ tân đã nhận được lịch hẹn của <strong>{quickForm.name}</strong> trên hệ thống CRM.
+              </p>
             </div>
-            <div className="flex items-start gap-2 text-xs text-emerald-300">
-              <CheckCircle2 className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
-              <span>
-                Đã lưu tự động ưu đãi <strong>Giảm 500.000 đồng</strong> kèm đặc quyền khám &amp; tư vấn 0đ trên phiên truy cập của bạn.
-              </span>
+
+            <div className="rounded-2xl border border-white/15 bg-black/45 p-4 text-left space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400">Mã phiếu hẹn:</span>
+                <span className="font-mono font-bold text-sm text-[#f5d78e]">
+                  {bookedResult.bookingCode}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400">Đơn vị &amp; Dịch vụ:</span>
+                <span className="font-semibold text-white text-right truncate max-w-[62%]">
+                  {selectedBiz?.name}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400">Thời gian hẹn:</span>
+                <span className="font-mono text-slate-200">
+                  {quickForm.appointmentTime} · {quickForm.appointmentDate}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-slate-400">Ưu đãi đính kèm:</span>
+                <span className="font-bold text-emerald-300">
+                  Giảm 500.000đ (#{inviterCode})
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <button
+                type="button"
+                onClick={dismissVoucherCelebration}
+                className="flex-1 inline-flex min-h-11 items-center justify-center rounded-full bg-white hover:bg-slate-200 px-5 py-2.5 text-sm font-bold text-slate-950 transition-colors"
+              >
+                Hoàn tất &amp; Khám phá tiếp
+              </button>
+              <a
+                href={CRM_ORIGIN}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-teal-500/35 bg-teal-500/15 hover:bg-teal-500/25 px-4 py-2.5 text-xs font-semibold text-teal-200 transition-colors"
+              >
+                <span>Kiểm tra trên CRM</span>
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+              </a>
             </div>
           </div>
+        ) : (
+          /* ---------- HIỆU ỨNG GIẢM 500K + FORM ĐẶT HẸN NHANH 1 BƯỚC ---------- */
+          <div className="relative space-y-3.5">
+            <div className="mx-auto size-13 rounded-2xl bg-gradient-to-tr from-[#cfb06c] via-[#f7e7b4] to-[#FF7849] p-0.5 shadow-xl w-14 h-14">
+              <div className="w-full h-full rounded-[14px] bg-[#0B111E] flex items-center justify-center">
+                <Gift className="size-7 text-[#f5d78e] animate-bounce" aria-hidden="true" />
+              </div>
+            </div>
 
-          <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                dismissVoucherCelebration();
-                if (onNavigate) onNavigate('booking', { ref: inviterCode });
-              }}
-              className="flex-1 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#FF5722] to-[#F4511E] hover:brightness-110 px-6 py-3 text-sm font-bold text-white shadow-xl transition-all"
-            >
-              <span>Đặt lịch dùng ngay 500.000đ</span>
-              <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-            </button>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#cfb06c]/40 bg-[#cfb06c]/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#f5d78e]">
+              <Sparkles className="size-3" aria-hidden="true" />
+              <span>Kích hoạt ưu đãi #{inviterCode}</span>
+            </div>
 
-            <button
-              type="button"
-              onClick={dismissVoucherCelebration}
-              className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/15 bg-white/5 hover:bg-white/15 px-5 py-3 text-xs sm:text-sm font-semibold text-slate-200 transition-colors"
+            <div>
+              <p className="text-xs sm:text-sm font-medium text-slate-300">
+                Chúc mừng! Bạn được tặng ngay Voucher giảm giá
+              </p>
+              <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#fff2cc] tabular-nums py-0.5">
+                -{displayAmount.toLocaleString('vi-VN')} đồng
+              </p>
+            </div>
+
+            {/* Form Đặt Hẹn Nhanh đẩy thẳng về https://crm-toanmygroup.cloud/ */}
+            <form
+              onSubmit={handleQuickBookSubmit}
+              className="rounded-2xl border border-white/15 bg-black/40 p-4 text-left space-y-3"
             >
-              Giữ Voucher &amp; Xem trang chủ
-            </button>
+              <p className="text-xs font-bold text-white flex items-center justify-between">
+                <span>Điền thông tin giữ lịch &amp; nhận ngay 500.000đ:</span>
+                <span className="text-[11px] font-normal text-teal-300">Đồng bộ CRM tức thì</span>
+              </p>
+
+              {formError && (
+                <div className="rounded-xl border border-rose-500/40 bg-rose-950/70 px-3 py-2 text-xs text-rose-200">
+                  {formError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="relative">
+                  <User
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    required
+                    value={quickForm.name}
+                    onChange={(e) => setQuickForm({ ...quickForm, name: e.target.value })}
+                    placeholder="Họ và tên *"
+                    className="w-full h-10 rounded-xl border border-white/15 bg-[#090D14] pl-8 pr-3 text-base sm:text-xs text-white placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                  />
+                </div>
+
+                <div className="relative">
+                  <Phone
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="tel"
+                    required
+                    value={quickForm.phone}
+                    onChange={(e) => setQuickForm({ ...quickForm, phone: e.target.value })}
+                    placeholder="Số điện thoại *"
+                    className="w-full h-10 rounded-xl border border-white/15 bg-[#090D14] pl-8 pr-3 text-base sm:text-xs text-white tabular-nums placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <select
+                  value={quickForm.businessId}
+                  onChange={(e) => setQuickForm({ ...quickForm, businessId: e.target.value })}
+                  aria-label="Chọn cơ sở dịch vụ"
+                  className="sm:col-span-6 h-10 rounded-xl border border-white/15 bg-[#090D14] px-3 text-xs text-white outline-none focus:border-[#FF5722]"
+                >
+                  {businesses.map((b) => (
+                    <option key={b.id} value={b.id} className="bg-[#090D14] text-white">
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+
+                <div className="sm:col-span-3 relative">
+                  <input
+                    type="date"
+                    min={tomorrowIso}
+                    value={quickForm.appointmentDate}
+                    onChange={(e) =>
+                      setQuickForm({ ...quickForm, appointmentDate: e.target.value })
+                    }
+                    aria-label="Ngày hẹn"
+                    className="w-full h-10 rounded-xl border border-white/15 bg-[#090D14] px-2.5 text-xs text-white outline-none focus:border-[#FF5722]"
+                  />
+                </div>
+
+                <select
+                  value={quickForm.appointmentTime}
+                  onChange={(e) =>
+                    setQuickForm({ ...quickForm, appointmentTime: e.target.value })
+                  }
+                  aria-label="Giờ hẹn"
+                  className="sm:col-span-3 h-10 rounded-xl border border-white/15 bg-[#090D14] px-2.5 text-xs text-white outline-none focus:border-[#FF5722]"
+                >
+                  {['08:30', '09:30', '10:30', '14:00', '15:30', '17:30', '19:00'].map((t) => (
+                    <option key={t} value={t} className="bg-[#090D14] text-white">
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF5722] to-[#F4511E] hover:brightness-110 disabled:opacity-60 px-5 py-2.5 text-sm font-bold text-white shadow-xl transition-all"
+              >
+                {submitting ? (
+                  <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Calendar className="size-4 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {submitting
+                    ? 'Đang đẩy lịch hẹn về CRM...'
+                    : 'Xác nhận Đặt hẹn & Nhận giảm 500.000đ'}
+                </span>
+              </button>
+            </form>
+
+            <div className="flex items-center justify-between gap-2 text-xs pt-0.5 px-1">
+              <button
+                type="button"
+                onClick={() => {
+                  dismissVoucherCelebration();
+                  if (onNavigate) onNavigate('booking', { ref: inviterCode });
+                }}
+                className="font-semibold text-[#f5d78e] hover:text-white underline"
+              >
+                Mở trang Đặt lịch chi tiết →
+              </button>
+
+              <button
+                type="button"
+                onClick={dismissVoucherCelebration}
+                className="text-slate-400 hover:text-white"
+              >
+                Để sau, xem trang chủ
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
@@ -186,6 +445,9 @@ export function Voucher500kCelebrationModal({ onNavigate }) {
 export default function HeroVoucher500kCard() {
   const { user, activeRefCode, claimVoucher500k } = useOneHub();
   const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [mobileExportData, setMobileExportData] = useState(null);
+  const ticketRef = useRef(null);
 
   const inviteCode = (
     user?.referralCode ||
@@ -226,10 +488,40 @@ export default function HeroVoucher500kCard() {
     claimVoucher500k(inviteCode);
   };
 
+  const handleDownloadTicket = async () => {
+    if (!ticketRef.current || downloading) return;
+    setDownloading(true);
+    try {
+      const fileName = `Voucher_500K_${inviteCode}.png`;
+      const exported = await captureVoucherPng(ticketRef.current, fileName);
+      const { isMobile, isIOS, isInAppWebView } = getMobileEnv();
+      if (isMobile) {
+        if (!isIOS && !isInAppWebView) {
+          triggerBlobDownload(exported.blob, fileName);
+        }
+        setMobileExportData(exported);
+      } else {
+        triggerBlobDownload(exported.blob, fileName);
+      }
+    } catch (err) {
+      console.error('Lỗi tải thẻ Voucher 500K:', err);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div className="glass-panel-glow rounded-3xl p-4 sm:p-5 space-y-4">
+      <MobileVoucherSaveModal
+        exportData={mobileExportData}
+        onClose={() => setMobileExportData(null)}
+      />
+
       {/* ==================== LUXURY VIP 500.000Đ VOUCHER TICKET ==================== */}
-      <div className="relative rounded-2xl overflow-hidden border border-[#cfb06c]/45 bg-gradient-to-br from-[#0f1626] via-[#131d33] to-[#090d16] shadow-[0_20px_50px_-15px_rgba(207,176,108,0.28)]">
+      <div
+        ref={ticketRef}
+        className="relative rounded-2xl overflow-hidden border border-[#cfb06c]/45 bg-gradient-to-br from-[#0f1626] via-[#131d33] to-[#090d16] shadow-[0_20px_50px_-15px_rgba(207,176,108,0.28)]"
+      >
         {/* Top metallic gold-coral accent bar */}
         <div className="h-1.5 w-full bg-gradient-to-r from-[#FF5722] via-[#f5d78e] to-teal-400" />
 
@@ -269,7 +561,7 @@ export default function HeroVoucher500kCard() {
                   Thẻ Voucher Quà Tặng Đặc Quyền
                 </p>
                 <div className="mt-1 flex items-baseline gap-2 flex-wrap">
-                  <span className="text-3xl sm:text-[34px] font-extrabold tracking-tight bg-gradient-to-r from-white via-[#fff2cc] to-[#f5d78e] bg-clip-text text-transparent tabular-nums leading-none">
+                  <span className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-[#fff2cc] tabular-nums leading-none">
                     500.000đ
                   </span>
                   <span className="rounded-md bg-[#FF5722]/20 border border-[#FF5722]/40 px-2 py-0.5 text-[11px] font-bold text-[#FF7849]">
@@ -382,6 +674,22 @@ export default function HeroVoucher500kCard() {
                   <span>Sao chép link</span>
                 </>
               )}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownloadTicket}
+              disabled={downloading}
+              aria-label="Tải ảnh thẻ Voucher 500.000đ"
+              title="Tải ảnh thẻ Voucher về điện thoại / máy tính"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-[#cfb06c]/40 bg-[#cfb06c]/15 hover:bg-[#cfb06c]/25 px-3 text-xs font-bold text-[#f5d78e] transition-colors shrink-0 disabled:opacity-50"
+            >
+              {downloading ? (
+                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="size-3.5" aria-hidden="true" />
+              )}
+              <span>Tải thẻ</span>
             </button>
 
             <button
