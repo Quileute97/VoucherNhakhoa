@@ -55,6 +55,7 @@ export function Voucher500kCelebrationModal({ onNavigate }) {
     name: '',
     phone: '',
     businessId: 'biz-hh-dental',
+    serviceId: '',
     appointmentDate: tomorrowIso,
     appointmentTime: '09:30',
   });
@@ -140,7 +141,10 @@ export function Voucher500kCelebrationModal({ onNavigate }) {
   const inviterCode = activeVoucher?.inviterRef || 'TMG500K';
   const selectedBiz =
     businesses.find((b) => b.id === quickForm.businessId) || businesses[0];
-  const primaryService = selectedBiz?.services?.[0];
+  const partnerServices = selectedBiz?.services || [];
+  const chosenService = quickForm.serviceId
+    ? partnerServices.find((s) => s.id === quickForm.serviceId) || null
+    : null;
 
   const handleQuickBookSubmit = async (e) => {
     e.preventDefault();
@@ -161,8 +165,8 @@ export function Voucher500kCelebrationModal({ onNavigate }) {
     setSubmitting(true);
     const res = await createUnifiedBooking({
       businessId: selectedBiz?.id || 'biz-hh-dental',
-      serviceId: primaryService?.id || null,
-      serviceName: primaryService?.name || 'Khám tổng quát & Chụp X-Quang 0đ',
+      serviceId: chosenService?.id || null,
+      serviceName: chosenService?.name || '',
       customerUser: user,
       customerName: cleanName,
       customerPhone: quickForm.phone.trim(),
@@ -354,12 +358,14 @@ export function Voucher500kCelebrationModal({ onNavigate }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <select
                   value={quickForm.businessId}
-                  onChange={(e) => setQuickForm({ ...quickForm, businessId: e.target.value })}
-                  aria-label="Chọn cơ sở dịch vụ"
-                  className="sm:col-span-6 h-10 rounded-xl border border-white/15 bg-[#090D14] px-3 text-xs text-white outline-none focus:border-[#FF5722]"
+                  onChange={(e) =>
+                    setQuickForm({ ...quickForm, businessId: e.target.value, serviceId: '' })
+                  }
+                  aria-label="Chọn Đối tác kinh doanh"
+                  className="h-10 rounded-xl border border-white/15 bg-[#090D14] px-3 text-xs text-white outline-none focus:border-[#FF5722]"
                 >
                   {businesses.map((b) => (
                     <option key={b.id} value={b.id} className="bg-[#090D14] text-white">
@@ -368,7 +374,27 @@ export function Voucher500kCelebrationModal({ onNavigate }) {
                   ))}
                 </select>
 
-                <div className="sm:col-span-3 relative">
+                <select
+                  value={quickForm.serviceId}
+                  onChange={(e) =>
+                    setQuickForm({ ...quickForm, serviceId: e.target.value })
+                  }
+                  aria-label="Chọn Gói dịch vụ (có thể bỏ trống)"
+                  className="h-10 rounded-xl border border-white/15 bg-[#090D14] px-3 text-xs text-white outline-none focus:border-[#FF5722]"
+                >
+                  <option value="" className="bg-[#090D14] text-slate-300">
+                    Gói dịch vụ (Có thể bỏ trống)
+                  </option>
+                  {partnerServices.map((s) => (
+                    <option key={s.id} value={s.id} className="bg-[#090D14] text-white">
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="relative">
                   <input
                     type="date"
                     min={tomorrowIso}
@@ -387,7 +413,7 @@ export function Voucher500kCelebrationModal({ onNavigate }) {
                     setQuickForm({ ...quickForm, appointmentTime: e.target.value })
                   }
                   aria-label="Giờ hẹn"
-                  className="sm:col-span-3 h-10 rounded-xl border border-white/15 bg-[#090D14] px-2.5 text-xs text-white outline-none focus:border-[#FF5722]"
+                  className="h-10 rounded-xl border border-white/15 bg-[#090D14] px-2.5 text-xs text-white outline-none focus:border-[#FF5722]"
                 >
                   {['08:30', '09:30', '10:30', '14:00', '15:30', '17:30', '19:00'].map((t) => (
                     <option key={t} value={t} className="bg-[#090D14] text-white">

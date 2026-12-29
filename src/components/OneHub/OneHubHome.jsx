@@ -132,7 +132,7 @@ export default function OneHubHome({ onNavigate }) {
             <div className="lg:col-span-6 flex flex-col items-start">
               <span className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/15 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-teal-300 backdrop-blur-md">
                 <span className="size-1.5 rounded-full bg-[#FF5722]" aria-hidden="true" />
-                <span>TOÀN MỸ GROUP ECOSYSTEM</span>
+                <span>ONETOUCH · ĐIỂM KẾT NỐI ĐA DOANH NGHIỆP</span>
               </span>
 
               <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight text-white leading-[1.1] text-balance">
@@ -142,25 +142,33 @@ export default function OneHubHome({ onNavigate }) {
               </h1>
 
               <p className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl text-pretty">
-                Khám phá dịch vụ – Kết nối cộng đồng – Đặt lịch dễ dàng. Hệ sinh thái hợp nhất kết nối khách hàng, doanh nghiệp uy tín và mạng lưới cộng tác viên trên một nền tảng duy nhất.
+                Nền tảng thí điểm kết nối đa doanh nghiệp OneTouch — quy tụ Nha khoa, New Hair Salon, Dinh dưỡng, Studio, Live Music &amp; Đào tạo với một biểu mẫu đặt lịch thống nhất.
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
                 <button
                   type="button"
-                  onClick={() => onNavigate('explore')}
+                  onClick={() => onNavigate('booking')}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-bold text-slate-950 whitespace-nowrap outline-none hover:bg-slate-200 transition-all shadow-xl"
                 >
-                  <span>Khám phá dịch vụ</span>
+                  <span>Đặt lịch đa đối tác</span>
                   <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => onNavigate('dental-vertical')}
+                  onClick={() => onNavigate('category-vertical', { category: 'new-hair-salon' })}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#cfb06c]/40 bg-[#cfb06c]/15 backdrop-blur-md px-6 py-3 text-sm font-semibold text-[#f5d78e] whitespace-nowrap outline-none hover:bg-[#cfb06c]/25 transition-colors"
+                >
+                  <span>New Hair Salon</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('explore')}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 backdrop-blur-md px-6 py-3 text-sm font-semibold text-white whitespace-nowrap outline-none hover:bg-white/20 transition-colors"
                 >
-                  <span>Chuyên trang Nha khoa</span>
+                  <span>Khám phá dịch vụ</span>
                 </button>
               </div>
 
@@ -201,10 +209,10 @@ export default function OneHubHome({ onNavigate }) {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-wider text-teal-400">
-                Hệ sinh thái đa ngành
+                Hệ sinh thái đa ngành · OneTouch
               </p>
               <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white text-balance">
-                Khám phá 5 chuyên trang dịch vụ trên Toàn Mỹ Group
+                Khám phá {categories.length} chuyên trang dịch vụ trên OneTouch
               </h2>
               <p className="mt-2 text-sm sm:text-base text-slate-400 text-pretty">
                 Bấm vào bất kỳ ngành nào để mở chuyên trang riêng đầy đủ bảng giá, quy trình và đặt lịch trực tiếp.
@@ -262,14 +270,12 @@ export default function OneHubHome({ onNavigate }) {
                 onViewBusiness={(b) =>
                   b.slug === 'hh-dental'
                     ? onNavigate('dental-vertical')
-                    : onNavigate('business-profile', { slug: b.slug })
+                    : b.slug === 'new-hair-salon'
+                      ? onNavigate('category-vertical', { category: 'new-hair-salon' })
+                      : onNavigate('business-profile', { slug: b.slug })
                 }
                 onBookBusiness={(b) =>
-                  b.slug === 'hh-dental'
-                    ? onNavigate('dental-vertical')
-                    : onNavigate('category-vertical', {
-                        category: b.categories?.[0]?.slug || 'weight-control',
-                      })
+                  onNavigate('booking', { business: b.slug })
                 }
               />
             ))}

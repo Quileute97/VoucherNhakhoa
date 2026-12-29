@@ -196,11 +196,13 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
                 <BusinessCard
                   key={biz.id}
                   business={biz}
-                  onViewBusiness={(b) => onNavigate('business-profile', { slug: b.slug })}
-                  onBookBusiness={(b) =>
-                    b.slug === 'hh-dental'
-                      ? onNavigate('booking')
+                  onViewBusiness={(b) =>
+                    b.slug === 'new-hair-salon'
+                      ? onNavigate('category-vertical', { category: 'new-hair-salon' })
                       : onNavigate('business-profile', { slug: b.slug })
+                  }
+                  onBookBusiness={(b) =>
+                    onNavigate('booking', { business: b.slug })
                   }
                 />
               ))}
@@ -218,12 +220,10 @@ export default function ExplorePage({ initialCategory = 'all', onNavigate }) {
                 service={srv}
                 businessName={srv.businessName}
                 onBook={() =>
-                  srv.businessSlug === 'hh-dental'
-                    ? onNavigate('booking', { service: srv.name })
-                    : onNavigate('business-profile', {
-                        slug: srv.businessSlug,
-                        serviceId: srv.id,
-                      })
+                  onNavigate('booking', {
+                    business: srv.businessSlug,
+                    service: srv.name,
+                  })
                 }
               />
             ))}

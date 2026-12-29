@@ -30,13 +30,25 @@ function parseLocationToRoute() {
   const service = params.get('service') || '';
   const category = params.get('category') || 'all';
   const serviceId = params.get('serviceId') || '';
+  const businessParam = params.get('business') || params.get('slug') || '';
 
   if (pathname.startsWith('/chuyen-muc/')) {
     const catSlug = pathname.replace('/chuyen-muc/', '').split('/')[0] || 'dental-care';
     if (catSlug === 'dental-care' || catSlug === 'nha-khoa') {
       return { route: 'dental-vertical', slug: 'hh-dental', category: 'dental-care', ref, service, serviceId };
     }
+    if (catSlug === 'hair-salon') {
+      return { route: 'category-vertical', slug: 'new-hair-salon', category: 'new-hair-salon', ref, service, serviceId };
+    }
     return { route: 'category-vertical', slug: '', category: catSlug, ref, service, serviceId };
+  }
+  if (
+    pathname === '/new-hair-salon' ||
+    pathname.startsWith('/new-hair-salon/') ||
+    pathname === '/hair-salon' ||
+    pathname.startsWith('/hair-salon/')
+  ) {
+    return { route: 'category-vertical', slug: 'new-hair-salon', category: 'new-hair-salon', ref, service, serviceId };
   }
   if (pathname === '/weight-control' || pathname.startsWith('/weight-control/')) {
     return { route: 'category-vertical', slug: '', category: 'weight-control', ref, service, serviceId };
@@ -55,7 +67,7 @@ function parseLocationToRoute() {
     return { route: 'business-profile', slug, category, ref, service, serviceId };
   }
   if (pathname.includes('/dat-lich') || hash.includes('dat-lich')) {
-    return { route: 'booking', slug: 'hh-dental', category, ref, service, serviceId };
+    return { route: 'booking', slug: businessParam || '', category, ref, service, serviceId };
   }
   if (pathname.includes('/tao-voucher') || hash.includes('tao-voucher')) {
     return { route: 'generator', slug: '', category, ref, service, serviceId };
@@ -173,7 +185,7 @@ function OneHubRouterShell() {
       const nextRef = options.ref !== undefined ? options.ref : activeRefCode;
       const nextService = options.service || '';
       const nextCategory = options.category || 'all';
-      const nextSlug = options.slug || options.business || 'hh-dental';
+      const nextSlug = options.slug || options.business || (resolvedRoute === 'booking' ? '' : 'hh-dental');
       const nextServiceId = options.serviceId || '';
 
       if (options.ref !== undefined) {
@@ -185,7 +197,7 @@ function OneHubRouterShell() {
       if (nextRef) qs.set('ref', nextRef);
 
       if (resolvedRoute === 'category-vertical') {
-        const directRootSlugs = ['weight-control', 'studio', 'live-music', 'business-training'];
+        const directRootSlugs = ['new-hair-salon', 'weight-control', 'studio', 'live-music', 'business-training'];
         if (nextCategory === 'dental-care' || nextCategory === 'nha-khoa') {
           path = qs.toString() ? `/nha-khoa?${qs.toString()}` : '/nha-khoa';
         } else if (directRootSlugs.includes(nextCategory)) {
@@ -206,6 +218,7 @@ function OneHubRouterShell() {
       } else if (resolvedRoute === 'dental-vertical') {
         path = qs.toString() ? `/nha-khoa?${qs.toString()}` : '/nha-khoa';
       } else if (resolvedRoute === 'booking') {
+        if (nextSlug) qs.set('business', nextSlug);
         if (nextService) qs.set('service', nextService);
         path = qs.toString() ? `/dat-lich?${qs.toString()}` : '/dat-lich';
       } else if (resolvedRoute === 'generator') {
@@ -249,9 +262,7 @@ function OneHubRouterShell() {
   );
 
   const activeCategorySlug =
-    navState.route === 'dental-vertical' ||
-    navState.route === 'booking' ||
-    navState.route === 'reception'
+    navState.route === 'dental-vertical' || navState.route === 'reception'
       ? 'dental-care'
       : navState.route === 'category-vertical'
         ? navState.category
@@ -336,7 +347,8 @@ function OneHubRouterShell() {
         <BookingPage
           initialRefCode={navState.ref || activeRefCode}
           initialService={navState.service}
-          onBackToWebsite={() => navigateTo('dental-vertical')}
+          initialBusinessSlug={navState.slug}
+          onBackToWebsite={() => navigateTo('home')}
           onGoToReception={() => navigateTo('reception')}
         />
         {supportNode}

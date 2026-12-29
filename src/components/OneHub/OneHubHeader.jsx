@@ -108,6 +108,17 @@ export default function OneHubHeader({
 
             <button
               type="button"
+              onClick={() => go('booking')}
+              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${currentRoute === 'booking'
+                ? 'bg-[#FF5722] text-white shadow-sm'
+                : 'text-[#f5d78e] hover:text-white hover:bg-white/10'
+                }`}
+            >
+              Đặt lịch
+            </button>
+
+            <button
+              type="button"
               onClick={() => go('explore')}
               className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${currentRoute === 'explore'
                 ? 'bg-white text-slate-950 shadow-sm'
@@ -338,6 +349,17 @@ export default function OneHubHeader({
             })}
 
             <hr className="my-2 border-white/10" />
+            <button
+              type="button"
+              tabIndex={mobileOpen ? 0 : -1}
+              onClick={() => go('booking')}
+              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-semibold text-left transition-colors ${currentRoute === 'booking'
+                ? 'bg-[#FF5722] text-white'
+                : 'text-[#f5d78e] hover:bg-white/10 hover:text-white'
+                }`}
+            >
+              Đặt lịch đa đối tác
+            </button>
             <button
               type="button"
               tabIndex={mobileOpen ? 0 : -1}

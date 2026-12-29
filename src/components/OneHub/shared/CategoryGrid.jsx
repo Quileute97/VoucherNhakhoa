@@ -5,6 +5,7 @@ import {
   Mic,
   Music,
   Briefcase,
+  Scissors,
   Layers,
   ArrowUpRight,
 } from 'lucide-react';
@@ -15,6 +16,7 @@ const ICON_MAP = {
   Mic,
   Music,
   Briefcase,
+  Scissors,
   Layers,
 };
 
@@ -25,7 +27,7 @@ export function CategoryIcon({ iconName, className = 'size-5' }) {
 
 export default function CategoryGrid({ categories = [], onSelectCategory }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-6 gap-5">
       {categories.map((cat) => (
         <article
           key={cat.id}

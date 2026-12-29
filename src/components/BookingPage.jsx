@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useId } from 'react';
+import React, { useState, useEffect, useRef, useId, useMemo } from 'react';
 import confetti from 'canvas-confetti';
 import { QRCodeSVG } from 'qrcode.react';
 import {
@@ -17,49 +17,13 @@ import {
   Loader2,
   ExternalLink,
   Gift,
+  Building2,
+  Sparkles,
 } from 'lucide-react';
 import { verifyPartner } from '../lib/supabase';
 import { createUnifiedBooking } from '../services/onehubService';
 import { useOneHub } from '../context/OneHubContext.jsx';
-
-const BOOKING_SERVICES = [
-  {
-    name: 'Khám tổng quát & Chụp X-Quang 0đ',
-    desc: 'Bác sĩ CKI trực tiếp khám & chụp phim CT Cone Beam 3D miễn phí',
-  },
-  {
-    name: 'Trồng Răng Implant Kỹ Thuật Số',
-    desc: 'Trụ chính hãng Thụy Sĩ, Mỹ, Hàn Quốc · Bảo hành trọn đời',
-  },
-  {
-    name: 'Bọc Răng Sứ Thẩm Mỹ Cao Cấp',
-    desc: 'Sứ nguyên khối Ceramill, Emax, Lava Plus · Bảo hành 10–15 năm',
-  },
-  {
-    name: 'Niềng Răng Invisalign & Mắc Cài',
-    desc: 'Quét dấu hàm iTero 5D xem trước kết quả · Trả góp 0%',
-  },
-  {
-    name: 'Dán Sứ Veneer Siêu Mỏng',
-    desc: 'Siêu mỏng 0.2–0.5mm · Bảo tồn tối đa mô răng thật',
-  },
-  {
-    name: 'Tẩy Trắng Răng Laser Whitening',
-    desc: 'Bật 3–5 tông trong 45 phút · Tặng kèm cạo vôi răng',
-  },
-  {
-    name: 'Chữa Tủy Răng Công Nghệ Vi Phẫu',
-    desc: 'Làm sạch ống tủy không đau · Chụp phim kiểm tra 0đ',
-  },
-  {
-    name: 'Trám Răng Thẩm Mỹ Composite',
-    desc: 'Phục hồi răng sâu, sứt mẻ đồng màu men răng thật',
-  },
-  {
-    name: 'Cạo Vôi Răng Siêu Âm Piezotome',
-    desc: 'Êm ái không ê buốt · Đánh bóng men răng sáng mịn',
-  },
-];
+import { formatVnd } from './OneHub/shared/BusinessCard.jsx';
 
 const TIME_SLOTS = [
   { value: '08:30', label: '08:30 (Sáng)' },
@@ -71,6 +35,7 @@ const TIME_SLOTS = [
   { value: '16:00', label: '16:00 (Chiều)' },
   { value: '17:30', label: '17:30 (Ngoài giờ)' },
   { value: '18:30', label: '18:30 (Tối)' },
+  { value: '19:30', label: '19:30 (Tối)' },
 ];
 
 function ClaimedVoucher500kBanner() {
@@ -104,7 +69,7 @@ function toIsoDate(d) {
 }
 
 function formatViDate(isoStr) {
-  if (!isoStr) return 'Chọn ngày khám';
+  if (!isoStr) return 'Chọn ngày hẹn';
   const [y, m, d] = isoStr.split('-');
   if (!y || !m || !d) return isoStr;
   return `${d}/${m}/${y}`;
@@ -126,7 +91,7 @@ function buildCalendarCells(year, month) {
 }
 
 /**
- * Custom Select Dropdown chuẩn UI/UX (thay thế <select> gốc trên cả Desktop & Mobile)
+ * Custom Select Dropdown chuẩn UI/UX đa nền tảng (thay thế <select> gốc trên cả Desktop & Mobile)
  */
 function CustomSelect({ id, labelId, value, options, onChange, icon: RightIcon = ChevronDown }) {
   const [open, setOpen] = useState(false);
@@ -162,7 +127,14 @@ function CustomSelect({ id, labelId, value, options, onChange, icon: RightIcon =
         className={`flex h-11 md:h-10 w-full items-center justify-between gap-2 rounded-xl border bg-surface px-4 text-left text-base md:text-sm text-foreground outline-none transition-colors focus:border-focus ${open ? 'border-focus' : 'border-border-strong'
           }`}
       >
-        <span className="truncate tabular-nums">{selectedOption?.label || value}</span>
+        <span className="truncate tabular-nums flex items-center gap-2 min-w-0">
+          <span className="truncate">{selectedOption?.label || value}</span>
+          {selectedOption?.badge && (
+            <span className="hidden sm:inline-flex rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-medium text-teal-300 shrink-0">
+              {selectedOption.badge}
+            </span>
+          )}
+        </span>
         <RightIcon
           className={`size-4 shrink-0 text-muted transition-[transform,rotate] duration-150 ${open && RightIcon === ChevronDown ? 'rotate-180 text-foreground' : ''
             }`}
@@ -184,7 +156,7 @@ function CustomSelect({ id, labelId, value, options, onChange, icon: RightIcon =
             const isSelected = opt.value === value;
             return (
               <button
-                key={opt.value}
+                key={opt.value === '' ? '__empty__' : opt.value}
                 type="button"
                 role="option"
                 aria-selected={isSelected}
@@ -197,11 +169,18 @@ function CustomSelect({ id, labelId, value, options, onChange, icon: RightIcon =
                   } ${opt.desc ? 'py-2.5' : 'h-10 items-center'}`}
               >
                 <span className="min-w-0 flex-1">
-                  <span
-                    className={`block text-sm truncate tabular-nums ${isSelected ? 'font-medium text-foreground' : 'font-normal text-foreground/80'
-                      }`}
-                  >
-                    {opt.label}
+                  <span className="flex items-center justify-between gap-2">
+                    <span
+                      className={`block text-sm truncate tabular-nums ${isSelected ? 'font-medium text-foreground' : 'font-normal text-foreground/85'
+                        }`}
+                    >
+                      {opt.label}
+                    </span>
+                    {opt.priceLabel && (
+                      <span className="text-xs font-semibold text-teal-300 tabular-nums shrink-0">
+                        {opt.priceLabel}
+                      </span>
+                    )}
                   </span>
                   {opt.desc && (
                     <span className="mt-0.5 block text-xs text-muted line-clamp-1">
@@ -319,14 +298,13 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
 
       <div
         role="dialog"
-        aria-label="Chọn ngày khám"
+        aria-label="Chọn ngày hẹn"
         aria-hidden={!open}
         className={`absolute left-0 top-[calc(100%+8px)] z-50 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface-overlay p-3.5 shadow-popover origin-top-left transition-[opacity,transform,scale,translate] ${open
           ? 'visible opacity-100 scale-100 translate-y-0 duration-150 ease-out pointer-events-auto'
           : 'invisible opacity-0 scale-95 -translate-y-1 duration-100 ease-in pointer-events-none'
           }`}
       >
-        {/* Header lịch */}
         <div className="flex items-center justify-between gap-2 mb-3">
           <button
             type="button"
@@ -366,7 +344,6 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
           </div>
         </div>
 
-        {/* Khung lưới giữ cố định chiều cao từ lưới 6 hàng ngày */}
         <div className="relative">
           <div className={mode !== 'days' ? 'invisible pointer-events-none' : ''} aria-hidden={mode !== 'days'}>
             <div className="grid grid-cols-7 mb-1 text-center text-xs font-medium text-muted">
@@ -415,7 +392,6 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
             </div>
           </div>
 
-          {/* Tầng chọn 12 tháng */}
           {mode === 'months' && (
             <div className="absolute inset-0 grid grid-cols-3 gap-2 content-center bg-surface-overlay">
               {MONTH_NAMES.map((mName, idx) => {
@@ -440,7 +416,6 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
             </div>
           )}
 
-          {/* Tầng chọn 12 năm */}
           {mode === 'years' && (
             <div className="absolute inset-0 grid grid-cols-3 gap-2 content-center bg-surface-overlay">
               {Array.from({ length: 12 }, (_, i) => yearStart + i).map((yr) => {
@@ -473,23 +448,29 @@ function CustomDatePicker({ id, labelId, value, minIso, onChange }) {
 export default function BookingPage({
   initialRefCode,
   initialService,
+  initialBusinessSlug,
   onBackToWebsite,
   onGoToReception,
 }) {
+  const { businesses, user, refreshEcosystem } = useOneHub();
+
   const nameId = useId();
   const phoneId = useId();
+  const businessFieldId = useId();
+  const businessLabelId = useId();
   const serviceId = useId();
   const serviceLabelId = useId();
   const dateId = useId();
   const dateLabelId = useId();
   const timeId = useId();
   const timeLabelId = useId();
+  const refInputId = useId();
   const noteId = useId();
 
   const nameInputRef = useRef(null);
   const phoneInputRef = useRef(null);
 
-  const [refCode, setRefCode] = useState('');
+  const [refCode, setRefCode] = useState(initialRefCode || '');
   const [partner, setPartner] = useState(null);
 
   const todayDate = new Date();
@@ -503,14 +484,29 @@ export default function BookingPage({
   dayAfterDate.setDate(dayAfterDate.getDate() + 2);
   const dayAfterIso = toIsoDate(dayAfterDate);
 
-  const [formData, setFormData] = useState({
-    name: '',
-    phone: '',
-    treatment: initialService || BOOKING_SERVICES[0].name,
+  // Resolve initial business partner from prop or URL (?business= / ?slug=)
+  const resolveInitialBusinessId = () => {
+    let bizKey = initialBusinessSlug || '';
+    if (typeof window !== 'undefined') {
+      const searchParams = new URLSearchParams(window.location.search);
+      if (!bizKey) bizKey = searchParams.get('business') || searchParams.get('slug') || '';
+    }
+    if (bizKey) {
+      const found = businesses.find((b) => b.slug === bizKey || b.id === bizKey);
+      if (found) return found.id;
+    }
+    return businesses[0]?.id || 'biz-hh-dental';
+  };
+
+  const [formData, setFormData] = useState(() => ({
+    name: user?.fullName || '',
+    phone: user?.phone || '',
+    businessId: resolveInitialBusinessId(),
+    treatment: initialService || '',
     appointmentDate: tomorrowIso,
     appointmentTime: '09:30',
     note: '',
-  });
+  }));
 
   const [fieldErrors, setFieldErrors] = useState({ name: '', phone: '' });
   const [serverError, setServerError] = useState('');
@@ -518,27 +514,43 @@ export default function BookingPage({
   const [bookingSuccess, setBookingSuccess] = useState(null);
 
   useEffect(() => {
-    if (initialService) {
-      setFormData((prev) => ({ ...prev, treatment: initialService }));
+    if (user) {
+      setFormData((prev) => ({
+        ...prev,
+        name: prev.name || user.fullName || '',
+        phone: prev.phone || user.phone || '',
+      }));
     }
-  }, [initialService]);
+  }, [user]);
 
   useEffect(() => {
     let codeFromUrl = initialRefCode || '';
     let serviceFromUrl = initialService || '';
+    let bizFromUrl = initialBusinessSlug || '';
 
     const searchParams = new URLSearchParams(window.location.search);
     if (!codeFromUrl) codeFromUrl = searchParams.get('ref') || '';
     if (!serviceFromUrl) serviceFromUrl = searchParams.get('service') || '';
+    if (!bizFromUrl) bizFromUrl = searchParams.get('business') || searchParams.get('slug') || '';
 
     const hash = window.location.hash;
     if (hash.includes('?')) {
       const hashParams = new URLSearchParams(hash.split('?')[1]);
       if (!codeFromUrl) codeFromUrl = hashParams.get('ref') || '';
       if (!serviceFromUrl) serviceFromUrl = hashParams.get('service') || '';
+      if (!bizFromUrl) bizFromUrl = hashParams.get('business') || hashParams.get('slug') || '';
     }
 
-    if (serviceFromUrl) {
+    if (bizFromUrl) {
+      const matchedBiz = businesses.find((b) => b.slug === bizFromUrl || b.id === bizFromUrl);
+      if (matchedBiz) {
+        setFormData((prev) => ({
+          ...prev,
+          businessId: matchedBiz.id,
+          treatment: serviceFromUrl || '',
+        }));
+      }
+    } else if (serviceFromUrl) {
       setFormData((prev) => ({ ...prev, treatment: serviceFromUrl }));
     }
 
@@ -552,14 +564,73 @@ export default function BookingPage({
         }
       });
     }
-  }, [initialRefCode, initialService]);
+  }, [initialRefCode, initialService, initialBusinessSlug, businesses]);
 
-  const serviceOptions = BOOKING_SERVICES.some((s) => s.name === formData.treatment)
-    ? BOOKING_SERVICES.map((s) => ({ value: s.name, label: s.name, desc: s.desc }))
-    : [
-      { value: formData.treatment, label: formData.treatment, desc: 'Dịch vụ đã chọn từ trang chủ' },
-      ...BOOKING_SERVICES.map((s) => ({ value: s.name, label: s.name, desc: s.desc })),
-    ];
+  const selectedBusiness = useMemo(
+    () => businesses.find((b) => b.id === formData.businessId) || businesses[0] || null,
+    [businesses, formData.businessId]
+  );
+
+  // 1. Options for Đối tác kinh doanh (Multi-Business Partner selector)
+  const businessOptions = useMemo(
+    () =>
+      businesses.map((biz) => ({
+        value: biz.id,
+        label: biz.name,
+        badge: biz.categories?.[0]?.name || '',
+        desc: `${biz.tagline || biz.categories?.[0]?.nameVi || ''} · ${biz.address || ''}`,
+      })),
+    [businesses]
+  );
+
+  // 2. Options for Gói dịch vụ của Đối tác đang chọn (Có thể bỏ trống)
+  const partnerServices = selectedBusiness?.services || [];
+  const serviceOptions = useMemo(() => {
+    const emptyOption = {
+      value: '',
+      label: 'Để trống — Tư vấn chọn gói khi đến cơ sở',
+      desc: 'Không bắt buộc chọn trước · Nhân viên sẽ tư vấn trực tiếp theo nhu cầu thực tế',
+      priceLabel: 'Tuỳ chọn',
+    };
+
+    const mapped = partnerServices.map((s) => ({
+      value: s.name,
+      label: s.name,
+      desc: s.description || `${s.durationMinutes || 45} phút`,
+      priceLabel: formatVnd(s.defaultPrice),
+    }));
+
+    if (
+      formData.treatment &&
+      !partnerServices.some((s) => s.name === formData.treatment)
+    ) {
+      return [
+        emptyOption,
+        {
+          value: formData.treatment,
+          label: formData.treatment,
+          desc: `Dịch vụ đã chọn tại ${selectedBusiness?.name || 'đối tác'}`,
+        },
+        ...mapped,
+      ];
+    }
+
+    return [emptyOption, ...mapped];
+  }, [partnerServices, formData.treatment, selectedBusiness?.name]);
+
+  const selectedServiceObj = useMemo(
+    () => partnerServices.find((s) => s.name === formData.treatment) || null,
+    [partnerServices, formData.treatment]
+  );
+
+  const handleBusinessChange = (nextBizId) => {
+    setFormData((prev) => ({
+      ...prev,
+      businessId: nextBizId,
+      // Reset Gói dịch vụ về rỗng (có thể bỏ trống) khi đổi Đối tác kinh doanh
+      treatment: '',
+    }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -571,7 +642,7 @@ export default function BookingPage({
     const cleanDigits = formData.phone.replace(/\D/g, '');
 
     if (!cleanName) {
-      nextErrors.name = 'Chưa nhập họ và tên người khám';
+      nextErrors.name = 'Chưa nhập họ và tên người đặt lịch';
     }
     if (!formData.phone.trim()) {
       nextErrors.phone = 'Chưa nhập số điện thoại liên hệ';
@@ -591,14 +662,17 @@ export default function BookingPage({
 
     setSubmitting(true);
     const res = await createUnifiedBooking({
-      businessId: 'biz-hh-dental',
-      serviceName: formData.treatment,
+      businessId: selectedBusiness?.id || 'biz-hh-dental',
+      serviceId: selectedServiceObj?.id || null,
+      serviceName: formData.treatment.trim(), // Cho phép bỏ trống!
+      customerUser: user,
       customerName: cleanName,
       customerPhone: formData.phone.trim(),
+      customerEmail: user?.email || '',
       appointmentDate: formData.appointmentDate,
       appointmentTime: formData.appointmentTime,
       notes: formData.note.trim(),
-      referralCode: partner?.code || refCode,
+      referralCode: partner?.code || refCode.trim(),
     });
     setSubmitting(false);
 
@@ -606,6 +680,7 @@ export default function BookingPage({
       setServerError(res.error);
     } else {
       setBookingSuccess(res);
+      refreshEcosystem();
       window.scrollTo({ top: 0, behavior: 'smooth' });
       confetti({
         particleCount: 80,
@@ -615,11 +690,24 @@ export default function BookingPage({
     }
   };
 
+  const activePhone = selectedBusiness?.phone || '0938 033 032';
+  const activePhoneHref = `tel:${activePhone.replace(/\s+/g, '')}`;
+  const activeAddress = selectedBusiness?.address || 'Chung cư Kingdom, Quận 10, TP.HCM';
+  const activeHours =
+    selectedBusiness?.locations?.[0]?.openingHours ||
+    'T2 – CN: 08:30 – 20:00';
+  const notePlaceholder =
+    selectedBusiness?.slug === 'new-hair-salon'
+      ? 'Ví dụ: Muốn tư vấn uốn sóng lơi Hàn Quốc và nhuộm nâu Bambi tôn da...'
+      : selectedBusiness?.slug === 'hh-dental'
+        ? 'Ví dụ: Ê buốt răng hàm dưới bên phải, muốn tư vấn bọc sứ...'
+        : `Ví dụ: Yêu cầu tư vấn thêm hoặc ghi chú khung giờ tại ${selectedBusiness?.name || 'cơ sở'}...`;
+
   return (
     <div className="min-h-screen bg-ambient-mesh text-foreground flex flex-col">
-      {/* Thanh phụ ngữ cảnh trang đặt lịch (không sticky để tránh trùng thanh điều hướng Toàn Mỹ Group) */}
+      {/* Thanh phụ ngữ cảnh trang đặt lịch đa đối tác OneTouch */}
       <div className="relative z-20 bg-white/[0.03] border-b border-white/10">
-        <div className="max-w-[880px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div className="max-w-[960px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -627,32 +715,33 @@ export default function BookingPage({
               className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-foreground whitespace-nowrap outline-none hover:bg-button-hover transition-colors shrink-0"
             >
               <ArrowLeft className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>Nha Khoa HH Dental</span>
+              <span>Quay lại OneTouch</span>
             </button>
 
             <span className="hidden sm:inline text-xs font-semibold text-muted truncate">
-              Đặt lịch khám trực tuyến
+              Đặt lịch đa doanh nghiệp · {selectedBusiness?.name || 'Toàn Mỹ Group'}
             </span>
           </div>
 
           <a
-            href="tel:0938033032"
+            href={activePhoneHref}
             className="inline-flex min-h-9 items-center gap-2 rounded-xl border border-border-strong bg-surface px-3 py-1.5 text-xs font-medium text-foreground whitespace-nowrap outline-none hover:bg-button-hover transition-colors tabular-nums shrink-0"
           >
             <Phone className="size-3.5 text-primary shrink-0" aria-hidden="true" />
-            <span>0938 033 032</span>
+            <span>{activePhone}</span>
           </a>
         </div>
       </div>
 
       <main className="flex-1 py-6 sm:py-10 px-4 sm:px-6">
-        <div className="max-w-[880px] mx-auto space-y-5">
+        <div className="max-w-[960px] mx-auto space-y-5">
           <ClaimedVoucher500kBanner />
+
           {bookingSuccess ? (
             /* ===================== TRẠNG THÁI: ĐẶT LỊCH THÀNH CÔNG ===================== */
-            <div className="max-w-2xl mx-auto rounded-2xl border border-border bg-surface p-5 sm:p-8">
+            <div className="max-w-2xl mx-auto glass-panel-glow rounded-3xl p-5 sm:p-8">
               <div className="flex items-start gap-3.5">
-                <div className="size-10 rounded-full bg-emerald-500/10 text-emerald-700 flex items-center justify-center shrink-0">
+                <div className="size-10 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center shrink-0">
                   <CheckCircle2 className="size-5" aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
@@ -660,32 +749,32 @@ export default function BookingPage({
                     Đã ghi nhận lịch hẹn của {formData.name}
                   </h1>
                   <p className="mt-1 text-sm text-muted leading-relaxed text-pretty">
-                    Bộ phận Lễ tân HH Dental sẽ gọi xác nhận qua số{' '}
+                    Bộ phận tiếp nhận tại <strong className="text-foreground">{selectedBusiness?.name}</strong> sẽ gọi xác nhận qua số{' '}
                     <strong className="font-semibold text-foreground tabular-nums">{formData.phone}</strong>{' '}
-                    trong vòng 15 phút làm việc.
+                    trong ít phút.
                   </p>
                 </div>
               </div>
 
               {/* Phiếu hẹn điện tử kèm QR Check-in */}
-              <div className="mt-6 rounded-2xl border border-border bg-background p-5">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-5 border-b border-border">
+              <div className="mt-6 rounded-2xl border border-white/10 bg-black/40 p-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-5 border-b border-white/10">
                   <div>
                     <span className="text-xs font-medium uppercase tracking-wider text-muted block">
-                      Mã phiếu hẹn tiếp nhận
+                      Mã phiếu hẹn OneTouch
                     </span>
                     <span className="mt-1 block text-2xl font-bold font-mono text-primary tabular-nums">
                       {bookingSuccess.bookingCode}
                     </span>
-                    <span className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                    <span className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-teal-300">
                       <Check className="size-3.5 shrink-0" aria-hidden="true" />
-                      <span>Miễn phí Khám tổng quát &amp; Chụp phim CT 3D (0đ)</span>
+                      <span>Ưu tiên tiếp đón đúng khung giờ tại {selectedBusiness?.name}</span>
                     </span>
                   </div>
 
                   <div className="p-2.5 bg-white rounded-xl border border-white/20 shrink-0 self-start sm:self-center">
                     <QRCodeSVG
-                      value={`HH-CHECKIN:${bookingSuccess.bookingCode}:${formData.phone}`}
+                      value={`ONETOUCH-CHECKIN:${bookingSuccess.bookingCode}:${selectedBusiness?.slug || 'partner'}:${formData.phone}`}
                       size={88}
                       level="M"
                     />
@@ -698,8 +787,14 @@ export default function BookingPage({
                 {/* Khối nhãn - giá trị chi tiết lịch hẹn */}
                 <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                   <div>
-                    <dt className="text-xs text-muted">Dịch vụ đăng ký</dt>
-                    <dd className="mt-0.5 font-medium text-foreground">{formData.treatment}</dd>
+                    <dt className="text-xs text-muted">Đối tác kinh doanh</dt>
+                    <dd className="mt-0.5 font-semibold text-foreground">{selectedBusiness?.name}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-muted">Gói dịch vụ đăng ký</dt>
+                    <dd className="mt-0.5 font-medium text-foreground">
+                      {formData.treatment.trim() || 'Chưa chọn gói (Tư vấn trực tiếp tại cơ sở)'}
+                    </dd>
                   </div>
                   <div>
                     <dt className="text-xs text-muted">Thời gian dự kiến</dt>
@@ -707,20 +802,18 @@ export default function BookingPage({
                       {formData.appointmentTime} · Ngày {formatViDate(formData.appointmentDate)}
                     </dd>
                   </div>
-                  {(partner || refCode) && (
-                    <div>
+                  <div>
+                    <dt className="text-xs text-muted">Địa điểm phục vụ</dt>
+                    <dd className="mt-0.5 font-medium text-foreground">{activeAddress}</dd>
+                  </div>
+                  {(partner || refCode.trim()) && (
+                    <div className="sm:col-span-2">
                       <dt className="text-xs text-muted">Mã ưu đãi giới thiệu</dt>
                       <dd className="mt-0.5 font-mono font-semibold text-primary">
-                        #{partner ? partner.code : refCode.toUpperCase()}
+                        #{partner ? partner.code : refCode.trim().toUpperCase()}
                       </dd>
                     </div>
                   )}
-                  <div>
-                    <dt className="text-xs text-muted">Địa điểm thăm khám</dt>
-                    <dd className="mt-0.5 font-medium text-foreground">
-                      Chung cư Kingdom, Quận 10, TP.HCM
-                    </dd>
-                  </div>
                 </dl>
               </div>
 
@@ -731,8 +824,8 @@ export default function BookingPage({
                     setBookingSuccess(null);
                     setFormData((prev) => ({
                       ...prev,
-                      name: '',
-                      phone: '',
+                      name: user?.fullName || '',
+                      phone: user?.phone || '',
                       note: '',
                     }));
                   }}
@@ -746,13 +839,12 @@ export default function BookingPage({
                   onClick={onBackToWebsite}
                   className="inline-flex min-h-11 md:min-h-10 items-center justify-center rounded-xl bg-primary px-6 py-2 text-sm font-medium text-primary-foreground whitespace-nowrap outline-none hover:bg-primary-hover transition-colors"
                 >
-                  Về trang chủ phòng khám
+                  Về trang chủ OneTouch
                 </button>
               </div>
 
-              {/* Liên kết kiểm tra nhanh cho nhân sự nội bộ */}
-              <div className="mt-6 pt-4 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-                <span>Lịch hẹn đã đồng bộ sang danh sách chờ khám CRM.</span>
+              <div className="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                <span>Lịch hẹn đã đồng bộ trực tiếp sang hệ thống Toàn Mỹ CRM.</span>
                 <div className="flex items-center gap-4">
                   <button
                     type="button"
@@ -774,32 +866,84 @@ export default function BookingPage({
               </div>
             </div>
           ) : (
-            /* ===================== FORM ĐẶT LỊCH KHÁM (2 CỘT DESKTOP, 1 CỘT MOBILE) ===================== */
+            /* ===================== FORM ĐẶT LỊCH ĐA DOANH NGHIỆP (2 CỘT DESKTOP, 1 CỘT MOBILE) ===================== */
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Cột trái: Form 1 cột thẳng mép chuẩn UI/UX (7 cột) */}
-              <section className="lg:col-span-7 rounded-2xl border border-border bg-surface p-5 sm:p-6">
+              {/* Cột trái: Form đặt lịch Custom đa nền tảng (7 cột) */}
+              <section className="lg:col-span-7 glass-panel-glow rounded-3xl p-5 sm:p-7">
                 <div>
-                  <h1 className="text-xl font-bold text-foreground text-balance">
-                    Đặt lịch thăm khám &amp; tư vấn
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-500/30 bg-teal-500/15 px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-teal-300">
+                    <Sparkles className="size-3" aria-hidden="true" />
+                    <span>OneTouch Multi-Partner Booking</span>
+                  </span>
+                  <h1 className="mt-2.5 text-xl sm:text-2xl font-bold text-foreground text-balance">
+                    Đặt lịch hẹn trực tuyến đa doanh nghiệp
                   </h1>
                   <p className="mt-1 text-sm text-muted leading-relaxed text-pretty">
-                    Điền thông tin bên dưới để giữ lịch hẹn trước, không phải chờ đợi khi đến phòng khám.
+                    Chọn Đối tác kinh doanh bạn muốn trải nghiệm, sau đó chọn Gói dịch vụ tương ứng (có thể bỏ trống để tư vấn trực tiếp tại cơ sở).
                   </p>
                 </div>
 
-                {/* Banner chỉ dành cho lỗi kết nối máy chủ */}
                 {serverError && (
                   <div
                     role="alert"
-                    className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3.5 flex items-start gap-2.5 text-sm text-red-700"
+                    className="mt-5 rounded-xl border border-rose-500/40 bg-rose-950/60 p-3.5 flex items-start gap-2.5 text-sm text-rose-200"
                   >
-                    <AlertCircle className="size-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
+                    <AlertCircle className="size-4 text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{serverError}</span>
                   </div>
                 )}
 
-                <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-3.5">
-                  {/* 1. Họ và tên */}
+                <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+                  {/* 1. Chọn Đối tác kinh doanh */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        id={businessLabelId}
+                        htmlFor={businessFieldId}
+                        className="inline-flex items-center gap-1.5 w-fit cursor-pointer text-sm font-semibold text-foreground"
+                      >
+                        <Building2 className="size-4 text-primary shrink-0" aria-hidden="true" />
+                        <span>1. Chọn Đối tác kinh doanh</span>
+                      </label>
+                      <span className="text-xs font-medium text-teal-300 tabular-nums">
+                        {businesses.length} đối tác xác thực
+                      </span>
+                    </div>
+                    <CustomSelect
+                      id={businessFieldId}
+                      labelId={businessLabelId}
+                      value={selectedBusiness?.id || ''}
+                      options={businessOptions}
+                      onChange={handleBusinessChange}
+                    />
+                  </div>
+
+                  {/* 2. Chọn Gói dịch vụ của Đối tác đang chọn (Có thể bỏ trống) */}
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        id={serviceLabelId}
+                        htmlFor={serviceId}
+                        className="block w-fit cursor-pointer text-sm font-semibold text-foreground"
+                      >
+                        2. Gói dịch vụ của {selectedBusiness?.name || 'Đối tác'}
+                      </label>
+                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-slate-300 whitespace-nowrap">
+                        Có thể bỏ trống
+                      </span>
+                    </div>
+                    <CustomSelect
+                      id={serviceId}
+                      labelId={serviceLabelId}
+                      value={formData.treatment}
+                      options={serviceOptions}
+                      onChange={(val) => setFormData({ ...formData, treatment: val })}
+                    />
+                  </div>
+
+                  <hr className="border-white/10 my-2" />
+
+                  {/* 3. Họ và tên */}
                   <div className="space-y-1.5">
                     <label htmlFor={nameId} className="block w-fit cursor-pointer text-sm font-medium text-foreground">
                       Họ và tên
@@ -816,13 +960,15 @@ export default function BookingPage({
                       }}
                       placeholder="Ví dụ: Nguyễn Văn An"
                       aria-invalid={Boolean(fieldErrors.name)}
-                      className={`w-full h-11 md:h-10 rounded-xl border bg-surface px-4 text-base md:text-sm text-foreground placeholder:text-muted outline-none transition-colors ${fieldErrors.name ? 'border-red-500' : 'border-border-strong focus:border-focus'
+                      className={`w-full h-11 md:h-10 rounded-xl border bg-surface px-4 text-base md:text-sm text-foreground placeholder:text-muted outline-none transition-colors ${fieldErrors.name ? 'border-rose-500' : 'border-border-strong focus:border-focus'
                         }`}
                     />
-                    <p className="min-h-4 text-xs text-red-600">{fieldErrors.name}</p>
+                    {fieldErrors.name && (
+                      <p className="text-xs text-rose-400">{fieldErrors.name}</p>
+                    )}
                   </div>
 
-                  {/* 2. Số điện thoại liên hệ */}
+                  {/* 4. Số điện thoại liên hệ */}
                   <div className="space-y-1.5">
                     <label htmlFor={phoneId} className="block w-fit cursor-pointer text-sm font-medium text-foreground">
                       Số điện thoại liên hệ
@@ -840,31 +986,15 @@ export default function BookingPage({
                       }}
                       placeholder="Ví dụ: 0912 345 678"
                       aria-invalid={Boolean(fieldErrors.phone)}
-                      className={`w-full h-11 md:h-10 rounded-xl border bg-surface px-4 text-base md:text-sm text-foreground placeholder:text-muted outline-none transition-colors tabular-nums ${fieldErrors.phone ? 'border-red-500' : 'border-border-strong focus:border-focus'
+                      className={`w-full h-11 md:h-10 rounded-xl border bg-surface px-4 text-base md:text-sm text-foreground placeholder:text-muted outline-none transition-colors tabular-nums ${fieldErrors.phone ? 'border-rose-500' : 'border-border-strong focus:border-focus'
                         }`}
                     />
-                    <p className="min-h-4 text-xs text-red-600">{fieldErrors.phone}</p>
+                    {fieldErrors.phone && (
+                      <p className="text-xs text-rose-400">{fieldErrors.phone}</p>
+                    )}
                   </div>
 
-                  {/* 3. Chọn Dịch vụ quan tâm (Custom Select) */}
-                  <div className="space-y-1.5">
-                    <label
-                      id={serviceLabelId}
-                      htmlFor={serviceId}
-                      className="block w-fit cursor-pointer text-sm font-medium text-foreground"
-                    >
-                      Dịch vụ quan tâm
-                    </label>
-                    <CustomSelect
-                      id={serviceId}
-                      labelId={serviceLabelId}
-                      value={formData.treatment}
-                      options={serviceOptions}
-                      onChange={(val) => setFormData({ ...formData, treatment: val })}
-                    />
-                  </div>
-
-                  {/* 4. Chọn Ngày khám dự kiến */}
+                  {/* 5. Ngày & Khung giờ hẹn */}
                   <div className="pt-1 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <label
@@ -872,7 +1002,7 @@ export default function BookingPage({
                         htmlFor={dateId}
                         className="w-fit cursor-pointer text-sm font-medium text-foreground whitespace-nowrap"
                       >
-                        Ngày khám dự kiến
+                        Ngày hẹn dự kiến
                       </label>
                       <div className="flex items-center gap-1.5 text-xs shrink-0">
                         <button
@@ -898,39 +1028,57 @@ export default function BookingPage({
                       </div>
                     </div>
 
-                    <CustomDatePicker
-                      id={dateId}
-                      labelId={dateLabelId}
-                      value={formData.appointmentDate}
-                      minIso={minDateIso}
-                      onChange={(iso) => setFormData({ ...formData, appointmentDate: iso })}
-                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <CustomDatePicker
+                        id={dateId}
+                        labelId={dateLabelId}
+                        value={formData.appointmentDate}
+                        minIso={minDateIso}
+                        onChange={(iso) => setFormData({ ...formData, appointmentDate: iso })}
+                      />
+
+                      <div>
+                        <span id={timeLabelId} className="sr-only">
+                          Khung giờ hẹn
+                        </span>
+                        <CustomSelect
+                          id={timeId}
+                          labelId={timeLabelId}
+                          value={formData.appointmentTime}
+                          options={TIME_SLOTS}
+                          icon={Clock}
+                          onChange={(val) => setFormData({ ...formData, appointmentTime: val })}
+                        />
+                      </div>
+                    </div>
                   </div>
 
-                  {/* 5. Chọn Khung giờ hẹn */}
+                  {/* 6. Mã giới thiệu / Voucher */}
                   <div className="pt-1 space-y-1.5">
-                    <label
-                      id={timeLabelId}
-                      htmlFor={timeId}
-                      className="block w-fit cursor-pointer text-sm font-medium text-foreground"
-                    >
-                      Khung giờ hẹn
-                    </label>
-                    <CustomSelect
-                      id={timeId}
-                      labelId={timeLabelId}
-                      value={formData.appointmentTime}
-                      options={TIME_SLOTS}
-                      icon={Clock}
-                      onChange={(val) => setFormData({ ...formData, appointmentTime: val })}
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor={refInputId} className="w-fit cursor-pointer text-sm font-medium text-foreground">
+                        Mã giới thiệu / Voucher CTV
+                      </label>
+                      <span className="text-xs text-muted whitespace-nowrap">Không bắt buộc</span>
+                    </div>
+                    <input
+                      id={refInputId}
+                      type="text"
+                      value={refCode}
+                      onChange={(e) => {
+                        setRefCode(e.target.value.toUpperCase());
+                        if (partner) setPartner(null);
+                      }}
+                      placeholder="Ví dụ: P102 hoặc TMG500K"
+                      className="w-full h-11 md:h-10 rounded-xl border border-border-strong bg-surface px-4 text-base md:text-sm font-mono text-foreground placeholder:font-sans placeholder:text-muted outline-none transition-colors focus:border-focus"
                     />
                   </div>
 
-                  {/* 6. Ghi chú triệu chứng (Trường tuỳ chọn duy nhất -> đánh dấu "Không bắt buộc") */}
+                  {/* 7. Ghi chú yêu cầu */}
                   <div className="pt-1 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
                       <label htmlFor={noteId} className="w-fit cursor-pointer text-sm font-medium text-foreground">
-                        Ghi chú triệu chứng
+                        Ghi chú yêu cầu
                       </label>
                       <span className="text-xs text-muted whitespace-nowrap">Không bắt buộc</span>
                     </div>
@@ -939,14 +1087,13 @@ export default function BookingPage({
                       rows={3}
                       value={formData.note}
                       onChange={(e) => setFormData({ ...formData, note: e.target.value })}
-                      placeholder="Ví dụ: Ê buốt răng hàm dưới bên phải, muốn tư vấn bọc sứ..."
+                      placeholder={notePlaceholder}
                       className="w-full rounded-xl border border-border-strong bg-surface px-4 py-2.5 text-base md:text-sm text-foreground placeholder:text-muted outline-none transition-colors focus:border-focus"
                     />
                   </div>
 
                   <input type="hidden" name="ref" value={refCode} />
 
-                  {/* Nút gửi duy nhất trong form: cùng mép trái phải với các ô nhập */}
                   <div className="pt-2">
                     <button
                       type="submit"
@@ -955,48 +1102,47 @@ export default function BookingPage({
                       onClick={(e) => {
                         if (submitting || e.detail > 1) e.preventDefault();
                       }}
-                      className={`relative inline-flex min-h-11 md:min-h-10 w-full items-center justify-center rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground whitespace-nowrap outline-none hover:bg-primary-hover transition-colors ${submitting ? 'cursor-progress' : ''
+                      className={`relative inline-flex min-h-11 md:min-h-10 w-full items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-bold text-slate-950 whitespace-nowrap outline-none hover:bg-slate-200 transition-colors shadow-xl ${submitting ? 'cursor-progress' : ''
                         }`}
                     >
                       <span className={submitting ? 'invisible' : ''}>
-                        Xác nhận đặt lịch khám
+                        Xác nhận đặt lịch tại {selectedBusiness?.name || 'OneTouch'}
                       </span>
                       {submitting && (
                         <Loader2
-                          className="absolute inset-0 m-auto size-4 animate-spin motion-reduce:animate-none"
+                          className="absolute inset-0 m-auto size-4 animate-spin text-slate-950 motion-reduce:animate-none"
                           aria-hidden="true"
                         />
                       )}
                     </button>
 
                     <p className="mt-2.5 text-xs text-muted text-center text-pretty">
-                      Bảo mật thông tin y tế · Miễn phí khám ban đầu &amp; tư vấn phác đồ.
+                      Bảo mật thông tin khách hàng · Đồng bộ lịch hẹn tức thì trên nền tảng OneTouch.
                     </p>
                   </div>
                 </form>
               </section>
 
-              {/* Cột phải: Tóm tắt quyền lợi ưu đãi & Địa chỉ phòng khám (5 cột) */}
+              {/* Cột phải: Tóm tắt lịch hẹn & Thông tin Đối tác đang chọn (5 cột) */}
               <aside className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
-                {/* Hiển thị mã ưu đãi nếu đi từ QR Voucher CTV (CHỈ HIỆN MÃ ID, KHÔNG HIỆN TÊN CTV) */}
-                {(partner || refCode) && (
-                  <div className="rounded-2xl border border-border bg-primary-light p-4 sm:p-5">
+                {(partner || refCode.trim()) && (
+                  <div className="rounded-2xl border border-teal-500/30 bg-primary-light p-4 sm:p-5">
                     <div className="flex items-start gap-3">
                       <div className="size-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center shrink-0">
                         <ShieldCheck className="size-5" aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                          Đã kích hoạt thẻ ưu đãi
+                        <p className="text-xs font-semibold uppercase tracking-wider text-teal-300">
+                          Đã kích hoạt mã ưu đãi
                         </p>
                         <p className="mt-0.5 text-sm font-semibold text-foreground">
                           Mã giới thiệu:{' '}
-                          <span className="font-mono text-primary">
-                            #{partner ? partner.code : refCode.toUpperCase()}
+                          <span className="font-mono text-[#f5d78e]">
+                            #{partner ? partner.code : refCode.trim().toUpperCase()}
                           </span>
                         </p>
-                        <p className="mt-1 text-xs text-foreground/80 leading-relaxed line-clamp-2 text-pretty">
-                          Miễn phí khám tổng quát, chụp CT 3D và hưởng ưu đãi tại quầy lễ tân.
+                        <p className="mt-1 text-xs text-foreground/80 leading-relaxed text-pretty">
+                          Quyền lợi ưu đãi được tự động gắn kèm khi bạn hoàn tất đặt lịch trên OneTouch.
                         </p>
                       </div>
                     </div>
@@ -1004,15 +1150,25 @@ export default function BookingPage({
                 )}
 
                 {/* Tóm tắt lịch hẹn đang chọn */}
-                <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-3.5">
+                <div className="glass-panel rounded-2xl p-4 sm:p-5 space-y-3.5">
                   <h2 className="text-base font-semibold text-foreground">
                     Tóm tắt lịch hẹn
                   </h2>
 
                   <dl className="space-y-2.5 text-sm">
                     <div className="flex items-start justify-between gap-3">
-                      <dt className="text-muted shrink-0">Dịch vụ</dt>
-                      <dd className="font-medium text-foreground text-right truncate">{formData.treatment}</dd>
+                      <dt className="text-muted shrink-0">Đối tác</dt>
+                      <dd className="font-semibold text-foreground text-right truncate">
+                        {selectedBusiness?.name || '—'}
+                      </dd>
+                    </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <dt className="text-muted shrink-0">Gói dịch vụ</dt>
+                      <dd className="font-medium text-foreground text-right">
+                        {formData.treatment.trim() || (
+                          <span className="text-slate-400 italic">Để trống (Tư vấn trực tiếp)</span>
+                        )}
+                      </dd>
                     </div>
                     <div className="flex items-center justify-between gap-3">
                       <dt className="text-muted shrink-0">Thời gian</dt>
@@ -1020,30 +1176,61 @@ export default function BookingPage({
                         {formData.appointmentTime} · {formatViDate(formData.appointmentDate)}
                       </dd>
                     </div>
-                    <div className="pt-2.5 border-t border-border flex items-center justify-between gap-3">
-                      <dt className="text-muted shrink-0">Phí khám &amp; CT 3D</dt>
-                      <dd className="font-bold text-primary tabular-nums whitespace-nowrap">0đ (Miễn phí)</dd>
+                    <div className="pt-2.5 border-t border-white/10 flex items-center justify-between gap-3">
+                      <dt className="text-muted shrink-0">Chi phí dự kiến</dt>
+                      <dd className="font-bold text-teal-300 tabular-nums whitespace-nowrap">
+                        {selectedServiceObj
+                          ? formatVnd(selectedServiceObj.defaultPrice)
+                          : 'Báo giá tại cơ sở'}
+                      </dd>
                     </div>
                   </dl>
                 </div>
 
-                {/* Thông tin phòng khám */}
-                <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 space-y-2.5 text-xs sm:text-sm">
-                  <h2 className="text-base font-semibold text-foreground">
-                    Địa chỉ thăm khám
-                  </h2>
-                  <div className="flex items-start gap-2.5 text-foreground/85">
-                    <MapPin className="size-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>Chung cư Kingdom, Quận 10, TP.HCM</span>
+                {/* Thông tin Đối tác đang chọn */}
+                {selectedBusiness && (
+                  <div className="glass-panel rounded-2xl overflow-hidden text-xs sm:text-sm">
+                    {selectedBusiness.coverImageUrl && (
+                      <div className="aspect-[16/8] w-full bg-slate-900 overflow-hidden">
+                        <img
+                          src={selectedBusiness.coverImageUrl}
+                          alt={selectedBusiness.name}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.target.src = '/hhdental/hero-implant.webp';
+                          }}
+                        />
+                      </div>
+                    )}
+                    <div className="p-4 sm:p-5 space-y-2.5">
+                      <div>
+                        <h2 className="text-base font-semibold text-foreground">
+                          {selectedBusiness.name}
+                        </h2>
+                        {selectedBusiness.tagline && (
+                          <p className="text-xs text-[#f5d78e] mt-0.5">{selectedBusiness.tagline}</p>
+                        )}
+                      </div>
+                      <div className="flex items-start gap-2.5 text-foreground/85">
+                        <MapPin className="size-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{activeAddress}</span>
+                      </div>
+                      <div className="flex items-center gap-2.5 text-foreground/85 tabular-nums">
+                        <Clock className="size-4 text-primary shrink-0" aria-hidden="true" />
+                        <span>{activeHours}</span>
+                      </div>
+                      <div className="flex items-center gap-2.5 text-foreground/85 tabular-nums">
+                        <Phone className="size-4 text-primary shrink-0" aria-hidden="true" />
+                        <span>{activePhone}</span>
+                      </div>
+                      {selectedBusiness.metadata?.license && (
+                        <p className="pt-2 border-t border-white/10 text-xs text-muted truncate">
+                          GPHĐ Sở Y Tế: <span className="font-mono">{selectedBusiness.metadata.license}</span>
+                        </p>
+                      )}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2.5 text-foreground/85 tabular-nums">
-                    <Clock className="size-4 text-primary shrink-0" aria-hidden="true" />
-                    <span>T2 – T7: 08:30 – 19:30 · CN: 08:30 – 17:00</span>
-                  </div>
-                  <p className="pt-2 border-t border-border text-xs text-muted truncate">
-                    GPHĐ Sở Y Tế: <span className="font-mono">09252/HCM-GPHĐ</span>
-                  </p>
-                </div>
+                )}
               </aside>
             </div>
           )}

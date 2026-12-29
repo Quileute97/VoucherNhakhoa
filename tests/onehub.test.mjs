@@ -29,12 +29,13 @@ async function runOneHubSuite() {
   console.log('=== TOÀN MỸ GROUP PHASE 10 AUTOMATED TEST SUITE ===\n');
   resetEcosystemStateForTests();
 
-  // 1. Initial 5 Service Categories & Dynamic Extensibility
-  console.log('1. Testing 5 Initial Service Categories & Dynamic Category Configuration...');
+  // 1. Initial 6 Service Categories (including New Hair Salon) & Dynamic Extensibility
+  console.log('1. Testing 6 Initial Service Categories & Dynamic Category Configuration...');
   const initialCats = getCategories();
-  assert.equal(initialCats.length, 5, 'Must ship with 5 initial categories');
+  assert.equal(initialCats.length, 6, 'Must ship with 6 initial categories');
   const expectedSlugs = [
     'dental-care',
+    'new-hair-salon',
     'weight-control',
     'studio',
     'live-music',
@@ -51,14 +52,14 @@ async function runOneHubSuite() {
     /FORBIDDEN/
   );
 
-  // Platform Admin adds a 6th category dynamically without code changes
+  // Platform Admin adds a 7th category dynamically without code changes
   const spaCat = await createServiceCategory(
     { id: 'admin-1', role: 'platform_admin' },
     { name: 'Wellness & Spa', nameVi: 'Chăm sóc sức khoẻ & Spa', shortDescription: 'Thư giãn trị liệu' }
   );
-  assert.equal(getCategories().length, 6);
+  assert.equal(getCategories().length, 7);
   assert.equal(spaCat.slug, 'wellness-spa');
-  console.log('   ✅ Passed: 5 initial categories + RBAC-protected dynamic category creation.\n');
+  console.log('   ✅ Passed: 6 initial categories (incl. New Hair Salon) + RBAC-protected dynamic category creation.\n');
 
   // 2. Multi-Category Business Registration & Discovery
   console.log('2. Testing Multi-Category Business Registration & Catalog...');
@@ -252,6 +253,29 @@ async function runOneHubSuite() {
   assert.equal(afterAdmin.unreadForCustomer, true);
   assert.equal(getSupportThreads().length, 1);
   console.log('   ✅ Passed: Live Support customer chat, phone capture & admin live reply.\n');
+
+  // 9. New Hair Salon Partner & Optional-Service Multi-Partner Booking Check
+  console.log('9. Testing New Hair Salon Partner & Optional Service Package Booking...');
+  const newHair = getBusinessBySlugOrId('new-hair-salon');
+  assert.ok(newHair, 'New Hair Salon partner must exist');
+  assert.equal(newHair.address, 'MM2 Trường Sơn, Phường 15, Quận 10, TP. Hồ Chí Minh');
+  assert.ok(newHair.services.length >= 6, 'New Hair Salon must include basic & signature hair services');
+
+  const bkOptionalService = await createUnifiedBooking({
+    businessId: newHair.id,
+    serviceId: null,
+    serviceName: '',
+    customerName: 'Nguyễn Minh Thư',
+    customerPhone: '0908777666',
+    appointmentDate: '2026-12-30',
+    appointmentTime: '14:00',
+    notes: 'Muốn tư vấn kiểu tóc trực tiếp tại salon',
+  });
+  assert.equal(bkOptionalService.success, true);
+  assert.equal(bkOptionalService.booking.businessId, 'biz-new-hair-salon');
+  assert.equal(bkOptionalService.booking.serviceId, null, 'Empty serviceId must remain null when omitted');
+  assert.match(bkOptionalService.booking.serviceName, /Chưa chọn gói/);
+  console.log('   ✅ Passed: New Hair Salon & optional-service multi-partner booking verified.\n');
 
   console.log('=== ALL TOÀN MỸ GROUP PHASE 10 UNIT & INTEGRATION TESTS PASSED 100% ===\n');
 }

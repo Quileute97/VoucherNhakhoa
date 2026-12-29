@@ -166,7 +166,11 @@ export async function createBookingCustomer({
     campaignInviteCode === 'TMG500K' ||
     rawRefInput === 'TMG500K';
 
-  const treatmentBase = treatment || 'Khám tổng quát & Chụp X-Quang 0đ';
+  const treatmentBase =
+    (treatment && String(treatment).trim()) ||
+    (businessName
+      ? 'Tư vấn trực tiếp tại cơ sở (Chưa chọn gói)'
+      : 'Khám tổng quát & Chụp X-Quang 0đ');
   const treatmentWithBiz =
     businessName && !treatmentBase.toLowerCase().includes(businessName.toLowerCase())
       ? `[${businessName}] ${treatmentBase}`

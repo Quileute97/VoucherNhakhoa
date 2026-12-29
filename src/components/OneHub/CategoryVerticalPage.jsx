@@ -47,7 +47,7 @@ export default function CategoryVerticalPage({
     const nextList = getBusinesses({ categorySlug: category?.slug || categorySlug });
     if (nextList.length > 0) {
       setSelectedBizId(nextList[0].id);
-      setSelectedServiceId(nextList[0].services?.[0]?.id || '');
+      setSelectedServiceId(initialServiceId || '');
     }
   }, [category?.slug, categorySlug, version]);
 
@@ -678,7 +678,7 @@ export default function CategoryVerticalPage({
                         Trang chủ Hệ sinh thái Toàn Mỹ Group
                       </span>
                       <span className="block text-xs text-slate-400 truncate">
-                        Khám phá đủ 5 chuyên trang dịch vụ
+                        Khám phá đủ {categories.length} chuyên trang dịch vụ
                       </span>
                     </div>
                   </div>

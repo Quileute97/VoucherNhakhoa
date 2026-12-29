@@ -120,7 +120,7 @@ function MinimalSelect({ id, labelId, value, options, onChange }) {
             const isSelected = opt.value === value;
             return (
               <button
-                key={opt.value}
+                key={opt.value === '' ? '__empty__' : opt.value}
                 type="button"
                 role="option"
                 aria-selected={isSelected}
@@ -276,8 +276,11 @@ export default function BookingWidget({
   currentUser = null,
   onBookingCompleted,
 }) {
+  const { businesses: allBusinesses, activeVoucher } = useOneHub();
   const nameId = useId();
   const phoneId = useId();
+  const partnerFieldId = useId();
+  const partnerLabelId = useId();
   const serviceFieldId = useId();
   const serviceLabelId = useId();
   const dateFieldId = useId();
@@ -292,11 +295,29 @@ export default function BookingWidget({
   tomorrow.setDate(tomorrow.getDate() + 1);
   const tomorrowIso = toIsoDate(tomorrow);
 
-  const services = business?.services || [];
+  const [selectedBusinessId, setSelectedBusinessId] = useState(
+    business?.id || allBusinesses[0]?.id || ''
+  );
+
+  useEffect(() => {
+    if (business?.id) {
+      setSelectedBusinessId(business.id);
+    }
+  }, [business?.id]);
+
+  // If currently selected partner matches the passed `business` prop, keep its merged showcase services
+  const activeBusiness =
+    (business && selectedBusinessId === business.id
+      ? business
+      : allBusinesses.find((b) => b.id === selectedBusinessId)) ||
+    business ||
+    allBusinesses[0];
+
+  const services = activeBusiness?.services || [];
   const defaultServiceId =
     preselectedServiceId && services.some((s) => s.id === preselectedServiceId)
       ? preselectedServiceId
-      : services[0]?.id || '';
+      : '';
 
   const [form, setForm] = useState({
     name: currentUser?.fullName || '',
@@ -309,7 +330,6 @@ export default function BookingWidget({
   });
   const [errors, setErrors] = useState({ name: '', phone: '' });
   const [serverError, setServerError] = useState('');
-  const { activeVoucher } = useOneHub();
   const [submitting, setSubmitting] = useState(false);
   const [completedBooking, setCompletedBooking] = useState(null);
 
@@ -325,13 +345,33 @@ export default function BookingWidget({
     }
   }, [initialRefCode]);
 
-  const serviceOptions = services.map((s) => ({
-    value: s.id,
-    label: s.name,
-    priceLabel: formatVnd(s.defaultPrice),
+  const partnerOptions = allBusinesses.map((b) => ({
+    value: b.id,
+    label: b.name,
+    priceLabel: b.categories?.[0]?.name || '',
   }));
 
-  const selectedServiceObj = services.find((s) => s.id === form.serviceId) || services[0];
+  const serviceOptions = [
+    {
+      value: '',
+      label: 'Để trống — Tư vấn trực tiếp tại cơ sở',
+      priceLabel: 'Tuỳ chọn',
+    },
+    ...services.map((s) => ({
+      value: s.id,
+      label: s.name,
+      priceLabel: formatVnd(s.defaultPrice),
+    })),
+  ];
+
+  const selectedServiceObj = form.serviceId
+    ? services.find((s) => s.id === form.serviceId) || null
+    : null;
+
+  const handlePartnerChange = (nextBizId) => {
+    setSelectedBusinessId(nextBizId);
+    setForm((prev) => ({ ...prev, serviceId: '' }));
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -349,9 +389,9 @@ export default function BookingWidget({
 
     setSubmitting(true);
     const res = await createUnifiedBooking({
-      businessId: business.id,
-      serviceId: selectedServiceObj?.id,
-      serviceName: selectedServiceObj?.name,
+      businessId: activeBusiness.id,
+      serviceId: selectedServiceObj?.id || null,
+      serviceName: selectedServiceObj?.name || '',
       customerUser: currentUser,
       customerName: form.name,
       customerPhone: form.phone,
@@ -382,10 +422,10 @@ export default function BookingWidget({
           </div>
           <div className="min-w-0">
             <h3 className="text-base font-bold text-white">
-              Đặt lịch thành công tại {business.name}
+              Đặt lịch thành công tại {activeBusiness.name}
             </h3>
             <p className="mt-0.5 text-xs text-slate-400">
-              {business.legacyCrmMode === 'hh_dental_customers'
+              {activeBusiness.legacyCrmMode === 'hh_dental_customers'
                 ? 'Đã đồng bộ trực tiếp sang hệ thống Lễ tân HH Dental CRM.'
                 : 'Cơ sở đã nhận lịch hẹn và sẽ xác nhận sớm nhất.'}
             </p>
@@ -394,12 +434,12 @@ export default function BookingWidget({
 
         <div className="rounded-2xl border border-white/10 bg-black/45 p-4 flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <span className="text-xs text-slate-400 block">Mã đặt lịch Toàn Mỹ Group</span>
+            <span className="text-xs text-slate-400 block">Mã đặt lịch OneTouch</span>
             <span className="mt-0.5 block text-lg font-bold font-mono text-white tabular-nums">
               {completedBooking.bookingCode}
             </span>
             <span className="mt-1 block text-xs text-slate-300 truncate">
-              {selectedServiceObj?.name} · {form.appointmentTime} ({formatViDate(form.appointmentDate)})
+              {selectedServiceObj?.name || 'Tư vấn trực tiếp (Chưa chọn gói)'} · {form.appointmentTime} ({formatViDate(form.appointmentDate)})
             </span>
             {completedBooking.partnerCode && (
               <span className="mt-1 inline-flex items-center gap-1 text-xs font-mono font-semibold text-teal-300">
@@ -433,9 +473,9 @@ export default function BookingWidget({
     <div className="glass-panel-glow rounded-3xl p-5 sm:p-6">
       <div className="pb-4 border-b border-white/10 flex items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-white">Đặt lịch trực tuyến</h3>
+          <h3 className="text-base font-bold text-white">Đặt lịch trực tuyến OneTouch</h3>
           <p className="mt-0.5 text-xs text-slate-400">
-            Giữ lịch nhanh tại {business.name} · Xác nhận tức thì
+            Chọn Đối tác kinh doanh &amp; Gói dịch vụ (có thể bỏ trống)
           </p>
         </div>
         <span className="rounded-full bg-teal-500/15 border border-teal-500/30 px-2.5 py-0.5 text-xs font-semibold text-teal-300 shrink-0">
@@ -454,6 +494,45 @@ export default function BookingWidget({
       )}
 
       <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3.5">
+        {partnerOptions.length > 0 && (
+          <div className="space-y-1.5">
+            <label
+              id={partnerLabelId}
+              htmlFor={partnerFieldId}
+              className="block w-fit cursor-pointer text-sm font-medium text-slate-200"
+            >
+              Đối tác kinh doanh
+            </label>
+            <MinimalSelect
+              id={partnerFieldId}
+              labelId={partnerLabelId}
+              value={activeBusiness?.id || ''}
+              options={partnerOptions}
+              onChange={handlePartnerChange}
+            />
+          </div>
+        )}
+
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              id={serviceLabelId}
+              htmlFor={serviceFieldId}
+              className="block w-fit cursor-pointer text-sm font-medium text-slate-200"
+            >
+              Gói dịch vụ
+            </label>
+            <span className="text-xs text-slate-400">Có thể bỏ trống</span>
+          </div>
+          <MinimalSelect
+            id={serviceFieldId}
+            labelId={serviceLabelId}
+            value={form.serviceId}
+            options={serviceOptions}
+            onChange={(val) => setForm({ ...form, serviceId: val })}
+          />
+        </div>
+
         <div className="space-y-1">
           <label htmlFor={nameId} className="block w-fit cursor-pointer text-sm font-medium text-slate-200">
             Họ và tên
@@ -494,25 +573,6 @@ export default function BookingWidget({
           />
           <p className="min-h-4 text-xs text-rose-400">{errors.phone}</p>
         </div>
-
-        {serviceOptions.length > 0 && (
-          <div className="space-y-1.5">
-            <label
-              id={serviceLabelId}
-              htmlFor={serviceFieldId}
-              className="block w-fit cursor-pointer text-sm font-medium text-slate-200"
-            >
-              Chọn dịch vụ
-            </label>
-            <MinimalSelect
-              id={serviceFieldId}
-              labelId={serviceLabelId}
-              value={form.serviceId}
-              options={serviceOptions}
-              onChange={(val) => setForm({ ...form, serviceId: val })}
-            />
-          </div>
-        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div className="space-y-1.5">
@@ -590,14 +650,12 @@ export default function BookingWidget({
           />
         </div>
 
-        {selectedServiceObj && (
-          <div className="pt-2 flex items-center justify-between text-sm">
-            <span className="text-slate-400">Chi phí dự kiến</span>
-            <span className="font-bold text-teal-300 tabular-nums">
-              {formatVnd(selectedServiceObj.defaultPrice)}
-            </span>
-          </div>
-        )}
+        <div className="pt-2 flex items-center justify-between text-sm">
+          <span className="text-slate-400">Chi phí dự kiến</span>
+          <span className="font-bold text-teal-300 tabular-nums">
+            {selectedServiceObj ? formatVnd(selectedServiceObj.defaultPrice) : 'Tư vấn tại cơ sở'}
+          </span>
+        </div>
 
         <button
           type="submit"

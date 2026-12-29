@@ -176,13 +176,42 @@ export function loadEcosystemState() {
           .replace(/https:\/\/hh-dental-crm\.drminhdat-work\.workers\.dev\/?/gi, 'https://crm-toanmygroup.cloud/');
         const parsed = JSON.parse(migratedRaw);
         if (parsed && Array.isArray(parsed.categories) && Array.isArray(parsed.businesses)) {
+          let stateChanged = migratedRaw !== raw;
+
+          // Auto-merge newly seeded ecosystem categories, partners, services, locations & rules
+          // so existing browser sessions immediately receive New Hair Salon without losing user data
+          const mergeById = (listKey, seedList) => {
+            if (!Array.isArray(parsed[listKey])) {
+              parsed[listKey] = structuredClone(seedList);
+              stateChanged = true;
+              return;
+            }
+            const existingIds = new Set(parsed[listKey].map((item) => item.id));
+            for (const item of seedList) {
+              if (!existingIds.has(item.id)) {
+                parsed[listKey].push(structuredClone(item));
+                stateChanged = true;
+              }
+            }
+          };
+
+          mergeById('categories', INITIAL_CATEGORIES);
+          mergeById('businesses', INITIAL_BUSINESSES);
+          mergeById('locations', INITIAL_LOCATIONS);
+          mergeById('services', INITIAL_SERVICES);
+          mergeById('businessMembers', INITIAL_BUSINESS_MEMBERS);
+          mergeById('commissionRules', INITIAL_COMMISSION_RULES);
+          mergeById('reviews', INITIAL_REVIEWS);
+
           if (!Array.isArray(parsed.blogPosts)) {
             parsed.blogPosts = structuredClone(INITIAL_BLOG_POSTS);
+            stateChanged = true;
           }
           if (!Array.isArray(parsed.supportThreads)) {
             parsed.supportThreads = [];
+            stateChanged = true;
           }
-          if (migratedRaw !== raw) {
+          if (stateChanged) {
             window.localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
           }
           return parsed;
@@ -968,13 +997,22 @@ export async function createUnifiedBooking({
     state.businesses.find((b) => b.id === businessId || b.slug === businessId) ||
     state.businesses[0];
 
-  const matchedService =
-    state.services.find((s) => s.id === serviceId) ||
-    state.services.find((s) => s.businessId === biz.id && s.name === serviceName) ||
-    state.services.find((s) => s.businessId === biz.id) ||
-    null;
+  const cleanServiceId = serviceId ? String(serviceId).trim() : '';
+  const cleanServiceName = serviceName ? String(serviceName).trim() : '';
 
-  const resolvedServiceName = serviceName || matchedService?.name || 'Dịch vụ tư vấn tiêu chuẩn';
+  // Service package is optional (có thể bỏ trống): only match when explicitly chosen
+  const matchedService = cleanServiceId
+    ? state.services.find((s) => s.id === cleanServiceId && s.businessId === biz.id) ||
+      state.services.find((s) => s.id === cleanServiceId) ||
+      null
+    : cleanServiceName
+      ? state.services.find(
+          (s) => s.businessId === biz.id && s.name.toLowerCase() === cleanServiceName.toLowerCase()
+        ) || null
+      : null;
+
+  const resolvedServiceName =
+    cleanServiceName || matchedService?.name || 'Tư vấn trực tiếp tại cơ sở (Chưa chọn gói)';
   const unitPrice = Number(matchedService?.defaultPrice ?? 0);
 
   // Auto-detect active 500k voucher from browser storage if not explicitly passed
