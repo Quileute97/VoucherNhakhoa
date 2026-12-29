@@ -37,6 +37,11 @@ export function checkRateLimit(actionKey, maxAttempts = 15, windowMs = 60_000) {
   return { allowed: true, retryAfterSeconds: 0 };
 }
 
+// Safe deep-clone helper (works across all browsers & older iOS/Zalo WebViews without structuredClone)
+function deepClone(val) {
+  return JSON.parse(JSON.stringify(val));
+}
+
 function makeId(prefix = 'id') {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
@@ -126,14 +131,14 @@ Chụp phim **CT Cone Beam 3D** giúp bác sĩ quan sát chính xác mật độ
 
 function createInitialState() {
   return {
-    categories: structuredClone(INITIAL_CATEGORIES),
-    businesses: structuredClone(INITIAL_BUSINESSES),
-    locations: structuredClone(INITIAL_LOCATIONS),
-    services: structuredClone(INITIAL_SERVICES),
-    businessMembers: structuredClone(INITIAL_BUSINESS_MEMBERS),
-    commissionRules: structuredClone(INITIAL_COMMISSION_RULES),
-    reviews: structuredClone(INITIAL_REVIEWS),
-    blogPosts: structuredClone(INITIAL_BLOG_POSTS),
+    categories: deepClone(INITIAL_CATEGORIES),
+    businesses: deepClone(INITIAL_BUSINESSES),
+    locations: deepClone(INITIAL_LOCATIONS),
+    services: deepClone(INITIAL_SERVICES),
+    businessMembers: deepClone(INITIAL_BUSINESS_MEMBERS),
+    commissionRules: deepClone(INITIAL_COMMISSION_RULES),
+    reviews: deepClone(INITIAL_REVIEWS),
+    blogPosts: deepClone(INITIAL_BLOG_POSTS),
     collaborators: [
       {
         id: 'collab-p102',
@@ -185,14 +190,15 @@ export function loadEcosystemState() {
           // so existing browser sessions immediately receive New Hair Salon without losing user data
           const mergeById = (listKey, seedList) => {
             if (!Array.isArray(parsed[listKey])) {
-              parsed[listKey] = structuredClone(seedList);
+              parsed[listKey] = deepClone(seedList);
               stateChanged = true;
               return;
             }
+            parsed[listKey] = parsed[listKey].filter((item) => item && typeof item === 'object' && item.id);
             const existingIds = new Set(parsed[listKey].map((item) => item.id));
             for (const item of seedList) {
               if (!existingIds.has(item.id)) {
-                parsed[listKey].push(structuredClone(item));
+                parsed[listKey].push(deepClone(item));
                 stateChanged = true;
               }
             }
@@ -219,7 +225,7 @@ export function loadEcosystemState() {
           }
 
           if (!Array.isArray(parsed.blogPosts)) {
-            parsed.blogPosts = structuredClone(INITIAL_BLOG_POSTS);
+            parsed.blogPosts = deepClone(INITIAL_BLOG_POSTS);
             stateChanged = true;
           }
           if (!Array.isArray(parsed.supportThreads)) {

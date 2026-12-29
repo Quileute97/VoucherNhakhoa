@@ -532,9 +532,9 @@ function getPartnerVoucherHighlights(partner) {
   }
 
   return {
-    branchLabel: `${partner.name.toUpperCase()} · ${(partner.district || partner.city || 'TP.HCM').toUpperCase()}`,
+    branchLabel: `${String(partner.name || 'ONETOUCH').toUpperCase()} · ${String(partner.district || partner.city || 'TP.HCM').toUpperCase()}`,
     voucherLabel: 'VOUCHER GIẢM 500.000Đ',
-    discountLine: (partner.tagline || 'ƯU ĐÃI ĐẶT LỊCH ONETOUCH').toUpperCase(),
+    discountLine: String(partner.tagline || 'ƯU ĐÃI ĐẶT LỊCH ONETOUCH').toUpperCase(),
   };
 }
 
