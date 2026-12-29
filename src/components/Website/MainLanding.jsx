@@ -54,7 +54,7 @@ export default function MainLanding({ onNavigate }) {
         {/* 5. Quy trình 6 bước chuẩn Sở Y Tế & Phản hồi khách hàng */}
         <ProcessAndStories onBookNow={handleBookNow} />
 
-        {/* 6. Đặt lịch khám trực tiếp ngay trong chuyên trang Nha khoa (Đồng bộ HH Dental CRM) */}
+        {/* 6. Đặt lịch khám trực tiếp ngay trong chuyên trang Nha khoa (Đồng bộ Nha Khoa Toàn Mỹ CRM) */}
         {hhDental && (
           <section id="dat-lich-nha-khoa" className="py-14 sm:py-20 bg-surface border-t border-border">
             <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10">
@@ -68,14 +68,14 @@ export default function MainLanding({ onNavigate }) {
                       Đặt lịch khám &amp; chụp phim CT 3D miễn phí (0đ)
                     </h2>
                     <p className="mt-2 text-sm text-muted leading-relaxed text-pretty">
-                      Lịch hẹn được đồng bộ trực tiếp sang hệ thống Quầy Lễ Tân HH Dental CRM để ưu tiên tiếp đón ngay khi bạn đến phòng khám.
+                      Lịch hẹn được đồng bộ trực tiếp sang hệ thống Quầy Lễ Tân Nha Khoa Toàn Mỹ CRM để ưu tiên tiếp đón ngay khi bạn đến phòng khám.
                     </p>
                   </div>
 
                   <div className="rounded-2xl border border-border bg-background p-5 space-y-3 text-sm">
                     <div className="flex items-center gap-2 font-semibold text-foreground">
                       <ShieldCheck className="size-4 text-primary shrink-0" aria-hidden="true" />
-                      <span>Nha Khoa HH Dental · GPHĐ 09252/HCM-GPHĐ</span>
+                      <span>Nha Khoa Toàn Mỹ · GPHĐ 09252/HCM-GPHĐ</span>
                     </div>
                     <p className="flex items-start gap-2 text-xs text-muted">
                       <MapPin className="size-4 text-primary shrink-0 mt-0.5" aria-hidden="true" />

@@ -426,7 +426,7 @@ export default function BookingWidget({
             </h3>
             <p className="mt-0.5 text-xs text-slate-400">
               {activeBusiness.legacyCrmMode === 'hh_dental_customers'
-                ? 'Đã đồng bộ trực tiếp sang hệ thống Lễ tân HH Dental CRM.'
+                ? 'Đã đồng bộ trực tiếp sang hệ thống Lễ tân Nha Khoa Toàn Mỹ CRM.'
                 : 'Cơ sở đã nhận lịch hẹn và sẽ xác nhận sớm nhất.'}
             </p>
           </div>

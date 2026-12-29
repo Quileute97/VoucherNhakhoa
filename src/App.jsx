@@ -142,7 +142,7 @@ function OneHubRouterShell() {
     if (navState.route !== 'blog' && navState.route !== 'blog-post') {
       const routeTitles = {
         home: SITE_TITLE_DEFAULT,
-        'dental-vertical': 'Nha Khoa HH Dental · Chuyên khoa Răng Hàm Mặt | Toàn Mỹ Group',
+        'dental-vertical': 'Nha Khoa Toàn Mỹ · Chuyên khoa Răng Hàm Mặt | Toàn Mỹ Group',
         explore: 'Khám phá Dịch vụ & Đối tác Xác thực | Toàn Mỹ Group',
         booking: 'Đặt lịch hẹn Ưu tiên Trực tuyến | Toàn Mỹ Group',
         account: 'Đăng nhập & Tài khoản Thống nhất | Toàn Mỹ Group',

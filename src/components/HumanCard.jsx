@@ -12,18 +12,20 @@ import { Globe } from 'lucide-react';
  */
 export const HumanCard = forwardRef(({
   partnerId = 'P102',
-  branchName = 'HH DENTAL - PHỐ HUẾ',
+  branchName = 'NHA KHOA TOÀN MỸ - QUẬN 10',
   voucherName = 'VOUCHER KHÁM 0Đ',
   discount = 'GIẢM 500.000Đ DỊCH VỤ SỨ & NIỀNG RĂNG',
   url = 'onetouch-toanmygroup.cloud/dat-lich?ref=P102',
   qrValue = null,
   theme = 'ivory',
   codeType = 'qr', // 'qr' hoặc 'barcode'
+  brandMark = '1T',
+  subtitlePrefix = 'Partner at',
 }, ref) => {
   // CHỈ HIỂN THỊ ID (Không hiển thị tên CTV)
   const cleanId = (partnerId || 'P102').trim().toUpperCase();
   const displayId = cleanId ? `#${cleanId}` : '#----';
-  const displayBranch = (branchName || 'HH DENTAL').toUpperCase();
+  const displayBranch = (branchName || 'NHA KHOA TOÀN MỸ').toUpperCase();
   const displayVoucher = (voucherName || 'VOUCHER ĐẶC BIỆT').toUpperCase();
   const displayDiscount = discount || 'GIẢM 500.000Đ';
   const displayUrl = url || `onetouch-toanmygroup.cloud/dat-lich?ref=${cleanId}`;
@@ -38,14 +40,14 @@ export const HumanCard = forwardRef(({
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    
+
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
-    
+
     // Tính góc nghiêng mềm mại tối đa ~9 độ
     const rX = ((y - centerY) / centerY) * -9;
     const rY = ((x - centerX) / centerX) * 9;
-    
+
     setRotateX(rX);
     setRotateY(rY);
 
@@ -172,22 +174,22 @@ export const HumanCard = forwardRef(({
           }}
         />
 
-        {/* ===================== CHỮ KÝ IN CHÌM WATERMARK HH. ===================== */}
+        {/* ===================== CHỮ KÝ IN CHÌM WATERMARK ===================== */}
         <div
           className={`absolute -right-2 top-1/2 -translate-y-1/2 pointer-events-none select-none font-black text-[130px] sm:text-[170px] tracking-tighter leading-none z-0 font-sans ${current.watermarkColor} ${current.watermarkOpacity} italic`}
           style={{
             transform: 'translateY(-48%) rotate(-2deg)',
           }}
         >
-          HH.
+          {brandMark}.
         </div>
 
         {/* ===================== HÀNG TRÊN: BRAND MARK & PARTNER ID ===================== */}
         <div className="relative z-10 flex items-start justify-between">
-          {/* Brand Mark HH. với chấm màu */}
+          {/* Brand Mark với chấm màu */}
           <div className="flex items-center">
             <span className={`font-black tracking-tighter text-2xl sm:text-3xl font-sans italic ${current.brandMark}`}>
-              HH
+              {brandMark}
             </span>
             <span className={`w-2.5 h-2.5 rounded-full ml-0.5 mt-2 ${current.dotColor} shrink-0`} />
           </div>
@@ -200,21 +202,21 @@ export const HumanCard = forwardRef(({
           </div>
         </div>
 
-        {/* ===================== PHẦN GIỮA: CHỈ HIỂN THỊ ID CTV & DỰ ÁN ===================== */}
+        {/* ===================== PHẦN GIỮA: CHỈ HIỂN THỊ ID CTV & ĐỐI TÁC ===================== */}
         <div className="relative z-10 my-auto py-1.5">
-          
+
           {/* CHỈ HIỂN THỊ ID CỘNG TÁC VIÊN (KHÔNG HIỂN THỊ TÊN THẬT) */}
-          <h1
+          <div
             className={`font-black text-3xl sm:text-4xl md:text-5xl tracking-tight leading-none uppercase truncate font-mono ${current.textPrimary}`}
             style={{ letterSpacing: '-0.02em' }}
           >
             {cleanId}
-          </h1>
+          </div>
 
-          {/* STEP 2: TÊN CHI NHÁNH NHA KHOA */}
+          {/* STEP 2: TÊN ĐỐI TÁC / CHI NHÁNH */}
           <div className={`mt-2 font-mono text-[11px] sm:text-[12.5px] tracking-wide flex items-center gap-1.5 ${current.textSecondary}`}>
-            <span className={current.textMuted}>Human at</span>
-            <strong className={`font-bold ${current.textPrimary}`}>{displayBranch}</strong>
+            <span className={current.textMuted}>{subtitlePrefix}</span>
+            <strong className={`font-bold truncate ${current.textPrimary}`}>{displayBranch}</strong>
           </div>
 
           {/* STEP 3 & STEP 4: TÊN VOUCHER + MỨC DISCOUNT */}
@@ -234,7 +236,7 @@ export const HumanCard = forwardRef(({
 
         {/* ===================== HÀNG DƯỚI: LINK TRANG ĐẶT LỊCH & MÃ SCAN ===================== */}
         <div className="relative z-10 flex items-end justify-between pt-1">
-          
+
           {/* Link góc trái: Icon Globe + URL đặt lịch chứa ref */}
           <div className="flex items-center gap-2 max-w-[65%]">
             <Globe className={`w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0 ${current.textPrimary}`} />

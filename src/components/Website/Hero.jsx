@@ -151,7 +151,7 @@ export default function Hero({ onBookNow }) {
               </div>
               <div className="px-4 py-3.5 bg-[#0a3834] border-t border-white/10 flex items-center justify-between gap-3 text-xs">
                 <div className="min-w-0">
-                  <p className="font-semibold text-white truncate">Phòng khám Nha Khoa HH Dental</p>
+                  <p className="font-semibold text-white truncate">Phòng khám Nha Khoa Toàn Mỹ</p>
                   <p className="text-teal-200 truncate mt-0.5">Chung cư Kingdom, Quận 10 · GPHĐ 09252/HCM-GPHĐ</p>
                 </div>
                 <span className="shrink-0 rounded-full bg-emerald-400/15 px-2.5 py-1 text-xs font-medium text-emerald-200 whitespace-nowrap">

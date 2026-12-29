@@ -1,6 +1,6 @@
 /**
  * Complete 7-section flagship website data for each Toàn Mỹ Group vertical
- * Mirrors the exact depth and structure of the Nha Khoa HH Dental website:
+ * Mirrors the exact depth and structure of the Nha Khoa Toàn Mỹ website:
  * Top Bar + Navbar -> 3-Tab Hero -> Filterable Services & Pricing -> Facilities/Tech + 4 Metrics
  * -> 6-Step Process + 3 Testimonials -> Embedded Booking -> Full Footer + Mobile Sticky CTA
  */
@@ -10,8 +10,8 @@ export const VERTICAL_SHOWCASES = {
     slug: 'new-hair-salon',
     brandName: 'New Hair Salon',
     brandSubtitle: 'New Hair — Nâng Tầm Vẻ Đẹp của bạn · MM2 Trường Sơn, P.15, Q.10',
-    phone: '0938 033 032',
-    phoneHref: 'tel:0938033032',
+    phone: '0398 501 090',
+    phoneHref: 'tel:0398501090',
     email: 'booking@newhairsalon.vn',
     address: 'MM2 Trường Sơn, Phường 15, Quận 10, TP. Hồ Chí Minh',
     shortAddress: 'MM2 Trường Sơn, P.15, Quận 10, TP.HCM',
@@ -55,17 +55,29 @@ export const VERTICAL_SHOWCASES = {
         img: '/newhairsalon/service-phuc-hoi.jpg',
         ctaText: 'Đặt lịch phục hồi tóc',
       },
+      {
+        id: 'nh-academy',
+        tabLabel: 'Đào tạo học viên',
+        serviceName: 'Đào Tạo Học Viên Nghề Tóc Toàn Diện (Cơ Bản → Ra Nghề)',
+        eyebrow: 'NEW HAIR ACADEMY · CẦM TAY CHỈ VIỆC 1:1 TẠI MM2 TRƯỜNG SƠN',
+        title: 'Đào tạo học viên nghề tóc thực chiến — Vững tay nghề, sẵn sàng ra nghề',
+        desc: 'Lộ trình bài bản từ cơ bản đến nâng cao trực tiếp tại salon: cắt thiết kế, uốn sóng Hàn Quốc, pha màu nhuộm thời trang, phục hồi tóc hư tổn và thực hành thực tế trên mẫu thật.',
+        priceNote: 'Miễn phí buổi tư vấn lộ trình 1:1 (0đ) · Hỗ trợ thực hành trực tiếp tại salon',
+        img: '/newhairsalon/service-can-bang-mau.jpg',
+        ctaText: 'Đăng ký tư vấn khóa học',
+      },
     ],
     trustBadges: [
       'MM2 Trường Sơn, P.15, Quận 10',
+      'Stylist tư vấn 1:1 & Đào tạo nghề thực chiến',
       'Dược mỹ phẩm chăm sóc tóc chính hãng',
-      'Stylist tư vấn 1:1 theo khuôn mặt',
     ],
     serviceCategories: [
       { id: 'all', name: 'Tất cả dịch vụ tóc' },
       { id: 'cut-wash', name: 'Cắt & Gội dưỡng sinh' },
       { id: 'perm-straight', name: 'Uốn & Duỗi phục hồi' },
       { id: 'color', name: 'Nhuộm thời trang' },
+      { id: 'academy', name: 'Đào tạo học viên' },
     ],
     services: [
       {
@@ -115,6 +127,22 @@ export const VERTICAL_SHOWCASES = {
         price: '180.000đ',
         meta: '45 phút · Massage thư giãn cổ vai gáy · Hấp dưỡng mềm mượt',
         image: '/newhairsalon/service-nhuom-bambi.jpg',
+      },
+      {
+        id: 'srv-nh-academy-basic',
+        category: 'academy',
+        title: 'Đào Tạo Học Viên Nghề Tóc Toàn Diện (Cơ Bản → Ra Nghề)',
+        price: 'Tư vấn lộ trình (0đ)',
+        meta: 'Cầm tay chỉ việc 1:1 · Thực hành mẫu thật · Cắt, Uốn, Duỗi, Nhuộm',
+        image: '/newhairsalon/hero-uon-song.jpg',
+      },
+      {
+        id: 'srv-nh-academy-pro',
+        category: 'academy',
+        title: 'Khóa Đào Tạo Nâng Cao Uốn · Nhuộm Thời Trang & Phục Hồi',
+        price: 'Tư vấn lộ trình (0đ)',
+        meta: 'Chuyên sâu xử lý nền tóc, công thức màu trendy & kỹ thuật giữ nếp',
+        image: '/newhairsalon/service-can-bang-mau.jpg',
       },
     ],
     facilitiesTitle: 'Không gian làm đẹp hiện đại & Sản phẩm chăm sóc tóc chuẩn salon',

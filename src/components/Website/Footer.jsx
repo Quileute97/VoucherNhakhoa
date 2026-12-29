@@ -67,14 +67,14 @@ export default function Footer({ onNavigate }) {
             <div className="flex items-center gap-3">
               <img
                 src="/hhdental/logo.webp"
-                alt="HH Dental"
+                alt="Nha Khoa Toàn Mỹ"
                 className="h-10 w-auto object-contain brightness-0 invert"
                 onError={(e) => {
                   e.target.src = '/logo.png';
                 }}
               />
               <div>
-                <p className="font-bold text-base text-white">Nha Khoa HH Dental</p>
+                <p className="font-bold text-base text-white">Nha Khoa Toàn Mỹ</p>
                 <p className="text-xs text-teal-300">Phòng Khám Chuyên Khoa Răng Hàm Mặt</p>
               </div>
             </div>
@@ -149,7 +149,7 @@ export default function Footer({ onNavigate }) {
             </h3>
 
             <p className="text-xs text-slate-300 leading-relaxed text-pretty">
-              Lối vào nội bộ dành riêng cho Cộng tác viên (CTV) và bộ phận Lễ tân quản trị lịch hẹn của HH Dental.
+              Lối vào nội bộ dành riêng cho Cộng tác viên (CTV) và bộ phận Lễ tân quản trị lịch hẹn của Nha Khoa Toàn Mỹ.
             </p>
 
             <div className="space-y-2.5">
@@ -228,7 +228,7 @@ export default function Footer({ onNavigate }) {
 
         {/* Bản quyền chân trang */}
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} Nha Khoa HH Dental (hhdental.vn). Bảo lưu mọi quyền.</p>
+          <p>© {new Date().getFullYear()} Nha Khoa Toàn Mỹ (onetouch-toanmygroup.cloud). Bảo lưu mọi quyền.</p>
           <p>Chung cư Kingdom, Quận 10, TP. Hồ Chí Minh</p>
         </div>
       </div>

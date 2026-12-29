@@ -174,7 +174,7 @@ export default function ReferralTracker({
                       {lead.name}
                     </td>
                     <td className="px-5 py-3.5 text-slate-300">
-                      <span className="font-medium text-slate-100">Nha Khoa HH Dental (CRM)</span> ·{' '}
+                      <span className="font-medium text-slate-100">Nha Khoa Toàn Mỹ (CRM)</span> ·{' '}
                       <span className="line-clamp-1">{lead.treatment}</span>
                     </td>
                     <td className="px-5 py-3.5 text-right text-xs text-slate-400 whitespace-nowrap">

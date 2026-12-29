@@ -62,7 +62,7 @@ export default function OneHubFooter({ onNavigate }) {
                   onClick={() => onNavigate('dental-vertical')}
                   className="flex min-h-9 w-full items-center rounded-lg px-2 -mx-2 hover:bg-white/5 hover:text-white text-left outline-none transition-colors"
                 >
-                  Chuyên khoa Nha khoa HH Dental
+                  Chuyên khoa Nha Khoa Toàn Mỹ
                 </button>
               </li>
               <li>

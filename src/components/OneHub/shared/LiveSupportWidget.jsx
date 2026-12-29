@@ -31,7 +31,7 @@ const QUICK_PROMPTS = [
 const ROUTE_LABELS = {
   home: 'Trang chủ',
   explore: 'Khám phá dịch vụ',
-  'dental-vertical': 'Nha khoa HH Dental',
+  'dental-vertical': 'Nha Khoa Toàn Mỹ',
   'category-vertical': 'Chuyên trang ngành',
   'business-profile': 'Hồ sơ đối tác',
   booking: 'Đặt lịch hẹn',

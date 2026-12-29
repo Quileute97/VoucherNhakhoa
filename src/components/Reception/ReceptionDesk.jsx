@@ -125,7 +125,7 @@ export default function ReceptionDesk({ onNavigateToWebsite, onNavigateToGenerat
             <button
               onClick={onNavigateToWebsite}
               className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition-colors shrink-0"
-              title="Về Website HH Dental"
+              title="Về Website Nha Khoa Toàn Mỹ"
             >
               <ArrowLeft className="w-5 h-5" />
             </button>
@@ -140,7 +140,7 @@ export default function ReceptionDesk({ onNavigateToWebsite, onNavigateToGenerat
                 </span>
               </div>
               <p className="text-[11px] text-slate-400 font-medium truncate">
-                Nha Khoa HH Dental • Chung cư Kingdom, Quận 10, TP.HCM
+                Nha Khoa Toàn Mỹ • Chung cư Kingdom, Quận 10, TP.HCM
               </p>
             </div>
           </div>

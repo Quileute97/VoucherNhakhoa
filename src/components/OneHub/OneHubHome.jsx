@@ -112,14 +112,24 @@ export default function OneHubHome({ onNavigate }) {
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
-                  onClick={() => claimVoucher500k(activeVoucher.inviterRef)}
+                  onClick={() =>
+                    claimVoucher500k(
+                      activeVoucher.inviterRef,
+                      activeVoucher.targetBusinessSlug || ''
+                    )
+                  }
                   className="h-8 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 px-3 text-xs font-semibold text-white transition-colors"
                 >
                   Xem hiệu ứng
                 </button>
                 <button
                   type="button"
-                  onClick={() => onNavigate('booking', { ref: activeVoucher.inviterRef })}
+                  onClick={() =>
+                    onNavigate('booking', {
+                      ref: activeVoucher.inviterRef,
+                      business: activeVoucher.targetBusinessSlug || '',
+                    })
+                  }
                   className="h-8 rounded-full bg-white hover:bg-slate-200 px-3.5 text-xs font-bold text-slate-950 transition-colors"
                 >
                   Dùng ngay →
@@ -258,7 +268,7 @@ export default function OneHubHome({ onNavigate }) {
               className="inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/15 px-4 py-2 text-xs font-semibold text-teal-300 whitespace-nowrap outline-none hover:bg-teal-500/25 transition-colors shrink-0"
             >
               <ShieldCheck className="size-4" aria-hidden="true" />
-              <span>Chuyên trang Nha Khoa HH Dental</span>
+              <span>Chuyên trang Nha Khoa Toàn Mỹ</span>
             </button>
           </div>
 

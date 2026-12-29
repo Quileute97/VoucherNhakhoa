@@ -44,7 +44,7 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
   // Dữ liệu tương ứng với 4 bước
   const [partnerIdInput, setPartnerIdInput] = useState('P102');
   const [partnerName, setPartnerName] = useState('TRẦN THỊ THU HÀ');
-  const [branchName, setBranchName] = useState('HH DENTAL - PHỐ HUẾ');
+  const [branchName, setBranchName] = useState('NHA KHOA TOÀN MỸ - QUẬN 10');
   const [voucherName, setVoucherName] = useState('VOUCHER KHÁM 0Đ');
   const [discount, setDiscount] = useState('GIẢM 500.000Đ DỊCH VỤ SỨ & NIỀNG RĂNG');
 
@@ -215,15 +215,15 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
       title: "Step 2: Tên chi nhánh Nha khoa",
       subtitle: "Cơ sở hoặc phòng khám áp dụng Voucher ưu đãi.",
       label: "Tên chi nhánh phòng khám",
-      placeholder: "Ví dụ: HH DENTAL - PHỐ HUẾ",
+      placeholder: "Ví dụ: NHA KHOA TOÀN MỸ - QUẬN 10",
       value: branchName,
       setValue: setBranchName,
       icon: Building2,
       suggestions: [
-        { label: 'HH Dental - Phố Huế', value: 'HH DENTAL - PHỐ HUẾ' },
-        { label: 'HH Dental - Cầu Giấy', value: 'HH DENTAL - CẦU GIẤY' },
-        { label: 'HH Dental - TP.HCM', value: 'HH DENTAL - TP.HCM' },
-        { label: 'HH Dental Clinic', value: 'HH DENTAL CLINIC' },
+        { label: 'Nha Khoa Toàn Mỹ - Quận 10', value: 'NHA KHOA TOÀN MỸ - QUẬN 10' },
+        { label: 'Nha Khoa Toàn Mỹ - TP.HCM', value: 'NHA KHOA TOÀN MỸ - TP.HCM' },
+        { label: 'New Hair Salon - Quận 10', value: 'NEW HAIR SALON - QUẬN 10' },
+        { label: 'Nha Khoa Toàn Mỹ', value: 'NHA KHOA TOÀN MỸ' },
       ],
     },
     {
@@ -393,7 +393,7 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
                 onClick={onNavigateToWebsite}
                 className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-white/90 transition-all border border-white/10"
               >
-                Trang Chủ HH Dental
+                Trang Chủ Nha Khoa Toàn Mỹ
               </button>
             </div>
 
@@ -401,7 +401,7 @@ export default function VoucherGenerator({ onNavigateToBooking, onNavigateToWebs
               type="button"
               onClick={onNavigateToWebsite}
               className="w-7 h-7 rounded-full flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 transition-colors ml-1"
-              title="Về Trang Chủ HH Dental"
+              title="Về Trang Chủ Nha Khoa Toàn Mỹ"
             >
               <X className="w-4 h-4" />
             </button>

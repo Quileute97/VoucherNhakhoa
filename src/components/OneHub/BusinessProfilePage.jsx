@@ -82,7 +82,7 @@ export default function BusinessProfilePage({
               onClick={() => onNavigate('dental-vertical')}
               className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-white/15 bg-[#0F172A]/75 backdrop-blur-xl px-3.5 py-2 text-sm font-medium text-teal-800 hover:bg-black/40 outline-none transition-colors"
             >
-              <span>Xem giao diện Chuyên khoa HH Dental</span>
+              <span>Xem giao diện Chuyên khoa Nha Khoa Toàn Mỹ</span>
               <ExternalLink className="size-4" aria-hidden="true" />
             </button>
           )}

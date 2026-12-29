@@ -60,7 +60,7 @@ export const DEMO_WORKSPACE_ACCOUNTS = [
   },
   {
     id: 'usr-owner-hhdental',
-    fullName: 'BS. Nguyễn Minh Đạt (HH Dental)',
+    fullName: 'BS. Nguyễn Minh Đạt (Nha Khoa Toàn Mỹ)',
     email: 'ngodinhbao007@gmail.com',
     phone: '0938033032',
     role: 'business_owner',
@@ -152,8 +152,9 @@ export function OneHubProvider({ children }) {
   }, []);
 
   const claimVoucher500k = useCallback(
-    (inviterRef = '') => {
+    (inviterRef = '', targetBusinessSlug = '') => {
       const cleanRef = (inviterRef || activeRefCode || 'TMG500K').trim().toUpperCase();
+      const cleanBiz = String(targetBusinessSlug || '').trim();
       if (inviterRef && inviterRef.trim()) {
         setActiveRefCode(cleanRef);
       }
@@ -161,6 +162,7 @@ export function OneHubProvider({ children }) {
         code: 'VOUCHER-500K',
         amount: 500000,
         inviterRef: cleanRef,
+        targetBusinessSlug: cleanBiz,
         claimedAt: new Date().toISOString(),
       };
       setActiveVoucher(voucherObj);
@@ -304,7 +306,8 @@ export function OneHubProvider({ children }) {
       ).toLowerCase();
       if (voucherParam === '500k' || voucherParam === '500000' || voucherParam === '1') {
         const refParam = searchParams.get('ref') || hashParams.get('ref') || 'TMG500K';
-        claimVoucher500k(refParam);
+        const bizParam = searchParams.get('business') || hashParams.get('business') || '';
+        claimVoucher500k(refParam, bizParam);
         // Clean `voucher=` param from URL after triggering celebration while keeping `ref=` intact
         searchParams.delete('voucher');
         searchParams.delete('gift');

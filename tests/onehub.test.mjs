@@ -203,20 +203,21 @@ async function runOneHubSuite() {
   console.log('   ✅ Passed: Cross-business booking lifecycle, tenant isolation & commission engine (300k + 500k = 800k).\n');
 
   // 6. Existing Dental Care Flagship Preservation Check
-  console.log('6. Testing Preserved Dental Care Vertical (Nha Khoa HH Dental)...');
-  const hhDental = getBusinessBySlugOrId('hh-dental');
-  assert.ok(hhDental, 'Flagship Nha Khoa HH Dental must exist');
-  assert.equal(hhDental.legacyCrmMode, 'hh_dental_customers');
+  console.log('6. Testing Preserved Dental Care Vertical (Nha Khoa Toàn Mỹ)...');
+  const dentalClinic = getBusinessBySlugOrId('hh-dental');
+  assert.ok(dentalClinic, 'Flagship Nha Khoa Toàn Mỹ must exist');
+  assert.equal(dentalClinic.name, 'Nha Khoa Toàn Mỹ');
+  assert.equal(dentalClinic.legacyCrmMode, 'hh_dental_customers');
   assert.equal(
     calculateCommissionAmount({
       bookingAmount: 10000000,
       serviceId: null,
-      commissionRules: hhDental.commissionRules,
+      commissionRules: dentalClinic.commissionRules,
     }).commissionAmount,
     2000000,
-    'HH Dental preserves 20% collaborator commission rule'
+    'Nha Khoa Toàn Mỹ preserves 20% collaborator commission rule'
   );
-  console.log('   ✅ Passed: Nha Khoa HH Dental flagship vertical & 20% commission rule intact.\n');
+  console.log('   ✅ Passed: Nha Khoa Toàn Mỹ flagship vertical & 20% commission rule intact.\n');
 
   // 7. Rate Limiting Guard Check
   console.log('7. Testing Security Rate Limiter...');
@@ -237,7 +238,7 @@ async function runOneHubSuite() {
     sessionId: 'sess-test-01',
     text: 'Cho mình hỏi khám răng CT 3D 0đ, số mình là 0909888777',
     customerName: 'Chị Lan',
-    routeContext: 'Nha khoa HH Dental',
+    routeContext: 'Nha Khoa Toàn Mỹ',
   });
   assert.equal(afterCust.customerPhone, '0909888777', 'Auto-extracted customer phone number');
   assert.equal(afterCust.unreadForAdmin, true);
@@ -259,7 +260,11 @@ async function runOneHubSuite() {
   const newHair = getBusinessBySlugOrId('new-hair-salon');
   assert.ok(newHair, 'New Hair Salon partner must exist');
   assert.equal(newHair.address, 'MM2 Trường Sơn, Phường 15, Quận 10, TP. Hồ Chí Minh');
-  assert.ok(newHair.services.length >= 6, 'New Hair Salon must include basic & signature hair services');
+  assert.ok(newHair.services.length >= 8, 'New Hair Salon must include hair & student training services');
+  assert.ok(
+    newHair.services.some((s) => s.id === 'srv-nh-academy-basic'),
+    'New Hair Salon must include student training course service'
+  );
 
   const bkOptionalService = await createUnifiedBooking({
     businessId: newHair.id,

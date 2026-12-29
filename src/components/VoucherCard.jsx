@@ -4,7 +4,7 @@ import { ShieldCheck, Sparkles, Award, QrCode } from 'lucide-react';
 import { getCanonicalOrigin } from '../config/siteConfig.js';
 
 /**
- * Thẻ VIP / Voucher Ticket Card chuyên nghiệp cho CTV Nha khoa HH Dental
+ * Thẻ VIP / Voucher Ticket Card chuyên nghiệp cho CTV Nha Khoa Toàn Mỹ
  * Chuẩn tỷ lệ VIP Boarding Pass / Ticket (khoảng 2:1 hoặc 16:9)
  * Thiết kế sang trọng lấy cảm hứng từ 1Human.at (Dark Luxury, Gold / Medical Cyan accents)
  */
@@ -89,7 +89,7 @@ export const VoucherCard = forwardRef(({ partner, theme = 'obsidian-gold', qrTar
                 <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#134e4a] to-[#042f2e] border border-teal-500/40 p-1 flex items-center justify-center shadow-lg shadow-teal-950/50">
                   <img
                     src="/logo.png"
-                    alt="HH Dental Clinic"
+                    alt="Nha Khoa Toàn Mỹ"
                     className="w-full h-full object-contain"
                     onError={(e) => {
                       // Fallback icon if logo image fails
@@ -101,7 +101,7 @@ export const VoucherCard = forwardRef(({ partner, theme = 'obsidian-gold', qrTar
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-serif font-extrabold text-lg sm:text-xl tracking-tight text-white uppercase">
-                      HH Dental Clinic
+                      Nha Khoa Toàn Mỹ
                     </span>
                     <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/30 uppercase">
                       Official Partner
@@ -246,7 +246,7 @@ export const VoucherCard = forwardRef(({ partner, theme = 'obsidian-gold', qrTar
 
       {/* Bottom subtle luxury watermark */}
       <div className="py-1 px-6 bg-black/50 text-[9.5px] font-mono text-slate-500 flex items-center justify-between border-t border-white/5">
-        <span>HỆ THỐNG VOUCHER TỰ ĐỘNG HH DENTAL CRM</span>
+        <span>HỆ THỐNG VOUCHER TỰ ĐỘNG NHA KHOA TOÀN MỸ CRM</span>
         <span className="text-teal-400/80">HOTLINE: 1900 6868</span>
       </div>
     </div>

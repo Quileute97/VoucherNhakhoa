@@ -75,7 +75,7 @@ export default function ProcessAndStories({ onBookNow }) {
               Quy trình 6 bước chuẩn Sở Y Tế
             </h2>
             <p className="mt-2 text-sm sm:text-base text-muted leading-relaxed text-pretty">
-              Mọi ca thăm khám tại Nha Khoa HH Dental đều tuân thủ nghiêm ngặt quy trình kiểm soát nhiễm khuẩn và minh bạch phác đồ.
+              Mọi ca thăm khám tại Nha Khoa Toàn Mỹ đều tuân thủ nghiêm ngặt quy trình kiểm soát nhiễm khuẩn và minh bạch phác đồ.
             </p>
           </div>
 

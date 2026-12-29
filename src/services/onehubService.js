@@ -59,7 +59,7 @@ const INITIAL_BLOG_POSTS = [
   {
     id: 'blog-dental-ct-3d',
     slug: 'kham-tong-quat-chup-phim-ct-3d-mien-phi-tai-hh-dental',
-    title: 'Khám tổng quát & Chụp phim CT Cone Beam 3D miễn phí tại Nha Khoa HH Dental Quận 10',
+    title: 'Khám tổng quát & Chụp phim CT Cone Beam 3D miễn phí tại Nha Khoa Toàn Mỹ Quận 10',
     excerpt:
       'Tìm hiểu quy trình thăm khám nha khoa kỹ thuật số 0đ, phân tích cấu trúc xương hàm 3D và lập phác đồ điều trị chuẩn Sở Y Tế tại Chung cư Kingdom, Quận 10.',
     content: `## Tại sao nên chụp phim CT Cone Beam 3D trước khi điều trị nha khoa?
@@ -75,14 +75,14 @@ Chụp phim **CT Cone Beam 3D** giúp bác sĩ quan sát chính xác mật độ
 
 1. Truy cập chuyên trang **Dental Care** trên Toàn Mỹ Group.
 2. Chọn khung giờ phù hợp từ 08:30 – 19:30 (Thứ 2 – Thứ 7).
-3. Nhận mã xác nhận ưu tiên tiếp đón đồng bộ trực tiếp tới Quầy Lễ Tân HH Dental CRM.`,
+3. Nhận mã xác nhận ưu tiên tiếp đón đồng bộ trực tiếp tới Quầy Lễ Tân Nha Khoa Toàn Mỹ CRM.`,
     coverImageUrl: '/hhdental/hero-implant.webp',
     categorySlug: 'dental-care',
     tags: ['Nha khoa Quận 10', 'CT Cone Beam 3D', 'Khám răng miễn phí'],
     focusKeyword: 'chụp phim CT 3D',
-    metaTitle: 'Khám tổng quát & Chụp phim CT 3D miễn phí 0đ | HH Dental Toàn Mỹ Group',
+    metaTitle: 'Khám tổng quát & Chụp phim CT 3D miễn phí 0đ | Nha Khoa Toàn Mỹ · Toàn Mỹ Group',
     metaDescription:
-      'Đăng ký khám răng tổng quát & chụp phim CT 3D miễn phí 0đ tại Nha Khoa HH Dental Chung cư Kingdom, Quận 10. Đặt lịch nhanh 30 giây trên Toàn Mỹ Group.',
+      'Đăng ký khám răng tổng quát & chụp phim CT 3D miễn phí 0đ tại Nha Khoa Toàn Mỹ Chung cư Kingdom, Quận 10. Đặt lịch nhanh 30 giây trên Toàn Mỹ Group.',
     canonicalUrl: 'https://onetouch-toanmygroup.cloud/blog/kham-tong-quat-chup-phim-ct-3d-mien-phi-tai-hh-dental',
     status: 'published',
     authorName: 'Ban Biên Tập Toàn Mỹ Group',
@@ -101,7 +101,7 @@ Chụp phim **CT Cone Beam 3D** giúp bác sĩ quan sát chính xác mật độ
 **Toàn Mỹ Group** được xây dựng với triết lý *Một điểm chạm. Mọi trải nghiệm.* giúp kết nối trực tiếp khách hàng với các đối tác chuyên môn đã được xác thực.
 
 ### 5 chuyên ngành tiêu biểu hiện có trên Toàn Mỹ Group
-- **Dental Care:** Nha khoa HH Dental chuẩn Sở Y Tế tích hợp CRM trực tiếp.
+- **Dental Care:** Nha Khoa Toàn Mỹ chuẩn Sở Y Tế tích hợp CRM trực tiếp.
 - **Weight Control:** Tư vấn dinh dưỡng, kiểm soát cân nặng và đo chỉ số InBody miễn phí.
 - **Studio:** Không gian thu âm, podcast và chụp ảnh sáng tạo miễn phí trải nghiệm.
 - **Live Music:** Đêm nhạc acoustic, sân khấu nghệ thuật và kết nối cộng đồng.
@@ -172,6 +172,9 @@ export function loadEcosystemState() {
         const migratedRaw = raw
           .replace(/ONE HUB/g, 'Toàn Mỹ Group')
           .replace(/@onehub\.vn/gi, '@toanmygroup.vn')
+          .replace(/Nha\s*Khoa\s*HH\s*Dental/gi, 'Nha Khoa Toàn Mỹ')
+          .replace(/HH\s*Dental/gi, 'Nha Khoa Toàn Mỹ')
+          .replace(/hhdental\.vn/gi, 'onetouch-toanmygroup.cloud')
           .replace(/https:\/\/(onehub|toanmygroup)\.vn/gi, 'https://onetouch-toanmygroup.cloud')
           .replace(/https:\/\/hh-dental-crm\.drminhdat-work\.workers\.dev\/?/gi, 'https://crm-toanmygroup.cloud/');
         const parsed = JSON.parse(migratedRaw);
@@ -202,6 +205,18 @@ export function loadEcosystemState() {
           mergeById('businessMembers', INITIAL_BUSINESS_MEMBERS);
           mergeById('commissionRules', INITIAL_COMMISSION_RULES);
           mergeById('reviews', INITIAL_REVIEWS);
+
+          // Sync updated New Hair Salon hotline if previously cached with default hotline
+          const nhBiz = parsed.businesses.find((b) => b.id === 'biz-new-hair-salon');
+          if (nhBiz && nhBiz.phone === '0938 033 032') {
+            nhBiz.phone = '0398 501 090';
+            stateChanged = true;
+          }
+          const nhLoc = (parsed.locations || []).find((l) => l.id === 'loc-newhair-q10');
+          if (nhLoc && nhLoc.phone === '0938 033 032') {
+            nhLoc.phone = '0398 501 090';
+            stateChanged = true;
+          }
 
           if (!Array.isArray(parsed.blogPosts)) {
             parsed.blogPosts = structuredClone(INITIAL_BLOG_POSTS);
@@ -311,7 +326,7 @@ export async function syncLiveSupabaseData() {
             businessId: 'biz-hh-dental',
             categoryId: 'cat-dental-care',
             name: ls.name,
-            description: 'Dịch vụ chuyên khoa niêm yết trực tiếp từ hệ thống Nha Khoa HH Dental CRM.',
+            description: 'Dịch vụ chuyên khoa niêm yết trực tiếp từ hệ thống Nha Khoa Toàn Mỹ CRM.',
             defaultPrice: Number(ls.default_price || 0),
             priceUnit: 'liệu trình',
             durationMinutes: 45,
@@ -1532,7 +1547,7 @@ function buildSmartSupportReply(rawText, routeContext = '') {
     q.includes('khám')
   ) {
     return {
-      text: 'Tại chuyên khoa Nha Khoa HH Dental (Chung cư Kingdom, Quận 10), khách hàng đặt lịch trước được Miễn phí 100% (0đ) khám tổng quát & chụp phim CT Cone Beam 3D cùng Bác sĩ CKI. Bạn muốn giữ lịch khung giờ nào ạ?',
+      text: 'Tại chuyên khoa Nha Khoa Toàn Mỹ (Chung cư Kingdom, Quận 10), khách hàng đặt lịch trước được Miễn phí 100% (0đ) khám tổng quát & chụp phim CT Cone Beam 3D cùng Bác sĩ CKI. Bạn muốn giữ lịch khung giờ nào ạ?',
       ctaLabel: 'Đặt lịch khám răng 0đ',
       ctaRoute: 'dental-vertical',
     };
@@ -1548,7 +1563,7 @@ function buildSmartSupportReply(rawText, routeContext = '') {
 
   if (q.includes('địa chỉ') || q.includes('ở đâu') || q.includes('giờ mở cửa') || q.includes('làm việc')) {
     return {
-      text: 'Trụ sở chính Toàn Mỹ Group & Nha Khoa HH Dental: Chung cư Kingdom, Quận 10, TP.HCM. Giờ làm việc: Thứ 2 – Thứ 7 (08:30 – 19:30) và Chủ Nhật (08:30 – 17:00). Hotline hỗ trợ 24/7: 0938 033 032.',
+      text: 'Trụ sở chính Toàn Mỹ Group & Nha Khoa Toàn Mỹ: Chung cư Kingdom, Quận 10, TP.HCM. Giờ làm việc: Thứ 2 – Thứ 7 (08:30 – 19:30) và Chủ Nhật (08:30 – 17:00). Hotline hỗ trợ 24/7: 0938 033 032.',
       ctaLabel: null,
       ctaRoute: null,
     };

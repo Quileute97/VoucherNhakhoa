@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-// Cấu hình Supabase cố định của hệ thống phòng khám HH Dental CRM
+// Cấu hình Supabase cố định của hệ thống phòng khám Nha Khoa Toàn Mỹ CRM
 export const supabaseUrl = 
   (typeof import.meta !== 'undefined' && import.meta.env?.VITE_SUPABASE_URL) || 
   (typeof process !== 'undefined' && process.env?.VITE_SUPABASE_URL) || 

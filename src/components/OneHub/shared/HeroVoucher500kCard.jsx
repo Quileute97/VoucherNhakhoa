@@ -7,6 +7,7 @@ import {
   Copy,
   Check,
   QrCode,
+  Barcode,
   Share2,
   Download,
   Loader2,
@@ -18,17 +19,18 @@ import {
   User,
   Calendar,
   ExternalLink,
+  Building2,
 } from 'lucide-react';
 import { useOneHub } from '../../../context/OneHubContext.jsx';
 import { createUnifiedBooking } from '../../../services/onehubService.js';
-import { getCanonicalOrigin, CRM_ORIGIN } from '../../../config/siteConfig.js';
+import { getCanonicalOrigin, CRM_ORIGIN, SITE_DOMAIN } from '../../../config/siteConfig.js';
 import {
   captureVoucherPng,
   getMobileEnv,
   triggerBlobDownload,
   MobileVoucherSaveModal,
 } from '../../../utils/voucherExport.jsx';
-import OneHubLogo from './OneHubLogo.jsx';
+import HumanCard from '../../HumanCard.jsx';
 
 export function Voucher500kCelebrationModal({ onNavigate }) {
   const {
@@ -72,6 +74,25 @@ export function Voucher500kCelebrationModal({ onNavigate }) {
       }));
     }
   }, [user]);
+
+  // Pre-select target partner from invite link if specified
+  useEffect(() => {
+    if (!showVoucherCelebration) return;
+    if (activeVoucher?.targetBusinessSlug) {
+      const matched = businesses.find(
+        (b) =>
+          b.slug === activeVoucher.targetBusinessSlug ||
+          b.id === activeVoucher.targetBusinessSlug
+      );
+      if (matched) {
+        setQuickForm((prev) => ({
+          ...prev,
+          businessId: matched.id,
+          serviceId: '',
+        }));
+      }
+    }
+  }, [showVoucherCelebration, activeVoucher?.targetBusinessSlug, businesses]);
 
   // Fire multi-wave celebration confetti & animate 0 -> 500.000đ counter when opened
   useEffect(() => {
@@ -446,7 +467,12 @@ export function Voucher500kCelebrationModal({ onNavigate }) {
                 type="button"
                 onClick={() => {
                   dismissVoucherCelebration();
-                  if (onNavigate) onNavigate('booking', { ref: inviterCode });
+                  if (onNavigate) {
+                    onNavigate('booking', {
+                      ref: inviterCode,
+                      business: selectedBiz?.slug || '',
+                    });
+                  }
                 }}
                 className="font-semibold text-[#f5d78e] hover:text-white underline"
               >
@@ -468,12 +494,66 @@ export function Voucher500kCelebrationModal({ onNavigate }) {
   );
 }
 
+const CARD_SWATCHES = [
+  { id: 'ivory', title: 'Ivory Classic', cls: 'bg-[#F7F5F0] text-slate-950' },
+  { id: 'terracotta', title: 'Terracotta Orange', cls: 'bg-[#E84D2B] text-white' },
+  { id: 'white', title: 'Studio White', cls: 'bg-white text-slate-950' },
+  { id: 'dark', title: 'Matte Obsidian', cls: 'bg-[#16181F] text-white border border-white/20' },
+  {
+    id: 'gold',
+    title: 'Luxury Gold',
+    cls: 'bg-gradient-to-tr from-[#1C1813] to-[#CFB06C] text-[#F6E3B4] border border-[#CFB06C]/40',
+  },
+];
+
+function getPartnerVoucherHighlights(partner) {
+  if (!partner) {
+    return {
+      branchLabel: 'TOÀN MỸ GROUP · ONETOUCH',
+      voucherLabel: 'VOUCHER GIẢM 500.000Đ',
+      discountLine: 'ÁP DỤNG TOÀN HỆ SINH THÁI ĐA DOANH NGHIỆP',
+    };
+  }
+
+  if (partner.slug === 'new-hair-salon') {
+    return {
+      branchLabel: 'NEW HAIR SALON · MM2 TRƯỜNG SƠN, Q.10',
+      voucherLabel: 'VOUCHER GIẢM 500.000Đ',
+      discountLine: 'LÀM TÓC & TƯ VẤN ĐÀO TẠO HỌC VIÊN 0Đ',
+    };
+  }
+
+  if (partner.slug === 'hh-dental') {
+    return {
+      branchLabel: 'NHA KHOA TOÀN MỸ · QUẬN 10',
+      voucherLabel: 'VOUCHER GIẢM 500.000Đ',
+      discountLine: 'MIỄN PHÍ KHÁM & CHỤP CT 3D 0Đ',
+    };
+  }
+
+  return {
+    branchLabel: `${partner.name.toUpperCase()} · ${(partner.district || partner.city || 'TP.HCM').toUpperCase()}`,
+    voucherLabel: 'VOUCHER GIẢM 500.000Đ',
+    discountLine: (partner.tagline || 'ƯU ĐÃI ĐẶT LỊCH ONETOUCH').toUpperCase(),
+  };
+}
+
 export default function HeroVoucher500kCard() {
-  const { user, activeRefCode, claimVoucher500k } = useOneHub();
+  const { user, businesses, activeRefCode, claimVoucher500k } = useOneHub();
+  const [selectedPartnerSlug, setSelectedPartnerSlug] = useState('all');
+  const [selectedStyle, setSelectedStyle] = useState('ivory');
+  const [codeType, setCodeType] = useState('qr');
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [mobileExportData, setMobileExportData] = useState(null);
   const ticketRef = useRef(null);
+
+  const selectedPartner =
+    selectedPartnerSlug !== 'all'
+      ? businesses.find((b) => b.slug === selectedPartnerSlug) || null
+      : null;
+
+  const voucherCopy = getPartnerVoucherHighlights(selectedPartner);
 
   const inviteCode = (
     user?.referralCode ||
@@ -483,7 +563,13 @@ export default function HeroVoucher500kCard() {
 
   const origin = getCanonicalOrigin();
 
-  const inviteUrl = `${origin}/?voucher=500k&ref=${encodeURIComponent(inviteCode)}`;
+  const inviteUrl = selectedPartner
+    ? `${origin}/?voucher=500k&ref=${encodeURIComponent(inviteCode)}&business=${encodeURIComponent(selectedPartner.slug)}`
+    : `${origin}/?voucher=500k&ref=${encodeURIComponent(inviteCode)}`;
+
+  const shortDisplayUrl = selectedPartner
+    ? `${SITE_DOMAIN}/?ref=${inviteCode}&business=${selectedPartner.slug}`
+    : `${SITE_DOMAIN}/?voucher=500k&ref=${inviteCode}`;
 
   const handleCopyInvite = () => {
     if (navigator.clipboard) {
@@ -494,11 +580,12 @@ export default function HeroVoucher500kCard() {
   };
 
   const handleShareInvite = async () => {
+    const targetName = selectedPartner ? selectedPartner.name : 'Toàn Mỹ Group · OneTouch';
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Tặng bạn Voucher giảm 500.000 đồng tại Toàn Mỹ Group',
-          text: 'Nhấn vào link mời hoặc quét mã QR để nhận ngay ưu đãi giảm 500.000 đồng trên Toàn Mỹ Group!',
+          title: `Tặng bạn Voucher giảm 500.000 đồng tại ${targetName}`,
+          text: `Nhấn vào link mời hoặc quét mã QR để nhận ngay ưu đãi giảm 500.000 đồng tại ${targetName}!`,
           url: inviteUrl,
         });
         return;
@@ -511,14 +598,15 @@ export default function HeroVoucher500kCard() {
 
   const handleTriggerInviteLink = (e) => {
     e.preventDefault();
-    claimVoucher500k(inviteCode);
+    claimVoucher500k(inviteCode, selectedPartner?.slug || '');
   };
 
   const handleDownloadTicket = async () => {
     if (!ticketRef.current || downloading) return;
     setDownloading(true);
     try {
-      const fileName = `Voucher_500K_${inviteCode}.png`;
+      const slugTag = selectedPartner ? `_${selectedPartner.slug}` : '';
+      const fileName = `Voucher_500K${slugTag}_${inviteCode}.png`;
       const exported = await captureVoucherPng(ticketRef.current, fileName);
       const { isMobile, isIOS, isInAppWebView } = getMobileEnv();
       if (isMobile) {
@@ -543,116 +631,123 @@ export default function HeroVoucher500kCard() {
         onClose={() => setMobileExportData(null)}
       />
 
-      {/* ==================== LUXURY VIP 500.000Đ VOUCHER TICKET ==================== */}
-      <div
-        ref={ticketRef}
-        className="relative rounded-2xl overflow-hidden border border-[#cfb06c]/45 bg-gradient-to-br from-[#0f1626] via-[#131d33] to-[#090d16] shadow-[0_20px_50px_-15px_rgba(207,176,108,0.28)]"
-      >
-        {/* Top metallic gold-coral accent bar */}
-        <div className="h-1.5 w-full bg-gradient-to-r from-[#FF5722] via-[#f5d78e] to-teal-400" />
+      {/* ==================== CHỌN ĐỐI TÁC MUỐN GIỚI THIỆU ==================== */}
+      <div className="rounded-2xl border border-white/10 bg-black/35 p-3 space-y-2.5">
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="font-semibold text-white inline-flex items-center gap-1.5">
+            <Building2 className="size-3.5 text-teal-300 shrink-0" aria-hidden="true" />
+            <span>Chọn Đối tác muốn giới thiệu</span>
+          </span>
+          <span className="text-[11px] text-slate-400 truncate">
+            {selectedPartner ? selectedPartner.name : 'Tất cả đối tác OneTouch'}
+          </span>
+        </div>
 
-        {/* Subtle ambient light */}
+        <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-clean pb-0.5">
+          <button
+            type="button"
+            onClick={() => setSelectedPartnerSlug('all')}
+            className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold whitespace-nowrap outline-none transition-all ${
+              selectedPartnerSlug === 'all'
+                ? 'bg-white text-slate-950 shadow-sm'
+                : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/15 hover:text-white'
+            }`}
+          >
+            Toàn hệ sinh thái
+          </button>
+
+          {businesses.map((biz) => {
+            const active = selectedPartnerSlug === biz.slug;
+            return (
+              <button
+                key={biz.id}
+                type="button"
+                onClick={() => setSelectedPartnerSlug(biz.slug)}
+                className={`h-8 shrink-0 rounded-full px-3 text-xs font-semibold whitespace-nowrap outline-none transition-all ${
+                  active
+                    ? 'bg-[#FF5722] text-white shadow-sm'
+                    : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/15 hover:text-white'
+                }`}
+              >
+                {biz.name}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ==================== THẺ VOUCHER CHUẨN PHONG CÁCH /TAO-VOUCHER (1HUMAN) ==================== */}
+      <div className="space-y-3.5">
         <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(245,215,142,0.12),transparent_45%),radial-gradient(circle_at_85%_80%,rgba(255,87,34,0.12),transparent_45%)]"
-          aria-hidden="true"
-        />
+          onClick={handleTriggerInviteLink}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') handleTriggerInviteLink(e);
+          }}
+          title="Nhấn vào thẻ để kích hoạt ưu đãi 500.000đ"
+          className="cursor-pointer"
+        >
+          <HumanCard
+            ref={ticketRef}
+            partnerId={inviteCode}
+            branchName={voucherCopy.branchLabel}
+            voucherName={voucherCopy.voucherLabel}
+            discount={voucherCopy.discountLine}
+            url={shortDisplayUrl}
+            qrValue={inviteUrl}
+            theme={selectedStyle}
+            codeType={codeType}
+            brandMark="1T"
+            subtitlePrefix="OneTouch ·"
+          />
+        </div>
 
-        <div className="relative flex flex-col sm:flex-row items-stretch">
-          {/* Left Main Voucher Body */}
-          <div className="flex-1 p-5 sm:p-6 flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              {/* Brand & VIP Tag */}
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <OneHubLogo variant="light" size={28} />
-                  <div className="min-w-0">
-                    <span className="block text-xs font-extrabold tracking-tight text-white uppercase truncate">
-                      Toàn Mỹ Group
-                    </span>
-                    <span className="block text-[10px] text-slate-400 truncate">
-                      VIP Ecosystem Gift Pass
-                    </span>
-                  </div>
-                </div>
-
-                <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#e4c987] via-[#f7e7b4] to-[#caa050] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-950 shrink-0 shadow-sm">
-                  <Sparkles className="size-3" aria-hidden="true" />
-                  <span>Ưu đãi VIP</span>
-                </span>
-              </div>
-
-              {/* 500.000đ Value Headline */}
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[#f5d78e]">
-                  Thẻ Voucher Quà Tặng Đặc Quyền
-                </p>
-                <div className="mt-1 flex items-baseline gap-2 flex-wrap">
-                  <span className="text-3xl sm:text-[34px] font-extrabold tracking-tight text-[#fff2cc] tabular-nums leading-none">
-                    500.000đ
-                  </span>
-                  <span className="rounded-md bg-[#FF5722]/20 border border-[#FF5722]/40 px-2 py-0.5 text-[11px] font-bold text-[#FF7849]">
-                    GIẢM TRỰC TIẾP
-                  </span>
-                </div>
-                <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
-                  Tặng ngay <strong>500.000 đồng</strong> cho khách hàng quét mã QR hoặc mở qua đường dẫn lời mời bên dưới.
-                </p>
-              </div>
-
-              {/* Dual Highlights */}
-              <div className="space-y-1.5 pt-0.5 text-xs text-slate-200">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="size-3.5 text-teal-400 shrink-0" aria-hidden="true" />
-                  <span>Áp dụng đặt lịch trên toàn hệ sinh thái Toàn Mỹ Group</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="size-3.5 text-[#f5d78e] shrink-0" aria-hidden="true" />
-                  <span>Kèm đặc quyền Khám tổng quát &amp; Chụp CT 3D 0đ</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Ticket Footer Serial */}
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-[11px]">
-              <span className="text-slate-400">
-                Mã mời:{' '}
-                <strong className="font-mono text-[#f5d78e]">#{inviteCode}</strong>
-              </span>
-              <span className="text-emerald-300 font-semibold">● Đang có hiệu lực</span>
-            </div>
+        {/* 5 Swatches màu sắc + Chuyển đổi QR / Barcode chuẩn /tao-voucher */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+          <div className="flex items-center gap-2">
+            {CARD_SWATCHES.map((sw) => (
+              <button
+                key={sw.id}
+                type="button"
+                onClick={() => setSelectedStyle(sw.id)}
+                title={sw.title}
+                className={`size-8 rounded-full font-black text-[10px] italic flex items-center justify-center transition-all ${sw.cls} ${
+                  selectedStyle === sw.id
+                    ? 'ring-2 ring-[#FF5722] ring-offset-2 ring-offset-[#090D14] scale-110 shadow-lg'
+                    : 'opacity-80 hover:opacity-100 hover:scale-105'
+                }`}
+              >
+                1T.
+              </button>
+            ))}
           </div>
 
-          {/* Perforation Tear Divider */}
-          <div className="relative hidden sm:flex flex-col items-center justify-between py-2">
-            <div className="size-5 rounded-full bg-[#0B111E] -mt-4 border-b border-[#cfb06c]/30" />
-            <div className="w-px flex-1 border-r border-dashed border-[#cfb06c]/35 my-1.5" />
-            <div className="size-5 rounded-full bg-[#0B111E] -mb-4 border-t border-[#cfb06c]/30" />
-          </div>
-
-          {/* Right QR Code Stub */}
-          <div className="sm:w-[178px] p-5 bg-black/35 border-t sm:border-t-0 sm:border-l border-white/10 flex flex-col items-center justify-center text-center gap-2.5 shrink-0">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#f5d78e] font-bold">
-              Quét nhận 500K
-            </span>
-
+          <div className="inline-flex items-center gap-1 bg-black/45 border border-white/10 p-1 rounded-full">
             <button
               type="button"
-              onClick={handleTriggerInviteLink}
-              title="Bấm hoặc quét mã QR để nhận ưu đãi giảm 500.000 đồng"
-              className="p-2.5 bg-white rounded-2xl border-2 border-[#cfb06c]/50 shadow-xl hover:scale-[1.03] transition-transform cursor-pointer outline-none"
+              onClick={() => setCodeType('qr')}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 transition-all ${
+                codeType === 'qr'
+                  ? 'bg-white text-slate-950 font-bold'
+                  : 'text-white/60 hover:text-white'
+              }`}
             >
-              <QRCodeSVG
-                value={inviteUrl}
-                size={116}
-                level="M"
-                includeMargin={false}
-              />
-            </button>
-
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-300">
               <QrCode className="size-3" aria-hidden="true" />
-              <span>Quét QR bằng Camera</span>
-            </span>
+              <span>QR</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setCodeType('barcode')}
+              className={`px-2.5 py-1 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 transition-all ${
+                codeType === 'barcode'
+                  ? 'bg-white text-slate-950 font-bold'
+                  : 'text-white/60 hover:text-white'
+              }`}
+            >
+              <Barcode className="size-3" aria-hidden="true" />
+              <span>Barcode</span>
+            </button>
           </div>
         </div>
       </div>
