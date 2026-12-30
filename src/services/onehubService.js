@@ -14,6 +14,7 @@ import {
   INITIAL_COMMISSION_RULES,
   INITIAL_REVIEWS,
 } from '../data/onehubSeed.js';
+import { normalizeEmbedImageUrl } from '../utils/imageUrl.js';
 
 const STORAGE_KEY = 'onehub_ecosystem_state_v2';
 
@@ -508,7 +509,7 @@ export async function registerBusiness(actorUser, payload) {
     description: (payload.description || `${payload.name.trim()} – Đặt lịch nhanh trên Toàn Mỹ Group.`).trim(),
     logoUrl: payload.logoUrl || '',
     coverImageUrl:
-      payload.coverImageUrl ||
+      normalizeEmbedImageUrl(payload.coverImageUrl) ||
       'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=900&q=80',
     ownerUserId: ownerId,
     categoryIds: [...new Set(payload.categoryIds)],
@@ -713,7 +714,7 @@ export async function addBusinessService(user, businessId, serviceInput) {
     defaultPrice: Math.max(0, Number(serviceInput.defaultPrice || 0)),
     priceUnit: (serviceInput.priceUnit || 'gói').trim(),
     durationMinutes: Math.max(15, Number(serviceInput.durationMinutes || 45)),
-    imageUrl: (serviceInput.imageUrl || '').trim() || biz?.coverImageUrl || '',
+    imageUrl: normalizeEmbedImageUrl(serviceInput.imageUrl) || biz?.coverImageUrl || '',
     active: true,
   };
 
@@ -748,7 +749,7 @@ export async function updateBusinessProfile(user, businessId, profileInput) {
   if (profileInput.city !== undefined) biz.city = String(profileInput.city || '').trim();
   if (profileInput.websiteUrl !== undefined) biz.websiteUrl = String(profileInput.websiteUrl || '').trim();
   if (profileInput.coverImageUrl !== undefined && String(profileInput.coverImageUrl).trim()) {
-    biz.coverImageUrl = String(profileInput.coverImageUrl).trim();
+    biz.coverImageUrl = normalizeEmbedImageUrl(profileInput.coverImageUrl);
   }
   if (Array.isArray(profileInput.categoryIds) && profileInput.categoryIds.length > 0) {
     biz.categoryIds = [...new Set(profileInput.categoryIds)];
@@ -802,7 +803,7 @@ export async function updateBusinessService(user, businessId, serviceId, service
   if (serviceInput.defaultPrice !== undefined) srv.defaultPrice = Math.max(0, Number(serviceInput.defaultPrice || 0));
   if (serviceInput.priceUnit !== undefined) srv.priceUnit = String(serviceInput.priceUnit || 'gói').trim();
   if (serviceInput.durationMinutes !== undefined) srv.durationMinutes = Math.max(15, Number(serviceInput.durationMinutes || 45));
-  if (serviceInput.imageUrl !== undefined) srv.imageUrl = String(serviceInput.imageUrl || '').trim();
+  if (serviceInput.imageUrl !== undefined) srv.imageUrl = normalizeEmbedImageUrl(serviceInput.imageUrl);
   if (serviceInput.active !== undefined) srv.active = Boolean(serviceInput.active);
 
   saveEcosystemState(state);

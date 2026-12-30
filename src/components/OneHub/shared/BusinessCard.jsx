@@ -1,5 +1,6 @@
 import React from 'react';
 import { Star, MapPin, ShieldCheck, Calendar, ArrowUpRight } from 'lucide-react';
+import { normalizeEmbedImageUrl, handleEmbedImageError } from '../../../utils/imageUrl.js';
 
 export function formatVnd(amount) {
   const num = Number(amount || 0);
@@ -16,12 +17,11 @@ export default function BusinessCard({ business, onViewBusiness, onBookBusiness 
       <div>
         <div className="aspect-[16/9] w-full bg-slate-900 overflow-hidden">
           <img
-            src={business.coverImageUrl || '/hhdental/hero-implant.webp'}
+            src={normalizeEmbedImageUrl(business.coverImageUrl, 1000) || '/hhdental/hero-implant.webp'}
             alt={business.name}
+            referrerPolicy="no-referrer"
             className="w-full h-full object-cover"
-            onError={(e) => {
-              e.target.src = '/hhdental/hero-implant.webp';
-            }}
+            onError={(e) => handleEmbedImageError(e, business.coverImageUrl)}
           />
         </div>
 

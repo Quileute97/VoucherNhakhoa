@@ -53,25 +53,11 @@ const PARTNER_PILLARS = [
     targetRoute: 'partner-portal',
   },
   {
-    icon: Users,
-    title: 'Trở thành Cộng tác viên',
-    desc: 'Đăng ký một lần duy nhất, tham gia giới thiệu cho nhiều thương hiệu đa lĩnh vực.',
-    actionLabel: 'Tham gia mạng lưới CTV',
-    targetRoute: 'collaborator',
-  },
-  {
     icon: QrCode,
-    title: 'Quản lý mã giới thiệu & QR',
-    desc: 'Tạo đường dẫn đặt lịch và thẻ QR cá nhân hoá, bảo toàn ghi nhận nguồn khách hàng.',
+    title: 'Quản lý thẻ Voucher & QR',
+    desc: 'Tạo đường dẫn đặt lịch và thẻ QR cá nhân hoá cho từng Thương hiệu (Brand).',
     actionLabel: 'Tạo thẻ QR 4K',
     targetRoute: 'generator',
-  },
-  {
-    icon: TrendingUp,
-    title: 'Theo dõi hoa hồng minh bạch',
-    desc: 'Tự động tính toán hoa hồng theo từng Thương hiệu (Brand) ngay khi lịch hẹn hoàn tất.',
-    actionLabel: 'Xem bảng hoa hồng',
-    targetRoute: 'collaborator',
   },
 ];
 

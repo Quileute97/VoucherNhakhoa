@@ -20,7 +20,7 @@ export default function OneHubFooter({ onNavigate }) {
             </div>
 
             <p className="text-sm text-slate-400 leading-relaxed text-pretty">
-              Nền tảng số đa dịch vụ kết nối khách hàng, cơ sở chuyên môn, Thương hiệu (Brand) và mạng lưới cộng tác viên trong một hệ sinh thái đặt lịch và chia sẻ giá trị minh bạch.
+              Nền tảng số đa dịch vụ kết nối khách hàng, cơ sở chuyên môn và các Thương hiệu (Brand) trong một hệ sinh thái đặt lịch và chia sẻ giá trị minh bạch.
             </p>
 
             <div className="text-xs text-slate-400 space-y-1.5">
@@ -71,7 +71,7 @@ export default function OneHubFooter({ onNavigate }) {
                   onClick={() => onNavigate('generator')}
                   className="flex min-h-9 w-full items-center rounded-lg px-2 -mx-2 hover:bg-white/5 hover:text-white text-left outline-none transition-colors"
                 >
-                  Tạo thẻ QR Voucher CTV (1Human Studio)
+                  Tạo thẻ QR Voucher 4K (1Human Studio)
                 </button>
               </li>
               <li>

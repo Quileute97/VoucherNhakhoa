@@ -21,6 +21,7 @@ import {
 } from '../../services/onehubService.js';
 import { formatVnd } from './shared/BusinessCard.jsx';
 import BookingWidget from './shared/BookingWidget.jsx';
+import { normalizeEmbedImageUrl, handleEmbedImageError } from '../../utils/imageUrl.js';
 
 /**
  * Mẫu Landing Page chung chuẩn OneTouch cho MỌI Doanh nghiệp (/doanh-nghiep/:slug)
@@ -213,12 +214,11 @@ export default function BusinessProfilePage({
               <div className="glass-panel-glow rounded-3xl overflow-hidden">
                 <div className="aspect-[16/11] w-full bg-slate-900 overflow-hidden">
                   <img
-                    src={business.coverImageUrl || '/hhdental/hero-implant.webp'}
+                    src={normalizeEmbedImageUrl(business.coverImageUrl) || '/hhdental/hero-implant.webp'}
                     alt={business.name}
+                    referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.target.src = '/hhdental/hero-implant.webp';
-                    }}
+                    onError={(e) => handleEmbedImageError(e, business.coverImageUrl)}
                   />
                 </div>
                 <div className="px-5 py-4 border-t border-white/10 flex items-center justify-between gap-3 text-xs">
@@ -271,12 +271,17 @@ export default function BusinessProfilePage({
                   <div>
                     <div className="aspect-[16/10] w-full bg-slate-900 overflow-hidden">
                       <img
-                        src={srv.imageUrl || business.coverImageUrl || '/hhdental/hero-implant.webp'}
+                        src={
+                          normalizeEmbedImageUrl(srv.imageUrl) ||
+                          normalizeEmbedImageUrl(business.coverImageUrl) ||
+                          '/hhdental/hero-implant.webp'
+                        }
                         alt={srv.name}
+                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover"
-                        onError={(e) => {
-                          e.target.src = '/hhdental/hero-implant.webp';
-                        }}
+                        onError={(e) =>
+                          handleEmbedImageError(e, srv.imageUrl || business.coverImageUrl)
+                        }
                       />
                     </div>
                     <div className="p-5 pb-3 space-y-2">

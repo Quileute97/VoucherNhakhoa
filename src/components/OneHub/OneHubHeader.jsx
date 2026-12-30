@@ -130,17 +130,6 @@ export default function OneHubHeader({
 
             <button
               type="button"
-              onClick={() => go('partner-portal')}
-              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${currentRoute === 'partner-portal'
-                ? 'bg-white text-slate-950 shadow-sm'
-                : 'text-teal-300 hover:text-white hover:bg-white/10'
-                }`}
-            >
-              Thương hiệu (Brand)
-            </button>
-
-            <button
-              type="button"
               onClick={() => go('blog')}
               className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${currentRoute === 'blog' || currentRoute === 'blog-post'
                 ? 'bg-white text-slate-950 shadow-sm'
@@ -209,31 +198,16 @@ export default function OneHubHeader({
                       <span>Hồ sơ &amp; Lịch hẹn của tôi</span>
                     </button>
 
-                    {user.role === 'collaborator' && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        tabIndex={userMenuOpen ? 0 : -1}
-                        onClick={() => go('collaborator')}
-                        className="flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-sm text-slate-200 hover:bg-white/10 hover:text-white outline-none text-left"
-                      >
-                        <Sparkles className="size-4 shrink-0 text-teal-300" aria-hidden="true" />
-                        <span>Không gian Cộng tác viên</span>
-                      </button>
-                    )}
-
-                    {['business_owner', 'business_manager'].includes(user.role) && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        tabIndex={userMenuOpen ? 0 : -1}
-                        onClick={() => go('partner-portal')}
-                        className="flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-sm text-slate-200 hover:bg-white/10 hover:text-white outline-none text-left"
-                      >
-                        <Building2 className="size-4 shrink-0 text-amber-300" aria-hidden="true" />
-                        <span>Cổng Quản trị Thương hiệu (Brand)</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      tabIndex={userMenuOpen ? 0 : -1}
+                      onClick={() => go('partner-portal')}
+                      className="flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-sm text-slate-200 hover:bg-white/10 hover:text-white outline-none text-left"
+                    >
+                      <Building2 className="size-4 shrink-0 text-amber-300" aria-hidden="true" />
+                      <span>Cổng Thương hiệu (Brand)</span>
+                    </button>
 
                     {['super_admin', 'platform_admin'].includes(user.role) && (
                       <button
@@ -266,14 +240,75 @@ export default function OneHubHeader({
                 </div>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => go('account')}
-                className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-slate-950 whitespace-nowrap outline-none hover:bg-slate-200 transition-colors shadow-lg"
-              >
-                <User className="hidden sm:block size-3.5 shrink-0" aria-hidden="true" />
-                <span>Đăng nhập / Đăng ký</span>
-              </button>
+              <div ref={menuRef} className="relative">
+                <button
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded={userMenuOpen}
+                  onClick={() => setUserMenuOpen((p) => !p)}
+                  className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-slate-950 whitespace-nowrap outline-none hover:bg-slate-200 transition-colors shadow-lg"
+                >
+                  <User className="hidden sm:block size-3.5 shrink-0" aria-hidden="true" />
+                  <span>Đăng nhập · Thương hiệu</span>
+                  <ChevronDown
+                    className={`size-3.5 text-slate-600 transition-[transform,rotate] duration-150 ${userMenuOpen ? 'rotate-180 text-slate-950' : ''
+                      }`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <div
+                  role="menu"
+                  aria-hidden={!userMenuOpen}
+                  className={`absolute right-0 top-[calc(100%+8px)] w-64 rounded-2xl border border-white/15 bg-[#0F172A]/95 backdrop-blur-xl p-1.5 shadow-popover origin-top-right transition-[opacity,transform,scale,translate] z-50 ${userMenuOpen
+                    ? 'visible opacity-100 scale-100 translate-y-0 duration-150 ease-out pointer-events-auto'
+                    : 'invisible opacity-0 scale-95 -translate-y-1 duration-100 ease-in pointer-events-none'
+                    }`}
+                >
+                  <div className="py-1 flex flex-col gap-1">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      tabIndex={userMenuOpen ? 0 : -1}
+                      onClick={() => go('account')}
+                      className="flex items-start gap-2.5 rounded-xl px-3 py-2 text-left hover:bg-white/10 outline-none transition-colors"
+                    >
+                      <User className="size-4 shrink-0 text-[#FF7849] mt-0.5" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-white">Đăng nhập / Đăng ký</p>
+                        <p className="text-[11px] text-slate-400">Tài khoản Khách hàng &amp; Brand</p>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      tabIndex={userMenuOpen ? 0 : -1}
+                      onClick={() => go('partner-portal')}
+                      className="flex items-start gap-2.5 rounded-xl px-3 py-2 text-left hover:bg-white/10 outline-none transition-colors"
+                    >
+                      <Building2 className="size-4 shrink-0 text-teal-300 mt-0.5" aria-hidden="true" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-white">Cổng Thương hiệu (Brand)</p>
+                        <p className="text-[11px] text-slate-400">Dashboard tạo Landing Page</p>
+                      </div>
+                    </button>
+
+                    <hr className="my-1 border-white/10" />
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      tabIndex={userMenuOpen ? 0 : -1}
+                      onClick={() => go('account', { mode: 'register', role: 'business_owner' })}
+                      className="flex h-9 w-full items-center gap-2 rounded-xl bg-[#FF5722]/15 border border-[#FF5722]/35 px-3 text-xs font-bold text-[#FF9B7B] hover:bg-[#FF5722]/25 outline-none text-left transition-colors"
+                    >
+                      <Sparkles className="size-3.5 shrink-0" aria-hidden="true" />
+                      <span>Đăng ký Thương hiệu mới</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             )}
 
             <button
@@ -385,17 +420,6 @@ export default function OneHubHeader({
             <button
               type="button"
               tabIndex={mobileOpen ? 0 : -1}
-              onClick={() => go('partner-portal')}
-              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-semibold text-left transition-colors ${currentRoute === 'partner-portal'
-                ? 'bg-white text-slate-950'
-                : 'text-teal-300 hover:bg-white/10 hover:text-white'
-                }`}
-            >
-              Dashboard Thương hiệu (Brand)
-            </button>
-            <button
-              type="button"
-              tabIndex={mobileOpen ? 0 : -1}
               onClick={() => go('blog')}
               className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${currentRoute === 'blog' || currentRoute === 'blog-post'
                 ? 'bg-white text-slate-950 font-semibold'
@@ -404,17 +428,35 @@ export default function OneHubHeader({
             >
               Blog kiến thức
             </button>
-            <button
-              type="button"
-              tabIndex={mobileOpen ? 0 : -1}
-              onClick={() => go('account')}
-              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${currentRoute === 'account'
-                ? 'bg-white text-slate-950 font-semibold'
-                : 'text-slate-200 hover:bg-white/10 hover:text-white'
-                }`}
-            >
-              Tài khoản &amp; Hồ sơ
-            </button>
+            <div className="pt-2 mt-2 border-t border-white/10 space-y-1.5">
+              <p className="px-3.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                Tài khoản &amp; Thương hiệu (Brand)
+              </p>
+              <button
+                type="button"
+                tabIndex={mobileOpen ? 0 : -1}
+                onClick={() => go('account')}
+                className={`flex h-11 w-full items-center gap-2.5 rounded-xl px-3.5 text-sm font-semibold text-left transition-colors ${currentRoute === 'account'
+                  ? 'bg-white text-slate-950'
+                  : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                  }`}
+              >
+                <User className="size-4 text-[#FF7849] shrink-0" aria-hidden="true" />
+                <span>Đăng nhập / Đăng ký</span>
+              </button>
+              <button
+                type="button"
+                tabIndex={mobileOpen ? 0 : -1}
+                onClick={() => go('partner-portal')}
+                className={`flex h-11 w-full items-center gap-2.5 rounded-xl px-3.5 text-sm font-semibold text-left transition-colors ${currentRoute === 'partner-portal'
+                  ? 'bg-white text-slate-950'
+                  : 'text-teal-300 hover:bg-white/10 hover:text-white'
+                  }`}
+              >
+                <Building2 className="size-4 shrink-0" aria-hidden="true" />
+                <span>Cổng Thương hiệu (Brand)</span>
+              </button>
+            </div>
           </div>
         </aside>
       </div>

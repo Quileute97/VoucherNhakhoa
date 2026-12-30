@@ -62,12 +62,6 @@ const ACCOUNT_ROLE_OPTIONS = [
     icon: User,
   },
   {
-    id: 'collaborator',
-    label: 'Cộng tác viên',
-    desc: 'Nhận mã QR & hoa hồng',
-    icon: Sparkles,
-  },
-  {
     id: 'business_owner',
     label: 'Thương hiệu (Brand)',
     desc: 'Tạo Landing Page & dịch vụ',
@@ -121,7 +115,7 @@ export default function AccountPage({ onNavigate }) {
     const qRole = params.get('role') || 'customer';
     return {
       mode: ['login', 'register', 'forgot'].includes(qMode) ? qMode : 'login',
-      role: ['customer', 'collaborator', 'business_owner'].includes(qRole) ? qRole : 'customer',
+      role: ['customer', 'business_owner'].includes(qRole) ? qRole : 'customer',
     };
   }, []);
 
@@ -284,11 +278,11 @@ export default function AccountPage({ onNavigate }) {
       businessProfile:
         form.role === 'business_owner'
           ? {
-              name: form.businessName,
-              address: form.businessAddress,
-              categoryIds: form.businessCategoryIds,
-              phone: form.phone,
-            }
+            name: form.businessName,
+            address: form.businessAddress,
+            categoryIds: form.businessCategoryIds,
+            phone: form.phone,
+          }
           : null,
     });
     setSubmitting(false);
@@ -366,11 +360,10 @@ export default function AccountPage({ onNavigate }) {
 
             {feedback.text && (
               <div
-                className={`rounded-xl border p-3.5 text-xs flex items-start gap-2 ${
-                  feedback.type === 'success'
+                className={`rounded-xl border p-3.5 text-xs flex items-start gap-2 ${feedback.type === 'success'
                     ? 'border-emerald-500/40 bg-emerald-950/60 text-emerald-200'
                     : 'border-rose-500/40 bg-rose-950/60 text-rose-200'
-                }`}
+                  }`}
               >
                 <AlertCircle className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
                 <span>{feedback.text}</span>
@@ -429,11 +422,10 @@ export default function AccountPage({ onNavigate }) {
           <div className="max-w-4xl mx-auto space-y-6">
             {feedback.text && (
               <div
-                className={`rounded-2xl border px-4 py-3 text-xs sm:text-sm flex items-center gap-2.5 ${
-                  feedback.type === 'error'
+                className={`rounded-2xl border px-4 py-3 text-xs sm:text-sm flex items-center gap-2.5 ${feedback.type === 'error'
                     ? 'border-rose-500/40 bg-rose-950/60 text-rose-200'
                     : 'border-emerald-500/40 bg-emerald-950/60 text-emerald-200'
-                }`}
+                  }`}
               >
                 <CheckCircle2 className="size-4 shrink-0" aria-hidden="true" />
                 <span>{feedback.text}</span>
@@ -516,26 +508,6 @@ export default function AccountPage({ onNavigate }) {
                     >
                       <span>Mở Quản trị Toàn Mỹ Group</span>
                     </button>
-                  )}
-
-                  {user.role === 'collaborator' && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('collaborator')}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#FF5722] hover:bg-[#F4511E] px-4 text-xs font-bold text-white shadow-lg transition-colors"
-                      >
-                        <span>Không gian CTV</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('generator')}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-white text-slate-950 hover:bg-slate-200 px-4 text-xs font-bold transition-colors"
-                      >
-                        <Sparkles className="size-3.5 text-[#FF5722]" aria-hidden="true" />
-                        <span>Tạo thẻ QR Voucher</span>
-                      </button>
-                    </>
                   )}
 
                   {['business_owner', 'business_manager'].includes(user.role) && (
@@ -647,11 +619,10 @@ export default function AccountPage({ onNavigate }) {
                       });
                     }
                   }}
-                  className={`inline-flex h-9 items-center justify-center rounded-xl px-3.5 text-xs font-semibold border shrink-0 transition-colors ${
-                    user.dataConsent?.dataSharingOptIn
+                  className={`inline-flex h-9 items-center justify-center rounded-xl px-3.5 text-xs font-semibold border shrink-0 transition-colors ${user.dataConsent?.dataSharingOptIn
                       ? 'border-teal-500/40 bg-teal-500/15 text-teal-200 hover:bg-rose-500/15 hover:border-rose-500/40 hover:text-rose-200'
                       : 'border-white/15 bg-white/5 text-slate-200 hover:bg-teal-500/15 hover:border-teal-500/40 hover:text-teal-200'
-                  }`}
+                    }`}
                 >
                   {user.dataConsent?.dataSharingOptIn ? 'Rút lại đồng ý' : 'Bật chia sẻ dữ liệu'}
                 </button>
@@ -708,11 +679,10 @@ export default function AccountPage({ onNavigate }) {
                           {formatVnd(bk.totalAmount)}
                         </span>
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                            bk.status === 'completed'
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${bk.status === 'completed'
                               ? 'bg-emerald-500/20 text-emerald-300'
                               : 'bg-white/10 text-slate-300'
-                          }`}
+                            }`}
                         >
                           {bk.status === 'completed' ? 'Hoàn thành' : 'Đã ghi nhận'}
                         </span>
@@ -738,7 +708,7 @@ export default function AccountPage({ onNavigate }) {
               </h1>
 
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed text-pretty max-w-xl">
-                Đăng nhập nhanh chỉ với 1 chạm bằng <strong>Google</strong> hoặc tạo tài khoản thống nhất để đặt lịch ưu tiên, lưu lịch sử trải nghiệm và quản lý mã giới thiệu CTV minh bạch.
+                Đăng nhập nhanh chỉ với 1 chạm bằng <strong>Google</strong> hoặc tạo tài khoản thống nhất để đặt lịch ưu tiên, lưu lịch sử trải nghiệm và quản lý Landing Page Thương hiệu (Brand) trên OneTouch.
               </p>
 
               <div className="space-y-3.5 pt-2">
@@ -750,8 +720,8 @@ export default function AccountPage({ onNavigate }) {
                   },
                   {
                     icon: Sparkles,
-                    title: 'Tích hợp đặc quyền Cộng tác viên & Đối tác',
-                    desc: 'Cấp ngay mã giới thiệu cá nhân hoá khi đăng ký vai trò Cộng tác viên hoặc mở không gian quản trị Doanh nghiệp.',
+                    title: 'Không gian quản trị Thương hiệu (Brand) riêng',
+                    desc: 'Đăng ký tài khoản Thương hiệu để mở ngay Dashboard thiết kế Landing Page, giới thiệu sản phẩm & bảng giá gói.',
                   },
                   {
                     icon: ShieldCheck,
@@ -802,11 +772,10 @@ export default function AccountPage({ onNavigate }) {
 
                     {feedback.text && (
                       <div
-                        className={`rounded-xl border p-3.5 text-xs flex items-start gap-2 ${
-                          feedback.type === 'success'
+                        className={`rounded-xl border p-3.5 text-xs flex items-start gap-2 ${feedback.type === 'success'
                             ? 'border-emerald-500/40 bg-emerald-950/60 text-emerald-200'
                             : 'border-rose-500/40 bg-rose-950/60 text-rose-200'
-                        }`}
+                          }`}
                       >
                         {feedback.type === 'success' ? (
                           <CheckCircle2 className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
@@ -856,22 +825,20 @@ export default function AccountPage({ onNavigate }) {
                       <button
                         type="button"
                         onClick={() => switchMode('login')}
-                        className={`h-10 rounded-xl text-xs sm:text-sm font-bold outline-none transition-all ${
-                          mode === 'login'
+                        className={`h-10 rounded-xl text-xs sm:text-sm font-bold outline-none transition-all ${mode === 'login'
                             ? 'bg-white text-slate-950 shadow-md'
                             : 'text-slate-300 hover:text-white'
-                        }`}
+                          }`}
                       >
                         Đăng nhập
                       </button>
                       <button
                         type="button"
                         onClick={() => switchMode('register')}
-                        className={`h-10 rounded-xl text-xs sm:text-sm font-bold outline-none transition-all ${
-                          mode === 'register'
+                        className={`h-10 rounded-xl text-xs sm:text-sm font-bold outline-none transition-all ${mode === 'register'
                             ? 'bg-white text-slate-950 shadow-md'
                             : 'text-slate-300 hover:text-white'
-                        }`}
+                          }`}
                       >
                         Tạo tài khoản
                       </button>
@@ -913,11 +880,10 @@ export default function AccountPage({ onNavigate }) {
                     {/* Feedback Alert */}
                     {feedback.text && (
                       <div
-                        className={`rounded-xl border p-3.5 text-xs flex items-start gap-2 ${
-                          feedback.type === 'success'
+                        className={`rounded-xl border p-3.5 text-xs flex items-start gap-2 ${feedback.type === 'success'
                             ? 'border-emerald-500/40 bg-emerald-950/60 text-emerald-200'
                             : 'border-rose-500/40 bg-rose-950/60 text-rose-200'
-                        }`}
+                          }`}
                       >
                         {feedback.type === 'success' ? (
                           <CheckCircle2 className="size-4 shrink-0 mt-0.5" aria-hidden="true" />
@@ -937,7 +903,7 @@ export default function AccountPage({ onNavigate }) {
                             <label className="block text-xs font-semibold text-slate-200">
                               Bạn đăng ký với vai trò
                             </label>
-                            <div className="grid grid-cols-3 gap-2">
+                            <div className="grid grid-cols-2 gap-2.5">
                               {ACCOUNT_ROLE_OPTIONS.map((r) => {
                                 const Icon = r.icon;
                                 const active = form.role === r.id;
@@ -946,16 +912,14 @@ export default function AccountPage({ onNavigate }) {
                                     key={r.id}
                                     type="button"
                                     onClick={() => setForm({ ...form, role: r.id })}
-                                    className={`rounded-xl border p-2.5 text-left transition-all outline-none ${
-                                      active
+                                    className={`rounded-xl border p-2.5 text-left transition-all outline-none ${active
                                         ? 'border-[#FF5722] bg-[#FF5722]/15 text-white'
                                         : 'border-white/10 bg-black/35 text-slate-300 hover:bg-white/5'
-                                    }`}
+                                      }`}
                                   >
                                     <Icon
-                                      className={`size-4 mb-1 ${
-                                        active ? 'text-[#FF7849]' : 'text-slate-400'
-                                      }`}
+                                      className={`size-4 mb-1 ${active ? 'text-[#FF7849]' : 'text-slate-400'
+                                        }`}
                                       aria-hidden="true"
                                     />
                                     <span className="block text-xs font-bold leading-tight">
@@ -1013,33 +977,6 @@ export default function AccountPage({ onNavigate }) {
                                   className="w-full h-10 rounded-xl border border-white/15 bg-black/50 px-3.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
                                 />
                               </div>
-
-                              {categories.length > 0 && (
-                                <div className="space-y-1.5">
-                                  <label className="block text-xs font-semibold text-slate-200">
-                                    Lĩnh vực hoạt động
-                                  </label>
-                                  <div className="flex flex-wrap gap-1.5">
-                                    {categories.map((cat) => {
-                                      const selected = form.businessCategoryIds.includes(cat.id);
-                                      return (
-                                        <button
-                                          key={cat.id}
-                                          type="button"
-                                          onClick={() => toggleBusinessCategory(cat.id)}
-                                          className={`h-7 rounded-full px-2.5 text-[11px] font-medium border transition-colors ${
-                                            selected
-                                              ? 'border-[#FF5722] bg-white text-slate-950 font-semibold'
-                                              : 'border-white/15 bg-black/40 text-slate-300 hover:bg-white/10'
-                                          }`}
-                                        >
-                                          {cat.name}
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-                              )}
                             </div>
                           )}
 
@@ -1164,9 +1101,8 @@ export default function AccountPage({ onNavigate }) {
                               {[1, 2, 3, 4].map((step) => (
                                 <div
                                   key={step}
-                                  className={`h-1 rounded-full transition-colors ${
-                                    pwStrength.score >= step ? pwStrength.color : 'bg-white/10'
-                                  }`}
+                                  className={`h-1 rounded-full transition-colors ${pwStrength.score >= step ? pwStrength.color : 'bg-white/10'
+                                    }`}
                                 />
                               ))}
                             </div>
@@ -1348,18 +1284,17 @@ export default function AccountPage({ onNavigate }) {
             Chuyển nhanh tài khoản trải nghiệm vai trò (Demo RBAC &amp; Quản trị)
           </summary>
           <div className="mt-3 flex flex-wrap gap-2">
-            {DEMO_WORKSPACE_ACCOUNTS.map((acc) => {
+            {DEMO_WORKSPACE_ACCOUNTS.filter((acc) => acc.role !== 'collaborator').map((acc) => {
               const active = user?.id === acc.id;
               return (
                 <button
                   key={acc.id}
                   type="button"
                   onClick={() => switchDemoAccount(acc)}
-                  className={`inline-flex h-8 items-center rounded-lg px-3 text-xs font-medium border outline-none transition-colors ${
-                    active
+                  className={`inline-flex h-8 items-center rounded-lg px-3 text-xs font-medium border outline-none transition-colors ${active
                       ? 'border-[#FF5722] bg-white text-slate-950 font-semibold'
                       : 'border-white/15 bg-black/40 text-slate-200 hover:bg-white/10'
-                  }`}
+                    }`}
                 >
                   {acc.fullName}
                 </button>

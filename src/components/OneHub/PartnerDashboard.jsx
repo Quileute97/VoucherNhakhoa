@@ -35,6 +35,11 @@ import {
 } from '../../services/onehubService.js';
 import { getCanonicalOrigin } from '../../config/siteConfig.js';
 import { formatVnd } from './shared/BusinessCard.jsx';
+import {
+  normalizeEmbedImageUrl,
+  isGoogleDriveUrl,
+  handleEmbedImageError,
+} from '../../utils/imageUrl.js';
 
 const INPUT_CLS =
   'w-full h-10 rounded-xl border border-white/15 bg-black/45 px-3.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#FF5722] transition-colors';
@@ -517,32 +522,6 @@ export default function PartnerDashboard({ onNavigate }) {
                 />
               </div>
 
-              {/* Multi-Category Selection */}
-              <div className="space-y-2">
-                <label className="block text-sm font-medium text-slate-100">
-                  Chọn chuyên mục hoạt động (Có thể chọn nhiều lĩnh vực)
-                </label>
-                <div className="flex flex-wrap gap-2">
-                  {categories.map((cat) => {
-                    const checked = regForm.categoryIds.includes(cat.id);
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => toggleRegCategory(cat.id)}
-                        className={`inline-flex h-9 items-center rounded-full px-3.5 text-xs font-medium border outline-none transition-colors ${
-                          checked
-                            ? 'border-[#FF5722] bg-white text-slate-950 font-semibold'
-                            : 'border-white/15 bg-black/40 text-slate-300 hover:bg-white/10'
-                        }`}
-                      >
-                        {cat.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="space-y-1.5">
                   <label className="block text-sm font-medium text-slate-100">Sản phẩm / Gói mở đầu</label>
@@ -822,14 +801,21 @@ export default function PartnerDashboard({ onNavigate }) {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold text-slate-200">Ảnh bìa Landing Page (URL)</label>
+                        <label className="block text-xs font-semibold text-slate-200">
+                          Ảnh bìa Landing Page (URL hoặc link Google Drive)
+                        </label>
                         <input
                           type="text"
                           value={brandForm.coverImageUrl}
                           onChange={(e) => setBrandForm({ ...brandForm, coverImageUrl: e.target.value })}
-                          placeholder="/newhairsalon/hero-uon-song.jpg hoặc https://..."
+                          placeholder="Dán URL ảnh hoặc link chia sẻ Google Drive..."
                           className={INPUT_CLS}
                         />
+                        {isGoogleDriveUrl(brandForm.coverImageUrl) && (
+                          <p className="text-[11px] text-teal-300">
+                            ✓ Đã nhận diện link Google Drive — tự động chuyển thành ảnh nhúng (nhớ bật chia sẻ &ldquo;Bất kỳ ai có đường liên kết&rdquo;).
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -882,12 +868,11 @@ export default function PartnerDashboard({ onNavigate }) {
                 <aside className="lg:col-span-4 glass-panel rounded-3xl overflow-hidden lg:sticky lg:top-24">
                   <div className="aspect-[16/10] w-full bg-slate-900 overflow-hidden">
                     <img
-                      src={brandForm.coverImageUrl || '/hhdental/hero-implant.webp'}
+                      src={normalizeEmbedImageUrl(brandForm.coverImageUrl) || '/hhdental/hero-implant.webp'}
                       alt={brandForm.name}
+                      referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
-                      onError={(e) => {
-                        e.target.src = '/hhdental/hero-implant.webp';
-                      }}
+                      onError={(e) => handleEmbedImageError(e, brandForm.coverImageUrl)}
                     />
                   </div>
                   <div className="p-5 space-y-2.5">
@@ -968,10 +953,33 @@ export default function PartnerDashboard({ onNavigate }) {
                         type="text"
                         value={srvForm.imageUrl}
                         onChange={(e) => setSrvForm({ ...srvForm, imageUrl: e.target.value })}
-                        placeholder="Ảnh sản phẩm (URL — có thể bỏ trống)"
+                        placeholder="Ảnh sản phẩm (URL hoặc link Google Drive)"
                         className={INPUT_CLS}
                       />
                     </div>
+                    {srvForm.imageUrl.trim() && (
+                      <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/40 p-2.5">
+                        <img
+                          src={normalizeEmbedImageUrl(srvForm.imageUrl, 600)}
+                          alt="Xem trước ảnh sản phẩm"
+                          referrerPolicy="no-referrer"
+                          className="size-12 rounded-lg object-cover border border-white/15 shrink-0 bg-slate-900"
+                          onError={(e) => handleEmbedImageError(e, srvForm.imageUrl, '')}
+                        />
+                        <div className="min-w-0 text-[11px] space-y-0.5">
+                          <p className="font-semibold text-teal-300">
+                            {isGoogleDriveUrl(srvForm.imageUrl)
+                              ? '✓ Đã nhận diện link Google Drive — tự động nhúng ảnh sản phẩm'
+                              : 'Xem trước ảnh sản phẩm'}
+                          </p>
+                          <p className="text-slate-400 truncate">
+                            {isGoogleDriveUrl(srvForm.imageUrl)
+                              ? 'Lưu ý: Bật quyền chia sẻ Google Drive ở chế độ "Bất kỳ ai có đường liên kết (Người xem)".'
+                              : normalizeEmbedImageUrl(srvForm.imageUrl)}
+                          </p>
+                        </div>
+                      </div>
+                    )}
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <input
                         type="number"
@@ -1022,12 +1030,11 @@ export default function PartnerDashboard({ onNavigate }) {
                         <div className="flex items-start gap-3 min-w-0">
                           {s.imageUrl && (
                             <img
-                              src={s.imageUrl}
+                              src={normalizeEmbedImageUrl(s.imageUrl, 600)}
                               alt={s.name}
+                              referrerPolicy="no-referrer"
                               className="size-12 rounded-xl object-cover border border-white/10 shrink-0"
-                              onError={(e) => {
-                                e.target.style.display = 'none';
-                              }}
+                              onError={(e) => handleEmbedImageError(e, s.imageUrl, '')}
                             />
                           )}
                           <div className="min-w-0">
@@ -1222,22 +1229,6 @@ export default function PartnerDashboard({ onNavigate }) {
                       ))}
                     </ul>
                   )}
-
-                  <div className="pt-3 border-t border-white/10">
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                      CTV đang hợp tác ({workspace.collaborators.length})
-                    </p>
-                    <div className="flex flex-wrap gap-1.5">
-                      {workspace.collaborators.map((cl) => (
-                        <span
-                          key={cl.id}
-                          className="rounded-full bg-white/10 px-2.5 py-1 text-xs font-mono font-medium text-slate-200"
-                        >
-                          #{cl.referralCode}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
                 </div>
               </div>
             )}
