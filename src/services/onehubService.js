@@ -166,6 +166,7 @@ function createInitialState() {
     ],
     auditLogs: [],
     supportThreads: [],
+    deletedServiceIds: [],
   };
 }
 
@@ -188,6 +189,7 @@ export function loadEcosystemState() {
 
           // Auto-merge newly seeded ecosystem categories, partners, services, locations & rules
           // so existing browser sessions immediately receive New Hair Salon without losing user data
+          const deletedSvcSet = new Set(Array.isArray(parsed.deletedServiceIds) ? parsed.deletedServiceIds : []);
           const mergeById = (listKey, seedList) => {
             if (!Array.isArray(parsed[listKey])) {
               parsed[listKey] = deepClone(seedList);
@@ -197,6 +199,7 @@ export function loadEcosystemState() {
             parsed[listKey] = parsed[listKey].filter((item) => item && typeof item === 'object' && item.id);
             const existingIds = new Set(parsed[listKey].map((item) => item.id));
             for (const item of seedList) {
+              if (listKey === 'services' && deletedSvcSet.has(item.id)) continue;
               if (!existingIds.has(item.id)) {
                 parsed[listKey].push(deepClone(item));
                 stateChanged = true;
@@ -478,7 +481,7 @@ export async function registerBusiness(actorUser, payload) {
   }
 
   if (!payload?.name?.trim()) {
-    throw new Error('Vui lòng nhập tên doanh nghiệp / thương hiệu.');
+    throw new Error('Vui lòng nhập tên Thương hiệu (Brand).');
   }
   if (!Array.isArray(payload.categoryIds) || payload.categoryIds.length === 0) {
     throw new Error('Vui lòng chọn ít nhất một danh mục dịch vụ hoạt động.');
@@ -599,14 +602,21 @@ export function canUserAccessBusiness(user, businessId, allowedRoles = ['busines
   const biz = state.businesses.find((b) => b.id === businessId);
   if (!biz) return false;
 
-  if (biz.ownerUserId === user.id && allowedRoles.includes('business_owner')) {
+  const userEmail = String(user.email || '').trim().toLowerCase();
+  const bizEmail = String(biz.email || '').trim().toLowerCase();
+
+  if (
+    (biz.ownerUserId === user.id || (userEmail && bizEmail && userEmail === bizEmail)) &&
+    allowedRoles.includes('business_owner')
+  ) {
     return true;
   }
 
   return state.businessMembers.some(
     (m) =>
       m.businessId === businessId &&
-      m.userId === user.id &&
+      (m.userId === user.id ||
+        (userEmail && m.email && String(m.email).trim().toLowerCase() === userEmail)) &&
       m.status === 'active' &&
       allowedRoles.includes(m.role)
   );
@@ -614,7 +624,7 @@ export function canUserAccessBusiness(user, businessId, allowedRoles = ['busines
 
 export function assertTenantAccess(user, businessId, allowedRoles) {
   if (!canUserAccessBusiness(user, businessId, allowedRoles)) {
-    const err = new Error('TENANT_ISOLATION_VIOLATION: Bạn không có quyền truy cập dữ liệu riêng tư của doanh nghiệp này.');
+    const err = new Error('TENANT_ISOLATION_VIOLATION: Bạn không có quyền truy cập dữ liệu riêng tư của Thương hiệu (Brand) này.');
     err.code = 'TENANT_ISOLATION_VIOLATION';
     throw err;
   }
@@ -722,11 +732,11 @@ export async function updateBusinessProfile(user, businessId, profileInput) {
   assertTenantAccess(user, businessId, ['business_owner', 'business_manager']);
   const state = loadEcosystemState();
   const biz = state.businesses.find((b) => b.id === businessId);
-  if (!biz) throw new Error('Không tìm thấy hồ sơ doanh nghiệp.');
+  if (!biz) throw new Error('Không tìm thấy hồ sơ Thương hiệu (Brand).');
 
   if (profileInput.name !== undefined) {
     const cleanName = String(profileInput.name || '').trim();
-    if (!cleanName) throw new Error('Tên doanh nghiệp không được để trống.');
+    if (!cleanName) throw new Error('Tên Thương hiệu (Brand) không được để trống.');
     biz.name = cleanName;
   }
   if (profileInput.tagline !== undefined) biz.tagline = String(profileInput.tagline || '').trim();
@@ -812,6 +822,10 @@ export async function deleteBusinessService(user, businessId, serviceId) {
   if (!srv) throw new Error('Không tìm thấy sản phẩm / gói dịch vụ cần xóa.');
 
   state.services = state.services.filter((s) => !(s.id === serviceId && s.businessId === businessId));
+  if (!Array.isArray(state.deletedServiceIds)) state.deletedServiceIds = [];
+  if (!state.deletedServiceIds.includes(serviceId)) {
+    state.deletedServiceIds.push(serviceId);
+  }
   saveEcosystemState(state);
   await recordAuditLog({
     action: 'SERVICE_DELETED',

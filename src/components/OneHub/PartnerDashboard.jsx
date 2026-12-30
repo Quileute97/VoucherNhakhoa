@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Building2,
   Plus,
@@ -6,7 +6,6 @@ import {
   ShieldAlert,
   Users,
   MapPin,
-  Percent,
   ExternalLink,
   Edit3,
   Trash2,
@@ -33,8 +32,6 @@ import {
   deleteBusinessService,
   addBusinessLocation,
   addBusinessMember,
-  upsertCommissionRule,
-  updateBookingLifecycleStatus,
 } from '../../services/onehubService.js';
 import { getCanonicalOrigin } from '../../config/siteConfig.js';
 import { formatVnd } from './shared/BusinessCard.jsx';
@@ -53,7 +50,7 @@ export default function PartnerDashboard({ onNavigate }) {
   const [selectedBizId, setSelectedBizId] = useState(
     user?.defaultBusinessId || accessibleBusinesses[0]?.id || ''
   );
-  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'branding' | 'catalog' | 'bookings' | 'team' | 'register'
+  const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'branding' | 'catalog' | 'team' | 'register'
   const [notice, setNotice] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [copiedUrl, setCopiedUrl] = useState(false);
@@ -68,7 +65,6 @@ export default function PartnerDashboard({ onNavigate }) {
     categoryIds: ['cat-dental-care'],
     initialServiceName: '',
     initialServicePrice: '500000',
-    defaultCommissionRate: '15',
   });
 
   // Business Introduction / Landing Page Branding form
@@ -96,15 +92,10 @@ export default function PartnerDashboard({ onNavigate }) {
     imageUrl: '',
   });
 
-  // Location / Member / Commission rule states
+  // Location & Member states
   const [locForm, setLocForm] = useState({ name: '', address: '', openingHours: '08:30 – 20:00' });
   const [memForm, setMemForm] = useState({ fullName: '', email: '', role: 'employee' });
-  const [ruleForm, setRuleForm] = useState({
-    name: 'Hoa hồng CTV chuẩn',
-    commissionType: 'percentage',
-    commissionValue: '15',
-  });
-  const [completionAmounts, setCompletionAmounts] = useState({});
+  const lastHydratedBizIdRef = useRef('');
 
   const effectiveBizId = accessibleBusinesses.some((b) => b.id === selectedBizId)
     ? selectedBizId
@@ -147,22 +138,25 @@ export default function PartnerDashboard({ onNavigate }) {
     }
   }, [user?.phone]);
 
-  // Hydrate Business Intro form whenever selected workspace changes
+  // Hydrate Brand Intro form ONLY when switching to a different Brand (never wipe user input mid-edit!)
   useEffect(() => {
-    if (!workspace?.business) return;
-    const b = workspace.business;
+    const biz = workspace?.business;
+    if (!biz) return;
+    if (lastHydratedBizIdRef.current === biz.id) return;
+    lastHydratedBizIdRef.current = biz.id;
+
     const mainLoc = workspace.locations?.find((l) => l.isMain) || workspace.locations?.[0];
     setBrandForm({
-      name: b.name || '',
-      tagline: b.tagline || '',
-      description: b.description || '',
-      phone: b.phone || '',
-      email: b.email || '',
-      address: b.address || '',
-      openingHours: b.metadata?.openingHours || mainLoc?.openingHours || '08:30 – 20:00',
-      coverImageUrl: b.coverImageUrl || '',
-      highlights: Array.isArray(b.metadata?.highlights) ? b.metadata.highlights.join('\n') : '',
-      categoryIds: Array.isArray(b.categoryIds) ? b.categoryIds : [],
+      name: biz.name || '',
+      tagline: biz.tagline || '',
+      description: biz.description || '',
+      phone: biz.phone || '',
+      email: biz.email || '',
+      address: biz.address || '',
+      openingHours: biz.metadata?.openingHours || mainLoc?.openingHours || '08:30 – 20:00',
+      coverImageUrl: biz.coverImageUrl || '',
+      highlights: Array.isArray(biz.metadata?.highlights) ? biz.metadata.highlights.join('\n') : '',
+      categoryIds: Array.isArray(biz.categoryIds) ? biz.categoryIds : [],
     });
     setEditingServiceId(null);
     setSrvForm({
@@ -173,7 +167,7 @@ export default function PartnerDashboard({ onNavigate }) {
       description: '',
       imageUrl: '',
     });
-  }, [workspace?.business?.id, version]);
+  }, [effectiveBizId]);
 
   const flash = (msg, isError = false) => {
     if (isError) {
@@ -210,7 +204,7 @@ export default function PartnerDashboard({ onNavigate }) {
     try {
       const actingOwner = user || {
         id: `usr-owner-${Date.now().toString(36)}`,
-        fullName: `Chủ cơ sở ${regForm.name}`,
+        fullName: `Chủ Thương hiệu ${regForm.name}`,
         email: 'owner@toanmygroup.vn',
         role: 'business_owner',
       };
@@ -219,8 +213,8 @@ export default function PartnerDashboard({ onNavigate }) {
       const created = await registerBusiness(actingOwner, {
         ...regForm,
         initialServicePrice: Number(regForm.initialServicePrice || 0),
-        defaultCommissionRate: Number(regForm.defaultCommissionRate || 10),
       });
+      lastHydratedBizIdRef.current = '';
       refreshEcosystem();
       setSelectedBizId(created.id);
       setActiveTab('branding');
@@ -228,14 +222,13 @@ export default function PartnerDashboard({ onNavigate }) {
         name: '',
         tagline: '',
         description: '',
-        phone: '',
+        phone: user?.phone || '',
         address: '',
         categoryIds: ['cat-dental-care'],
         initialServiceName: '',
         initialServicePrice: '500000',
-        defaultCommissionRate: '15',
       });
-      flash(`Đã khởi tạo doanh nghiệp & Landing Page riêng cho "${created.name}" trên OneTouch!`);
+      flash(`Đã khởi tạo Thương hiệu (Brand) & Landing Page riêng cho "${created.name}" trên OneTouch!`);
     } catch (err) {
       flash(err.message, true);
     }
@@ -245,9 +238,26 @@ export default function PartnerDashboard({ onNavigate }) {
     e.preventDefault();
     if (!workspace?.business) return;
     try {
-      await updateBusinessProfile(user, workspace.business.id, brandForm);
+      const updated = await updateBusinessProfile(user, workspace.business.id, brandForm);
+      if (updated) {
+        setBrandForm((prev) => ({
+          ...prev,
+          name: updated.name || prev.name,
+          tagline: updated.tagline || '',
+          description: updated.description || '',
+          phone: updated.phone || '',
+          email: updated.email || '',
+          address: updated.address || '',
+          openingHours: updated.metadata?.openingHours || prev.openingHours,
+          coverImageUrl: updated.coverImageUrl || '',
+          highlights: Array.isArray(updated.metadata?.highlights)
+            ? updated.metadata.highlights.join('\n')
+            : '',
+          categoryIds: Array.isArray(updated.categoryIds) ? updated.categoryIds : prev.categoryIds,
+        }));
+      }
       refreshEcosystem();
-      flash('Đã lưu giới thiệu doanh nghiệp & đồng bộ ngay lên Landing Page OneTouch!');
+      flash('Đã lưu giới thiệu Thương hiệu (Brand) & đồng bộ ngay lên Landing Page OneTouch!');
     } catch (err) {
       flash(err.message, true);
     }
@@ -332,13 +342,13 @@ export default function PartnerDashboard({ onNavigate }) {
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal-300">
               <Sparkles className="size-3.5" aria-hidden="true" />
-              <span>OneTouch Business Portal · Dashboard Riêng Cho Từng Doanh Nghiệp</span>
+              <span>OneTouch Brand Portal · Dashboard Riêng Cho Từng Thương Hiệu</span>
             </span>
             <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
-              Cổng Quản Trị Doanh Nghiệp &amp; Landing Page OneTouch
+              Cổng Quản Trị Thương Hiệu (Brand) &amp; Landing Page OneTouch
             </h1>
             <p className="mt-1 text-sm text-slate-300">
-              Mỗi doanh nghiệp sở hữu Dashboard độc lập để tự giới thiệu thương hiệu, đăng sản phẩm, niêm yết giá gói dịch vụ và đồng bộ trực tiếp lên Landing Page chuẩn OneTouch.
+              Mỗi Thương hiệu (Brand) sở hữu Dashboard độc lập để tự giới thiệu thương hiệu, đăng sản phẩm, niêm yết giá gói dịch vụ và đồng bộ trực tiếp lên Landing Page chuẩn OneTouch.
             </p>
           </div>
 
@@ -371,7 +381,7 @@ export default function PartnerDashboard({ onNavigate }) {
               className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-white text-slate-950 px-4 py-2 text-sm font-semibold whitespace-nowrap outline-none hover:bg-slate-200 transition-colors"
             >
               <Plus className="size-4" aria-hidden="true" />
-              <span>Đăng ký Doanh nghiệp mới</span>
+              <span>Đăng ký Thương hiệu (Brand) mới</span>
             </button>
           </div>
         </div>
@@ -383,12 +393,12 @@ export default function PartnerDashboard({ onNavigate }) {
             <span>
               Đang đăng nhập:{' '}
               <strong className="font-semibold text-white">
-                {user ? `${user.fullName} (${user.role})` : 'Khách vãng lai (Chọn tài khoản chủ doanh nghiệp để dùng thử)'}
+                {user ? `${user.fullName} (${user.role})` : 'Khách vãng lai (Chọn tài khoản chủ Thương hiệu để dùng thử)'}
               </strong>
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-slate-400">Đăng nhập nhanh chủ cơ sở:</span>
+            <span className="text-slate-400">Đăng nhập nhanh chủ Thương hiệu:</span>
             {DEMO_WORKSPACE_ACCOUNTS.filter((a) => a.role === 'business_owner').map((acc) => (
               <button
                 key={acc.id}
@@ -430,27 +440,27 @@ export default function PartnerDashboard({ onNavigate }) {
               <div className="rounded-2xl border border-teal-500/30 bg-teal-500/10 px-4 py-3 flex flex-wrap items-center gap-2 text-xs text-teal-200">
                 <span className="inline-flex items-center gap-1 rounded-full bg-teal-500/20 px-2.5 py-0.5 font-semibold text-teal-300">
                   <CheckCircle2 className="size-3.5" aria-hidden="true" />
-                  Bước 1: Tạo tài khoản Doanh nghiệp
+                  Bước 1: Tạo tài khoản Thương hiệu (Brand)
                 </span>
                 <span className="text-slate-400">→</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#FF5722]/20 border border-[#FF5722]/40 px-2.5 py-0.5 font-semibold text-[#FF9B7B]">
-                  Bước 2: Tạo Landing Page Doanh nghiệp
+                  Bước 2: Tạo Landing Page Thương hiệu
                 </span>
               </div>
             )}
             <div>
               <h2 className="text-xl font-bold text-white">
-                Khởi tạo Doanh nghiệp &amp; Landing Page riêng trên OneTouch
+                Khởi tạo Thương hiệu (Brand) &amp; Landing Page riêng trên OneTouch
               </h2>
               <p className="mt-1 text-sm text-slate-300">
-                Ngay sau khi đăng ký, doanh nghiệp sẽ có Landing Page riêng theo mẫu chuẩn OneTouch và Dashboard riêng để giới thiệu doanh nghiệp, sản phẩm &amp; bảng giá gói.
+                Ngay sau khi đăng ký, Thương hiệu (Brand) sẽ có Landing Page riêng theo mẫu chuẩn OneTouch và Dashboard riêng để giới thiệu thương hiệu, sản phẩm &amp; bảng giá gói.
               </p>
             </div>
 
             <form onSubmit={handleRegisterBusiness} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="block text-sm font-medium text-slate-100">Tên thương hiệu / Doanh nghiệp</label>
+                  <label className="block text-sm font-medium text-slate-100">Tên Thương hiệu (Brand)</label>
                   <input
                     type="text"
                     required
@@ -485,7 +495,7 @@ export default function PartnerDashboard({ onNavigate }) {
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-sm font-medium text-slate-100">Giới thiệu doanh nghiệp</label>
+                <label className="block text-sm font-medium text-slate-100">Giới thiệu Thương hiệu (Brand)</label>
                 <textarea
                   rows={3}
                   value={regForm.description}
@@ -533,7 +543,7 @@ export default function PartnerDashboard({ onNavigate }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div className="space-y-1.5">
                   <label className="block text-sm font-medium text-slate-100">Sản phẩm / Gói mở đầu</label>
                   <input
@@ -554,17 +564,6 @@ export default function PartnerDashboard({ onNavigate }) {
                     className={`${INPUT_CLS} tabular-nums`}
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <label className="block text-sm font-medium text-slate-100">Hoa hồng CTV (%)</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="80"
-                    value={regForm.defaultCommissionRate}
-                    onChange={(e) => setRegForm({ ...regForm, defaultCommissionRate: e.target.value })}
-                    className={`${INPUT_CLS} tabular-nums`}
-                  />
-                </div>
               </div>
 
               <div className="pt-2 flex items-center gap-3">
@@ -572,7 +571,7 @@ export default function PartnerDashboard({ onNavigate }) {
                   type="submit"
                   className="inline-flex min-h-11 items-center justify-center rounded-full bg-white text-slate-950 px-6 py-2.5 text-sm font-bold hover:bg-slate-200 outline-none shadow-xl"
                 >
-                  Khởi tạo Doanh nghiệp &amp; Landing Page
+                  Khởi tạo Thương hiệu (Brand) &amp; Landing Page
                 </button>
                 {workspace && (
                   <button
@@ -593,10 +592,9 @@ export default function PartnerDashboard({ onNavigate }) {
             <div className="flex items-center gap-2 overflow-x-auto scrollbar-clean border-b border-white/15 pb-3">
               {[
                 { id: 'overview', label: 'Tổng quan & Landing Page' },
-                { id: 'branding', label: 'Giới thiệu Doanh nghiệp' },
+                { id: 'branding', label: 'Giới thiệu Thương hiệu (Brand)' },
                 { id: 'catalog', label: `Sản phẩm & Giá gói (${workspace.services.length})` },
-                { id: 'bookings', label: `Lịch hẹn (${workspace.bookings.length})` },
-                { id: 'team', label: 'Nhân sự, Khách hàng & Hoa hồng' },
+                { id: 'team', label: 'Nhân sự & Khách hàng' },
               ].map((t) => (
                 <button
                   key={t.id}
@@ -634,21 +632,21 @@ export default function PartnerDashboard({ onNavigate }) {
                     </span>
                   </div>
                   <div className="glass-panel rounded-2xl p-5">
-                    <span className="text-xs text-slate-400">Tổng lịch hẹn OneTouch</span>
+                    <span className="text-xs text-slate-400">Chi nhánh hoạt động</span>
                     <span className="mt-1 block text-2xl font-bold text-white tabular-nums">
-                      {workspace.analytics.totalBookings}
+                      {workspace.locations.length}
                     </span>
                   </div>
                   <div className="glass-panel rounded-2xl p-5">
-                    <span className="text-xs text-slate-400">Doanh thu hoàn tất</span>
+                    <span className="text-xs text-slate-400">Chuyên mục hiển thị</span>
                     <span className="mt-1 block text-2xl font-bold text-teal-300 tabular-nums">
-                      {formatVnd(workspace.analytics.completedRevenue)}
+                      {workspace.business.categoryIds?.length || 1}
                     </span>
                   </div>
                   <div className="glass-panel rounded-2xl p-5">
-                    <span className="text-xs text-slate-400">Hoa hồng CTV phát sinh</span>
+                    <span className="text-xs text-slate-400">Nhân sự nội bộ</span>
                     <span className="mt-1 block text-2xl font-bold text-[#f5d78e] tabular-nums">
-                      {formatVnd(workspace.analytics.totalCommissionAccrued)}
+                      {workspace.members.length}
                     </span>
                   </div>
                 </div>
@@ -675,7 +673,7 @@ export default function PartnerDashboard({ onNavigate }) {
                         className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/15 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap outline-none transition-colors"
                       >
                         <Edit3 className="size-3.5" aria-hidden="true" />
-                        <span>Sửa giới thiệu doanh nghiệp</span>
+                        <span>Sửa giới thiệu Thương hiệu</span>
                       </button>
 
                       <button
@@ -725,7 +723,7 @@ export default function PartnerDashboard({ onNavigate }) {
                 <section className="lg:col-span-8 glass-panel-glow rounded-3xl p-6 sm:p-7 space-y-5">
                   <div>
                     <h2 className="text-xl font-bold text-white">
-                      Giới thiệu Doanh nghiệp &amp; Nội dung Landing Page
+                      Giới thiệu Thương hiệu (Brand) &amp; Nội dung Landing Page
                     </h2>
                     <p className="mt-1 text-sm text-slate-400">
                       Mọi thay đổi tại đây sẽ cập nhật ngay lập tức lên Landing Page mẫu chuẩn OneTouch của <strong className="text-white">{workspace.business.name}</strong>.
@@ -735,7 +733,7 @@ export default function PartnerDashboard({ onNavigate }) {
                   <form onSubmit={handleSaveBrandProfile} className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold text-slate-200">Tên doanh nghiệp</label>
+                        <label className="block text-xs font-semibold text-slate-200">Tên Thương hiệu (Brand)</label>
                         <input
                           type="text"
                           required
@@ -758,7 +756,7 @@ export default function PartnerDashboard({ onNavigate }) {
 
                     <div className="space-y-1.5">
                       <label className="block text-xs font-semibold text-slate-200">
-                        Bài giới thiệu doanh nghiệp (Hiển thị trên Hero &amp; Giới thiệu)
+                        Bài giới thiệu Thương hiệu (Hiển thị trên Hero &amp; Giới thiệu)
                       </label>
                       <textarea
                         rows={4}
@@ -793,7 +791,7 @@ export default function PartnerDashboard({ onNavigate }) {
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <label className="block text-xs font-semibold text-slate-200">Email doanh nghiệp</label>
+                        <label className="block text-xs font-semibold text-slate-200">Email Thương hiệu</label>
                         <input
                           type="email"
                           value={brandForm.email}
@@ -896,12 +894,12 @@ export default function PartnerDashboard({ onNavigate }) {
                     <span className="inline-flex items-center rounded-full bg-[#FF5722]/20 border border-[#FF5722]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#FF7849]">
                       Xem trước Hero Landing Page
                     </span>
-                    <h3 className="text-lg font-bold text-white">{brandForm.name || 'Tên doanh nghiệp'}</h3>
+                    <h3 className="text-lg font-bold text-white">{brandForm.name || 'Tên Thương hiệu (Brand)'}</h3>
                     {brandForm.tagline && (
                       <p className="text-xs font-medium text-[#f5d78e]">{brandForm.tagline}</p>
                     )}
                     <p className="text-xs text-slate-300 leading-relaxed line-clamp-4">
-                      {brandForm.description || 'Chưa có mô tả giới thiệu doanh nghiệp.'}
+                      {brandForm.description || 'Chưa có mô tả giới thiệu Thương hiệu.'}
                     </p>
                     <div className="pt-2 border-t border-white/10 text-xs text-slate-400 space-y-1">
                       <p className="truncate">📍 {brandForm.address || 'Chưa cập nhật địa chỉ'}</p>
@@ -1138,219 +1136,9 @@ export default function PartnerDashboard({ onNavigate }) {
               </div>
             )}
 
-            {/* TAB 4: BOOKINGS */}
-            {activeTab === 'bookings' && (
-              <div className="glass-panel rounded-3xl overflow-hidden">
-                <div className="px-6 py-4 border-b border-white/10 flex items-center justify-between">
-                  <h2 className="text-base font-bold text-white">
-                    Danh sách lịch hẹn của {workspace.business.name}
-                  </h2>
-                  <span className="text-xs text-slate-400">
-                    Bấm Hoàn thành dịch vụ để tự động tính hoa hồng CTV
-                  </span>
-                </div>
-
-                {workspace.bookings.length === 0 ? (
-                  <div className="p-10 text-center text-sm text-slate-400">
-                    Chưa có lịch hẹn nào cho cơ sở này trên OneTouch.
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                      <thead className="bg-black/40 text-xs font-medium text-slate-400 border-b border-white/10">
-                        <tr>
-                          <th className="px-5 py-3">Mã hẹn</th>
-                          <th className="px-5 py-3">Khách hàng</th>
-                          <th className="px-5 py-3">Gói dịch vụ &amp; Giờ hẹn</th>
-                          <th className="px-5 py-3">Mã CTV</th>
-                          <th className="px-5 py-3">Doanh thu thực tế</th>
-                          <th className="px-5 py-3">Thao tác</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/10">
-                        {workspace.bookings.map((bk) => (
-                          <tr key={bk.id}>
-                            <td className="px-5 py-3.5 font-mono text-xs font-semibold text-slate-100 tabular-nums whitespace-nowrap">
-                              {bk.bookingCode}
-                            </td>
-                            <td className="px-5 py-3.5 whitespace-nowrap">
-                              <p className="font-medium text-white">{bk.customerName}</p>
-                              <p className="text-xs text-slate-400 tabular-nums">{bk.customerPhone}</p>
-                            </td>
-                            <td className="px-5 py-3.5">
-                              <p className="font-medium text-slate-100">{bk.serviceName}</p>
-                              <p className="text-xs text-slate-400 tabular-nums">
-                                {bk.appointmentTime} · {bk.appointmentDate}
-                              </p>
-                            </td>
-                            <td className="px-5 py-3.5 font-mono text-xs text-slate-300 whitespace-nowrap">
-                              {bk.referralCode ? `#${bk.referralCode}` : '—'}
-                            </td>
-                            <td className="px-5 py-3.5 whitespace-nowrap">
-                              {bk.status === 'completed' ? (
-                                <span className="font-semibold text-white tabular-nums">
-                                  {formatVnd(bk.totalAmount)}
-                                </span>
-                              ) : (
-                                <input
-                                  type="number"
-                                  min="0"
-                                  value={
-                                    completionAmounts[bk.id] !== undefined
-                                      ? completionAmounts[bk.id]
-                                      : bk.totalAmount
-                                  }
-                                  onChange={(e) =>
-                                    setCompletionAmounts({
-                                      ...completionAmounts,
-                                      [bk.id]: e.target.value,
-                                    })
-                                  }
-                                  className="w-32 h-9 rounded-lg border border-white/15 bg-black/45 px-2.5 text-xs font-mono tabular-nums text-white outline-none focus:border-[#FF5722]"
-                                />
-                              )}
-                            </td>
-                            <td className="px-5 py-3.5 whitespace-nowrap">
-                              {bk.status === 'completed' ? (
-                                <span className="inline-flex rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300">
-                                  Đã hoàn tất &amp; Tính hoa hồng
-                                </span>
-                              ) : (
-                                <div className="flex items-center gap-2">
-                                  {bk.status === 'pending' && (
-                                    <button
-                                      type="button"
-                                      onClick={async () => {
-                                        await updateBookingLifecycleStatus(user, bk.id, 'confirmed');
-                                        refreshEcosystem();
-                                        flash(`Đã xác nhận lịch hẹn ${bk.bookingCode}`);
-                                      }}
-                                      className="h-8 rounded-lg border border-white/15 bg-black/40 px-3 text-xs font-medium text-slate-200 hover:bg-white/10"
-                                    >
-                                      Xác nhận
-                                    </button>
-                                  )}
-                                  <button
-                                    type="button"
-                                    onClick={async () => {
-                                      const overrideVal =
-                                        completionAmounts[bk.id] !== undefined
-                                          ? Number(completionAmounts[bk.id])
-                                          : bk.totalAmount;
-                                      const res = await updateBookingLifecycleStatus(
-                                        user,
-                                        bk.id,
-                                        'completed',
-                                        overrideVal
-                                      );
-                                      refreshEcosystem();
-                                      flash(
-                                        res.commission
-                                          ? `Đã hoàn tất & Ghi nhận hoa hồng ${formatVnd(res.commission.commissionAmount)} cho #${res.commission.referralCode}`
-                                          : `Đã hoàn tất lịch hẹn ${bk.bookingCode}`
-                                      );
-                                    }}
-                                    className="h-8 rounded-lg bg-white text-slate-950 px-3 text-xs font-semibold hover:bg-slate-200"
-                                  >
-                                    Hoàn thành dịch vụ
-                                  </button>
-                                </div>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* TAB 5: TEAM, CUSTOMERS & COMMISSION */}
+            {/* TAB 4: TEAM & CUSTOMERS */}
             {activeTab === 'team' && (
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Commission Rules */}
-                <div className="glass-panel rounded-2xl p-6 space-y-4">
-                  <h3 className="text-base font-bold text-white flex items-center gap-2">
-                    <Percent className="size-4 text-teal-300" aria-hidden="true" />
-                    <span>Cấu hình Hoa hồng CTV</span>
-                  </h3>
-                  <form
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      try {
-                        await upsertCommissionRule(user, workspace.business.id, ruleForm);
-                        refreshEcosystem();
-                        flash('Đã cập nhật quy tắc hoa hồng.');
-                      } catch (err) {
-                        flash(err.message, true);
-                      }
-                    }}
-                    className="space-y-3"
-                  >
-                    <input
-                      type="text"
-                      required
-                      value={ruleForm.name}
-                      onChange={(e) => setRuleForm({ ...ruleForm, name: e.target.value })}
-                      className={INPUT_CLS}
-                    />
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setRuleForm({ ...ruleForm, commissionType: 'percentage' })}
-                        className={`h-9 rounded-xl border text-xs font-medium ${
-                          ruleForm.commissionType === 'percentage'
-                            ? 'border-[#FF5722] bg-white text-slate-950 font-semibold'
-                            : 'border-white/15 bg-black/40 text-slate-300'
-                        }`}
-                      >
-                        Theo % doanh thu
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setRuleForm({ ...ruleForm, commissionType: 'fixed' })}
-                        className={`h-9 rounded-xl border text-xs font-medium ${
-                          ruleForm.commissionType === 'fixed'
-                            ? 'border-[#FF5722] bg-white text-slate-950 font-semibold'
-                            : 'border-white/15 bg-black/40 text-slate-300'
-                        }`}
-                      >
-                        Mức cố định (VNĐ)
-                      </button>
-                    </div>
-                    <input
-                      type="number"
-                      min="0"
-                      required
-                      value={ruleForm.commissionValue}
-                      onChange={(e) => setRuleForm({ ...ruleForm, commissionValue: e.target.value })}
-                      className={`${INPUT_CLS} tabular-nums`}
-                    />
-                    <button
-                      type="submit"
-                      className="inline-flex min-h-9 w-full items-center justify-center rounded-full bg-white text-slate-950 px-4 py-2 text-xs font-bold hover:bg-slate-200"
-                    >
-                      Lưu cấu hình hoa hồng
-                    </button>
-                  </form>
-
-                  <div className="pt-3 border-t border-white/10 space-y-2 text-xs">
-                    {workspace.commissionRules
-                      .filter((r) => r.isActive)
-                      .map((r) => (
-                        <div key={r.id} className="flex items-center justify-between text-slate-300">
-                          <span>{r.name}</span>
-                          <span className="font-bold text-white tabular-nums">
-                            {r.commissionType === 'percentage'
-                              ? `${r.commissionValue}%`
-                              : formatVnd(r.commissionValue)}
-                          </span>
-                        </div>
-                      ))}
-                  </div>
-                </div>
-
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Employees */}
                 <div className="glass-panel rounded-2xl p-6 space-y-4">
                   <h3 className="text-base font-bold text-white flex items-center gap-2">

@@ -136,7 +136,7 @@ export default function OneHubHeader({
                 : 'text-teal-300 hover:text-white hover:bg-white/10'
                 }`}
             >
-              Doanh nghiệp
+              Thương hiệu (Brand)
             </button>
 
             <button
@@ -231,7 +231,7 @@ export default function OneHubHeader({
                         className="flex h-9 w-full items-center gap-2.5 rounded-xl px-3 text-sm text-slate-200 hover:bg-white/10 hover:text-white outline-none text-left"
                       >
                         <Building2 className="size-4 shrink-0 text-amber-300" aria-hidden="true" />
-                        <span>Cổng Quản trị Doanh nghiệp</span>
+                        <span>Cổng Quản trị Thương hiệu (Brand)</span>
                       </button>
                     )}
 
@@ -391,7 +391,7 @@ export default function OneHubHeader({
                 : 'text-teal-300 hover:bg-white/10 hover:text-white'
                 }`}
             >
-              Dashboard Doanh nghiệp
+              Dashboard Thương hiệu (Brand)
             </button>
             <button
               type="button"

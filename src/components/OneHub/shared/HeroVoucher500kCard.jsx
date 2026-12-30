@@ -511,7 +511,7 @@ function getPartnerVoucherHighlights(partner) {
     return {
       branchLabel: 'TOÀN MỸ GROUP · ONETOUCH',
       voucherLabel: 'VOUCHER GIẢM 500.000Đ',
-      discountLine: 'ÁP DỤNG TOÀN HỆ SINH THÁI ĐA DOANH NGHIỆP',
+      discountLine: 'ÁP DỤNG TOÀN HỆ SINH THÁI ĐA THƯƠNG HIỆU',
     };
   }
 

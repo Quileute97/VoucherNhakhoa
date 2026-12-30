@@ -39,7 +39,7 @@ export default function CollaboratorDashboard({ onNavigate }) {
     joinBusinessAsCollaborator(dashData.collaborator.id, bizId);
     refreshEcosystem();
     loadDashboard(dashData.collaborator.referralCode);
-    setNotice('Đã tham gia phân phối dịch vụ cho doanh nghiệp mới!');
+    setNotice('Đã tham gia phân phối dịch vụ cho Thương hiệu (Brand) mới!');
     setTimeout(() => setNotice(''), 3000);
   };
 
@@ -70,7 +70,7 @@ export default function CollaboratorDashboard({ onNavigate }) {
               Toàn Mỹ Group Collaborator Ecosystem
             </span>
             <h1 className="mt-1 text-2xl sm:text-3xl font-bold text-white">
-              Hệ Sinh Thái Cộng Tác Viên Đa Doanh Nghiệp
+              Hệ Sinh Thái Cộng Tác Viên Đa Thương Hiệu (Brand)
             </h1>
             <p className="mt-1 text-sm text-slate-300">
               Đăng ký một lần – Hợp tác nhiều thương hiệu – Tạo link &amp; QR giới thiệu và theo dõi hoa hồng tập trung.
@@ -188,7 +188,7 @@ export default function CollaboratorDashboard({ onNavigate }) {
                 </span>
               </div>
               <div className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-5">
-                <span className="text-xs text-slate-400">Doanh nghiệp đang hợp tác</span>
+                <span className="text-xs text-slate-400">Thương hiệu (Brand) đang hợp tác</span>
                 <span className="mt-1 block text-2xl font-bold text-white tabular-nums">
                   {dashData.joinedBusinesses.length}
                 </span>
@@ -208,10 +208,10 @@ export default function CollaboratorDashboard({ onNavigate }) {
             <section className="rounded-2xl border border-white/10 bg-[#0F172A]/75 backdrop-blur-xl p-6 space-y-4">
               <div>
                 <h2 className="text-lg font-bold text-white">
-                  Mở rộng danh mục doanh nghiệp hợp tác
+                  Mở rộng danh mục Thương hiệu (Brand) hợp tác
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Bấm tham gia để kích hoạt mã giới thiệu <span className="font-mono">#{dashData.collaborator.referralCode}</span> cho bất kỳ doanh nghiệp nào trên Toàn Mỹ Group.
+                  Bấm tham gia để kích hoạt mã giới thiệu <span className="font-mono">#{dashData.collaborator.referralCode}</span> cho bất kỳ Thương hiệu (Brand) nào trên Toàn Mỹ Group.
                 </p>
               </div>
 
@@ -265,7 +265,7 @@ export default function CollaboratorDashboard({ onNavigate }) {
 
               {dashData.commissions.length === 0 ? (
                 <div className="p-8 text-center text-sm text-slate-400">
-                  Các khoản hoa hồng sẽ tự động hiển thị tại đây ngay khi doanh nghiệp đánh dấu hoàn tất lịch hẹn của khách.
+                  Các khoản hoa hồng sẽ tự động hiển thị tại đây ngay khi Thương hiệu (Brand) đánh dấu hoàn tất lịch hẹn của khách.
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -273,7 +273,7 @@ export default function CollaboratorDashboard({ onNavigate }) {
                     <thead className="bg-black/40 text-xs font-medium text-slate-400 border-b border-white/10">
                       <tr>
                         <th className="px-5 py-3">Mã hẹn</th>
-                        <th className="px-5 py-3">Doanh nghiệp</th>
+                        <th className="px-5 py-3">Thương hiệu (Brand)</th>
                         <th className="px-5 py-3 text-right">Doanh thu tính phí</th>
                         <th className="px-5 py-3 text-right">Mức hưởng</th>
                         <th className="px-5 py-3 text-right">Hoa hồng nhận</th>

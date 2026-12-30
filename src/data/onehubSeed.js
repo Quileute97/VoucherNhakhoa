@@ -780,7 +780,7 @@ export const INITIAL_REVIEWS = [
 export const ROLE_LABELS = {
   super_admin: 'Super Admin',
   platform_admin: 'Platform Admin',
-  business_owner: 'Chủ doanh nghiệp (Business Owner)',
+  business_owner: 'Chủ Thương hiệu (Brand Owner)',
   business_manager: 'Quản lý cơ sở (Business Manager)',
   employee: 'Nhân viên / Lễ tân (Employee)',
   collaborator: 'Cộng tác viên (Collaborator)',

@@ -20,7 +20,7 @@ export default function OneHubFooter({ onNavigate }) {
             </div>
 
             <p className="text-sm text-slate-400 leading-relaxed text-pretty">
-              Nền tảng số đa dịch vụ kết nối khách hàng, cơ sở chuyên môn, doanh nghiệp và mạng lưới cộng tác viên trong một hệ sinh thái đặt lịch và chia sẻ giá trị minh bạch.
+              Nền tảng số đa dịch vụ kết nối khách hàng, cơ sở chuyên môn, Thương hiệu (Brand) và mạng lưới cộng tác viên trong một hệ sinh thái đặt lịch và chia sẻ giá trị minh bạch.
             </p>
 
             <div className="text-xs text-slate-400 space-y-1.5">

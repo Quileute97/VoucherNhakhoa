@@ -719,7 +719,7 @@ export default function BookingPage({
             </button>
 
             <span className="hidden sm:inline text-xs font-semibold text-muted truncate">
-              Đặt lịch đa doanh nghiệp · {selectedBusiness?.name || 'Toàn Mỹ Group'}
+              Đặt lịch đa Thương hiệu · {selectedBusiness?.name || 'Toàn Mỹ Group'}
             </span>
           </div>
 
@@ -876,7 +876,7 @@ export default function BookingPage({
                     <span>OneTouch Multi-Partner Booking</span>
                   </span>
                   <h1 className="mt-2.5 text-xl sm:text-2xl font-bold text-foreground text-balance">
-                    Đặt lịch hẹn trực tuyến đa doanh nghiệp
+                    Đặt lịch hẹn trực tuyến đa Thương hiệu (Brand)
                   </h1>
                   <p className="mt-1 text-sm text-muted leading-relaxed text-pretty">
                     Chọn Đối tác kinh doanh bạn muốn trải nghiệm, sau đó chọn Gói dịch vụ tương ứng (có thể bỏ trống để tư vấn trực tiếp tại cơ sở).

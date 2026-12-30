@@ -69,8 +69,8 @@ const ACCOUNT_ROLE_OPTIONS = [
   },
   {
     id: 'business_owner',
-    label: 'Doanh nghiệp',
-    desc: 'Quản lý cơ sở & dịch vụ',
+    label: 'Thương hiệu (Brand)',
+    desc: 'Tạo Landing Page & dịch vụ',
     icon: Building2,
   },
 ];
@@ -103,6 +103,7 @@ export default function AccountPage({ onNavigate }) {
     requestPasswordReset,
     updateNewPassword,
     updateUserProfile,
+    updateDataSharingConsent,
     authRecoveryMode,
     setAuthRecoveryMode,
     oauthError,
@@ -135,7 +136,8 @@ export default function AccountPage({ onNavigate }) {
     businessName: '',
     businessAddress: '',
     businessCategoryIds: ['cat-dental-care'],
-    agreeTerms: true,
+    agreeTerms: false,
+    dataSharingOptIn: false,
     rememberMe: true,
   });
 
@@ -199,9 +201,17 @@ export default function AccountPage({ onNavigate }) {
 
   const handleGoogleSignIn = async () => {
     setFeedback({ type: '', text: '' });
+    if (mode === 'register' && !form.agreeTerms) {
+      setFeedback({
+        type: 'error',
+        text: 'Vui lòng đánh dấu đồng ý Điều khoản dịch vụ & Chính sách bảo vệ dữ liệu cá nhân trước khi đăng ký.',
+      });
+      return;
+    }
     setGoogleLoading(true);
     const res = await loginWithGoogle({
       preferredRole: mode === 'register' ? form.role : 'customer',
+      dataSharingOptIn: mode === 'register' ? form.dataSharingOptIn : false,
     });
     if (!res.success) {
       setGoogleLoading(false);
@@ -258,7 +268,7 @@ export default function AccountPage({ onNavigate }) {
     if (form.role === 'business_owner' && !form.businessName.trim()) {
       setFeedback({
         type: 'error',
-        text: 'Vui lòng nhập Tên thương hiệu / Doanh nghiệp để khởi tạo Landing Page trên OneTouch.',
+        text: 'Vui lòng nhập Tên Thương hiệu (Brand) để khởi tạo Landing Page trên OneTouch.',
       });
       return;
     }
@@ -270,6 +280,7 @@ export default function AccountPage({ onNavigate }) {
       phone: form.phone,
       password: form.password,
       role: form.role,
+      dataSharingOptIn: form.dataSharingOptIn,
       businessProfile:
         form.role === 'business_owner'
           ? {
@@ -534,7 +545,7 @@ export default function AccountPage({ onNavigate }) {
                       className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#FF5722] hover:bg-[#F4511E] px-4 text-xs font-bold text-white shadow-lg transition-colors"
                     >
                       <Building2 className="size-3.5" aria-hidden="true" />
-                      <span>Cổng Doanh nghiệp</span>
+                      <span>Cổng Thương hiệu (Brand)</span>
                     </button>
                   )}
 
@@ -604,6 +615,47 @@ export default function AccountPage({ onNavigate }) {
                   </div>
                 </form>
               )}
+              {/* Privacy & Data Sharing Opt-in Management (NĐ 13/2023/NĐ-CP) */}
+              <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <ShieldCheck className="size-4 text-teal-300 shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="text-xs text-slate-300 space-y-0.5">
+                    <p className="font-semibold text-white">
+                      Quyền riêng tư &amp; Chia sẻ dữ liệu với Thương hiệu (Opt-in)
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      {user.dataConsent?.dataSharingOptIn
+                        ? 'Bạn đang bật đồng ý chia sẻ thông tin liên hệ với các Thương hiệu (Brand) đối tác để nhận tư vấn & Voucher.'
+                        : 'Bạn hiện chưa bật chia sẻ dữ liệu tự nguyện với các Thương hiệu (Brand) đối tác.'}
+                      {user.dataConsent?.consentedAt && (
+                        <> · Cập nhật: {new Date(user.dataConsent.consentedAt).toLocaleString('vi-VN')}</>
+                      )}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const nextVal = !user.dataConsent?.dataSharingOptIn;
+                    const res = await updateDataSharingConsent(nextVal);
+                    if (res.success) {
+                      setFeedback({
+                        type: 'success',
+                        text: nextVal
+                          ? 'Đã bật đồng ý chia sẻ dữ liệu (Opt-in) với các Thương hiệu đối tác.'
+                          : 'Đã rút lại sự đồng ý chia sẻ dữ liệu theo Nghị định 13/2023/NĐ-CP.',
+                      });
+                    }
+                  }}
+                  className={`inline-flex h-9 items-center justify-center rounded-xl px-3.5 text-xs font-semibold border shrink-0 transition-colors ${
+                    user.dataConsent?.dataSharingOptIn
+                      ? 'border-teal-500/40 bg-teal-500/15 text-teal-200 hover:bg-rose-500/15 hover:border-rose-500/40 hover:text-rose-200'
+                      : 'border-white/15 bg-white/5 text-slate-200 hover:bg-teal-500/15 hover:border-teal-500/40 hover:text-teal-200'
+                  }`}
+                >
+                  {user.dataConsent?.dataSharingOptIn ? 'Rút lại đồng ý' : 'Bật chia sẻ dữ liệu'}
+                </button>
+              </div>
             </section>
 
             {/* Unified Bookings Across Multiple Businesses */}
@@ -844,7 +896,7 @@ export default function AccountPage({ onNavigate }) {
                             : mode === 'login'
                               ? 'Đăng nhập bằng Google'
                               : form.role === 'business_owner'
-                                ? 'Đăng ký Doanh nghiệp nhanh bằng Google'
+                                ? 'Đăng ký Thương hiệu (Brand) bằng Google'
                                 : 'Đăng ký nhanh bằng Google'}
                         </span>
                       </button>
@@ -927,7 +979,7 @@ export default function AccountPage({ onNavigate }) {
                                 </div>
                                 <div>
                                   <p className="text-xs font-bold text-white">
-                                    Thông tin Doanh nghiệp · Tạo Landing Page tự động
+                                    Thông tin Thương hiệu (Brand) · Tạo Landing Page tự động
                                   </p>
                                   <p className="text-[11px] text-slate-300">
                                     Đăng ký xong hệ thống sẽ đưa thẳng vào Dashboard để bạn thiết kế &amp; xuất bản Landing Page riêng.
@@ -937,7 +989,7 @@ export default function AccountPage({ onNavigate }) {
 
                               <div className="space-y-1.5">
                                 <label className="block text-xs font-semibold text-slate-200">
-                                  Tên thương hiệu / Doanh nghiệp <span className="text-[#FF5722]">*</span>
+                                  Tên Thương hiệu (Brand) <span className="text-[#FF5722]">*</span>
                                 </label>
                                 <input
                                   type="text"
@@ -1176,18 +1228,62 @@ export default function AccountPage({ onNavigate }) {
                           <span>Duy trì trạng thái đăng nhập trên thiết bị này</span>
                         </label>
                       ) : (
-                        <label className="flex items-start gap-2 text-xs text-slate-300 cursor-pointer select-none pt-0.5">
-                          <input
-                            type="checkbox"
-                            checked={form.agreeTerms}
-                            onChange={(e) => setForm({ ...form, agreeTerms: e.target.checked })}
-                            className="mt-0.5 size-4 rounded border-white/20 bg-black/50 accent-[#FF5722] shrink-0"
-                          />
-                          <span>
-                            Tôi đồng ý với Điều khoản dịch vụ và Chính sách bảo mật thông tin của{' '}
-                            <strong className="text-white">Toàn Mỹ Group</strong>.
-                          </span>
-                        </label>
+                        <div className="rounded-2xl border border-white/10 bg-black/30 p-3.5 space-y-3">
+                          {/* Checkbox 1: Bắt buộc — Điều khoản & Chính sách bảo vệ DLCN (không tick sẵn) */}
+                          <label className="flex items-start gap-2.5 text-xs text-slate-200 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              required
+                              checked={form.agreeTerms}
+                              onChange={(e) => setForm({ ...form, agreeTerms: e.target.checked })}
+                              className="mt-0.5 size-4 rounded border-white/25 bg-black/60 accent-[#FF5722] shrink-0"
+                            />
+                            <span className="leading-relaxed">
+                              Tôi đã đọc và đồng ý với{' '}
+                              <strong className="text-white">Điều khoản dịch vụ</strong> và{' '}
+                              <strong className="text-white">Chính sách bảo vệ dữ liệu cá nhân</strong>{' '}
+                              của <strong className="text-white">Toàn Mỹ Group</strong> (theo Nghị định 13/2023/NĐ-CP).{' '}
+                              <span className="text-[#FF5722] font-bold">*</span>
+                            </span>
+                          </label>
+
+                          {/* Checkbox 2: Opt-in chia sẻ dữ liệu tự nguyện (KHÔNG tick sẵn theo chuẩn pháp lý) */}
+                          <label className="flex items-start gap-2.5 text-xs text-slate-300 cursor-pointer select-none pt-2 border-t border-white/10">
+                            <input
+                              type="checkbox"
+                              checked={form.dataSharingOptIn}
+                              onChange={(e) =>
+                                setForm({ ...form, dataSharingOptIn: e.target.checked })
+                              }
+                              className="mt-0.5 size-4 rounded border-white/25 bg-black/60 accent-teal-400 shrink-0"
+                            />
+                            <span className="leading-relaxed">
+                              <span className="inline-flex items-center rounded-md bg-teal-500/15 border border-teal-500/30 px-1.5 py-0.5 text-[10px] font-semibold text-teal-300 mr-1.5 align-middle">
+                                Tùy chọn · Opt-in
+                              </span>
+                              Tôi đồng ý cho <strong className="text-white">Toàn Mỹ Group</strong> chia sẻ thông tin liên hệ (Họ tên, SĐT, Email) với các{' '}
+                              <strong className="text-white">Thương hiệu (Brand) đối tác</strong> trên nền tảng OneTouch để nhận tư vấn dịch vụ, ưu đãi Voucher và hỗ trợ đặt lịch nhanh. Tôi hiểu mình có thể rút lại sự đồng ý bất cứ lúc nào tại mục Tài khoản.
+                            </span>
+                          </label>
+
+                          {/* Chi tiết phạm vi xử lý dữ liệu theo Nghị định 13/2023/NĐ-CP */}
+                          <details className="pt-1 text-[11px] text-slate-400">
+                            <summary className="cursor-pointer font-semibold text-teal-300 hover:text-white select-none">
+                              Xem chi tiết phạm vi dữ liệu &amp; quyền của chủ thể dữ liệu (NĐ 13/2023/NĐ-CP)
+                            </summary>
+                            <ul className="mt-2 space-y-1.5 pl-4 list-disc leading-relaxed text-slate-400">
+                              <li>
+                                <strong className="text-slate-200">Dữ liệu được xử lý:</strong> Họ và tên, số điện thoại, địa chỉ email, vai trò tài khoản và lịch sử tương tác/đặt lịch trên OneTouch.
+                              </li>
+                              <li>
+                                <strong className="text-slate-200">Mục đích &amp; đối tượng chia sẻ:</strong> Chỉ chia sẻ với Thương hiệu (Brand) đối tác bạn chọn hoặc khi bạn chủ động đánh dấu mục Opt-in ở trên; cam kết không bán dữ liệu cho bên thứ ba ngoài hệ sinh thái.
+                              </li>
+                              <li>
+                                <strong className="text-slate-200">Quyền của bạn:</strong> Quyền được biết, truy cập, chỉnh sửa, yêu cầu xóa dữ liệu và <strong className="text-slate-200">rút lại sự đồng ý bất cứ lúc nào</strong> ngay trong trang Quản lý Tài khoản mà không ảnh hưởng đến việc sử dụng tài khoản cơ bản.
+                              </li>
+                            </ul>
+                          </details>
+                        </div>
                       )}
 
                       {/* Primary Submit */}
@@ -1207,7 +1303,7 @@ export default function AccountPage({ onNavigate }) {
                             : mode === 'login'
                               ? 'Đăng nhập Toàn Mỹ Group'
                               : form.role === 'business_owner'
-                                ? 'Đăng ký Doanh nghiệp & Vào Dashboard'
+                                ? 'Đăng ký Thương hiệu (Brand) & Vào Dashboard'
                                 : 'Tạo tài khoản mới'}
                         </span>
                       </button>

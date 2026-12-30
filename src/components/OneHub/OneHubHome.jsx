@@ -47,9 +47,9 @@ const HOW_IT_WORKS_STEPS = [
 const PARTNER_PILLARS = [
   {
     icon: Building2,
-    title: 'Đăng ký Doanh nghiệp',
-    desc: 'Đưa dịch vụ lên Toàn Mỹ Group, quản lý chi nhánh, nhân sự và lịch hẹn hoàn toàn độc lập.',
-    actionLabel: 'Mở cổng Doanh nghiệp',
+    title: 'Đăng ký Thương hiệu (Brand)',
+    desc: 'Đưa sản phẩm & dịch vụ lên OneTouch, tự tạo Landing Page chuẩn chuyên nghiệp hoàn toàn độc lập.',
+    actionLabel: 'Mở cổng Thương hiệu (Brand)',
     targetRoute: 'partner-portal',
   },
   {
@@ -69,7 +69,7 @@ const PARTNER_PILLARS = [
   {
     icon: TrendingUp,
     title: 'Theo dõi hoa hồng minh bạch',
-    desc: 'Tự động tính toán hoa hồng theo từng doanh nghiệp ngay khi lịch hẹn hoàn tất.',
+    desc: 'Tự động tính toán hoa hồng theo từng Thương hiệu (Brand) ngay khi lịch hẹn hoàn tất.',
     actionLabel: 'Xem bảng hoa hồng',
     targetRoute: 'collaborator',
   },
@@ -142,7 +142,7 @@ export default function OneHubHome({ onNavigate }) {
             <div className="lg:col-span-6 flex flex-col items-start">
               <span className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/15 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-teal-300 backdrop-blur-md">
                 <span className="size-1.5 rounded-full bg-[#FF5722]" aria-hidden="true" />
-                <span>ONETOUCH · ĐIỂM KẾT NỐI ĐA DOANH NGHIỆP</span>
+                <span>ONETOUCH · ĐIỂM KẾT NỐI ĐA THƯƠNG HIỆU (BRAND)</span>
               </span>
 
               <h1 className="mt-5 text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight text-white leading-[1.1] text-balance">
@@ -152,7 +152,7 @@ export default function OneHubHome({ onNavigate }) {
               </h1>
 
               <p className="mt-5 text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl text-pretty">
-                Nền tảng thí điểm kết nối đa doanh nghiệp OneTouch — quy tụ Nha khoa, New Hair Salon, Dinh dưỡng, Studio, Live Music &amp; Đào tạo với một biểu mẫu đặt lịch thống nhất.
+                Nền tảng kết nối đa Thương hiệu (Brand) OneTouch — quy tụ Nha khoa, New Hair Salon, Dinh dưỡng, Studio, Live Music &amp; Đào tạo với một biểu mẫu đặt lịch thống nhất.
               </p>
 
               <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
@@ -178,7 +178,7 @@ export default function OneHubHome({ onNavigate }) {
                   onClick={() => onNavigate('partner-portal')}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-teal-500/35 bg-teal-500/15 backdrop-blur-md px-6 py-3 text-sm font-semibold text-teal-200 whitespace-nowrap outline-none hover:bg-teal-500/25 transition-colors"
                 >
-                  <span>Cổng Doanh nghiệp</span>
+                  <span>Cổng Thương hiệu (Brand)</span>
                 </button>
               </div>
 

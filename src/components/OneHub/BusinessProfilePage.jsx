@@ -45,7 +45,7 @@ export default function BusinessProfilePage({
   if (!business) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-4">
-        <h1 className="text-xl font-bold text-white">Không tìm thấy Landing Page doanh nghiệp</h1>
+        <h1 className="text-xl font-bold text-white">Không tìm thấy Landing Page Thương hiệu (Brand)</h1>
         <button
           type="button"
           onClick={() => onNavigate('explore')}
@@ -259,7 +259,7 @@ export default function BusinessProfilePage({
 
           {!business.services?.length ? (
             <div className="glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">
-              Doanh nghiệp đang cập nhật bảng giá gói sản phẩm. Bạn vẫn có thể đặt lịch tư vấn trực tiếp bên dưới.
+              Thương hiệu (Brand) đang cập nhật bảng giá gói sản phẩm. Bạn vẫn có thể đặt lịch tư vấn trực tiếp bên dưới.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">

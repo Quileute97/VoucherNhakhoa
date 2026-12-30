@@ -47,7 +47,7 @@ export default function ReferralTracker({
               Mã giới thiệu thống nhất: <span className="font-mono">#{referralCode}</span>
             </h3>
             <p className="mt-1 text-sm text-slate-300">
-              Chọn doanh nghiệp bạn đang hợp tác để lấy đường dẫn đặt lịch kèm mã QR tự động ghi nhận hoa hồng.
+              Chọn Thương hiệu (Brand) bạn đang hợp tác để lấy đường dẫn đặt lịch kèm mã QR tự động ghi nhận hoa hồng.
             </p>
           </div>
 
@@ -131,7 +131,7 @@ export default function ReferralTracker({
                 <tr>
                   <th className="px-5 py-3">Mã hẹn</th>
                   <th className="px-5 py-3">Khách hàng</th>
-                  <th className="px-5 py-3">Doanh nghiệp / Dịch vụ</th>
+                  <th className="px-5 py-3">Thương hiệu / Dịch vụ</th>
                   <th className="px-5 py-3 text-right">Giá trị</th>
                   <th className="px-5 py-3">Trạng thái</th>
                 </tr>

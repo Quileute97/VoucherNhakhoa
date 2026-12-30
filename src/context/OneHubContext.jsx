@@ -13,9 +13,11 @@ import { getAuthRedirectOrigin } from '../config/siteConfig.js';
 const AUTH_STORAGE_KEY = 'onehub_active_user_v1';
 const REF_STORAGE_KEY = 'onehub_active_ref_code';
 const PENDING_OAUTH_ROLE_KEY = 'tmg_pending_oauth_role_v1';
+const PENDING_OAUTH_OPTIN_KEY = 'tmg_pending_oauth_optin_v1';
 export const POST_AUTH_REDIRECT_KEY = 'tmg_post_auth_redirect_v1';
 export const JUST_REGISTERED_BIZ_KEY = 'tmg_just_registered_biz_v1';
 const VOUCHER_STORAGE_KEY = 'tmg_claimed_voucher_500k_v1';
+export const DATA_CONSENT_VERSION = 'ND13-2023-v1';
 
 function localizeAuthError(rawMessage = '') {
   const msg = String(rawMessage || '').trim();
@@ -199,9 +201,15 @@ export function OneHubProvider({ children }) {
 
     // Never trust user_metadata for admin roles (only allow non-privileged roles from user_metadata/pending OAuth)
     let pendingRole = '';
+    let pendingOptIn = null;
     try {
       pendingRole = sessionStorage.getItem(PENDING_OAUTH_ROLE_KEY) || '';
       if (pendingRole) sessionStorage.removeItem(PENDING_OAUTH_ROLE_KEY);
+      const rawOptIn = sessionStorage.getItem(PENDING_OAUTH_OPTIN_KEY);
+      if (rawOptIn !== null) {
+        pendingOptIn = rawOptIn === 'true';
+        sessionStorage.removeItem(PENDING_OAUTH_OPTIN_KEY);
+      }
     } catch {
       // Ignore
     }
@@ -227,6 +235,22 @@ export function OneHubProvider({ children }) {
     let avatarUrl = meta.avatar_url || meta.picture || '';
     let referralCode = meta.referral_code || undefined;
 
+    let dataConsent = meta.data_sharing_opt_in !== undefined
+      ? {
+          termsAccepted: true,
+          dataSharingOptIn: Boolean(meta.data_sharing_opt_in),
+          consentVersion: meta.consent_version || DATA_CONSENT_VERSION,
+          consentedAt: meta.consented_at || supaUser.created_at || new Date().toISOString(),
+        }
+      : pendingOptIn !== null
+        ? {
+            termsAccepted: true,
+            dataSharingOptIn: pendingOptIn,
+            consentVersion: DATA_CONSENT_VERSION,
+            consentedAt: new Date().toISOString(),
+          }
+        : undefined;
+
     // Merge locally saved profile edits (e.g. phone added after Google login)
     try {
       const localOverridesRaw = localStorage.getItem(`tmg_profile_override_${supaUser.id}`);
@@ -235,6 +259,7 @@ export function OneHubProvider({ children }) {
         if (over.fullName) fullName = over.fullName;
         if (over.phone) phone = over.phone;
         if (over.referralCode) referralCode = over.referralCode;
+        if (over.dataConsent) dataConsent = over.dataConsent;
       }
     } catch {
       // Ignore
@@ -285,6 +310,7 @@ export function OneHubProvider({ children }) {
       authProvider: provider,
       role: resolvedRole,
       referralCode,
+      dataConsent,
       isSupabaseSession: true,
     };
     setUser(unified);
@@ -407,11 +433,12 @@ export function OneHubProvider({ children }) {
     };
   };
 
-  const loginWithGoogle = async ({ preferredRole = 'customer' } = {}) => {
+  const loginWithGoogle = async ({ preferredRole = 'customer', dataSharingOptIn = false } = {}) => {
     setOauthError('');
     try {
       if (typeof window !== 'undefined' && preferredRole) {
         sessionStorage.setItem(PENDING_OAUTH_ROLE_KEY, preferredRole);
+        sessionStorage.setItem(PENDING_OAUTH_OPTIN_KEY, String(Boolean(dataSharingOptIn)));
         if (preferredRole === 'business_owner') {
           sessionStorage.setItem(POST_AUTH_REDIRECT_KEY, 'partner-portal');
         } else {
@@ -457,10 +484,18 @@ export function OneHubProvider({ children }) {
     password,
     role = 'customer',
     businessProfile = null,
+    dataSharingOptIn = false,
   }) => {
     const cleanName = (fullName || '').trim();
     const cleanEmail = (email || '').trim().toLowerCase();
     const cleanPhone = (phone || '').trim().replace(/\s+/g, '');
+    const consentTimestamp = new Date().toISOString();
+    const dataConsent = {
+      termsAccepted: true,
+      dataSharingOptIn: Boolean(dataSharingOptIn),
+      consentVersion: DATA_CONSENT_VERSION,
+      consentedAt: consentTimestamp,
+    };
 
     if (!cleanName || !cleanEmail || !password || password.length < 6) {
       return {
@@ -520,6 +555,9 @@ export function OneHubProvider({ children }) {
             phone: cleanPhone,
             role: safeRole,
             referral_code: referralCode,
+            data_sharing_opt_in: dataConsent.dataSharingOptIn,
+            consent_version: dataConsent.consentVersion,
+            consented_at: dataConsent.consentedAt,
           },
         },
       });
@@ -547,6 +585,7 @@ export function OneHubProvider({ children }) {
       authProvider: 'email',
       role: safeRole,
       referralCode,
+      dataConsent,
     };
 
     // Nếu đăng ký Doanh nghiệp kèm tên thương hiệu → khởi tạo ngay Workspace & Landing Page
@@ -594,6 +633,9 @@ export function OneHubProvider({ children }) {
         email: cleanEmail,
         role: safeRole,
         createdBusinessId: createdBusiness?.id || null,
+        dataSharingOptIn: dataConsent.dataSharingOptIn,
+        consentVersion: dataConsent.consentVersion,
+        consentedAt: dataConsent.consentedAt,
       },
       actor: userId,
     });
@@ -700,6 +742,63 @@ export function OneHubProvider({ children }) {
     return { success: true, user: updatedUser };
   };
 
+  const updateDataSharingConsent = async (optIn) => {
+    if (!user) return { success: false, error: 'Bạn chưa đăng nhập.' };
+    const nextConsent = {
+      termsAccepted: true,
+      dataSharingOptIn: Boolean(optIn),
+      consentVersion: DATA_CONSENT_VERSION,
+      consentedAt: new Date().toISOString(),
+    };
+    const updatedUser = {
+      ...user,
+      dataConsent: nextConsent,
+    };
+
+    try {
+      localStorage.setItem(
+        `tmg_profile_override_${user.id}`,
+        JSON.stringify({
+          fullName: user.fullName,
+          phone: user.phone,
+          referralCode: user.referralCode,
+          dataConsent: nextConsent,
+        })
+      );
+      const localAccountsRaw = localStorage.getItem('onehub_registered_accounts_v1');
+      if (localAccountsRaw) {
+        const list = JSON.parse(localAccountsRaw).map((acc) =>
+          acc.id === user.id || acc.email === user.email
+            ? { ...acc, dataConsent: nextConsent }
+            : acc
+        );
+        localStorage.setItem('onehub_registered_accounts_v1', JSON.stringify(list));
+      }
+      if (user.isSupabaseSession) {
+        await supabase.auth.updateUser({
+          data: {
+            data_sharing_opt_in: nextConsent.dataSharingOptIn,
+            consent_version: nextConsent.consentVersion,
+            consented_at: nextConsent.consentedAt,
+          },
+        });
+      }
+    } catch {
+      // Non-fatal
+    }
+
+    setUser(updatedUser);
+    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(updatedUser));
+    await recordAuditLog({
+      action: nextConsent.dataSharingOptIn ? 'DATA_CONSENT_OPT_IN' : 'DATA_CONSENT_WITHDRAWN',
+      entity: 'privacy_consent',
+      payload: nextConsent,
+      actor: user.id,
+    });
+
+    return { success: true, dataConsent: nextConsent };
+  };
+
   const switchDemoAccount = (account) => {
     setUser(account);
     localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(account));
@@ -731,6 +830,7 @@ export function OneHubProvider({ children }) {
         requestPasswordReset,
         updateNewPassword,
         updateUserProfile,
+        updateDataSharingConsent,
         authRecoveryMode,
         setAuthRecoveryMode,
         oauthError,

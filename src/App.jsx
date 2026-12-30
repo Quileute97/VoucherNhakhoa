@@ -149,7 +149,7 @@ function OneHubRouterShell() {
         generator: 'Tạo Thẻ QR Voucher 4K | Toàn Mỹ Group',
         reception: 'Quầy Lễ Tân CRM | Toàn Mỹ Group',
         admin: 'Quản trị Hệ thống | Toàn Mỹ Group',
-        'partner-portal': 'Cổng Quản trị Doanh nghiệp | Toàn Mỹ Group',
+        'partner-portal': 'Cổng Quản trị Thương hiệu (Brand) | Toàn Mỹ Group',
         collaborator: 'Hệ sinh thái Cộng tác viên | Toàn Mỹ Group',
       };
       if (navState.route === 'category-vertical') {
