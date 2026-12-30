@@ -21,7 +21,11 @@ import {
   LogOut,
   Loader2,
 } from 'lucide-react';
-import { useOneHub, DEMO_WORKSPACE_ACCOUNTS } from '../../context/OneHubContext.jsx';
+import {
+  useOneHub,
+  DEMO_WORKSPACE_ACCOUNTS,
+  POST_AUTH_REDIRECT_KEY,
+} from '../../context/OneHubContext.jsx';
 import { getCustomerBookings } from '../../services/onehubService.js';
 import { ROLE_LABELS } from '../../data/onehubSeed.js';
 import { formatVnd } from './shared/BusinessCard.jsx';
@@ -92,6 +96,7 @@ function evaluatePasswordStrength(pw = '') {
 export default function AccountPage({ onNavigate }) {
   const {
     user,
+    categories,
     loginWithCredentials,
     loginWithGoogle,
     registerUnifiedAccount,
@@ -107,14 +112,29 @@ export default function AccountPage({ onNavigate }) {
     version,
   } = useOneHub();
 
-  const [mode, setMode] = useState('login'); // 'login' | 'register' | 'forgot'
+  const initialQuery = useMemo(() => {
+    if (typeof window === 'undefined') return { mode: 'login', role: 'customer' };
+    const params = new URLSearchParams(window.location.search);
+    const pathname = window.location.pathname || '';
+    const qMode = params.get('mode') || (pathname.includes('/register') ? 'register' : 'login');
+    const qRole = params.get('role') || 'customer';
+    return {
+      mode: ['login', 'register', 'forgot'].includes(qMode) ? qMode : 'login',
+      role: ['customer', 'collaborator', 'business_owner'].includes(qRole) ? qRole : 'customer',
+    };
+  }, []);
+
+  const [mode, setMode] = useState(initialQuery.mode); // 'login' | 'register' | 'forgot'
   const [form, setForm] = useState({
     fullName: '',
     email: '',
     phone: '',
     password: '',
     confirmPassword: '',
-    role: 'customer',
+    role: initialQuery.role,
+    businessName: '',
+    businessAddress: '',
+    businessCategoryIds: ['cat-dental-care'],
     agreeTerms: true,
     rememberMe: true,
   });
@@ -149,8 +169,27 @@ export default function AccountPage({ onNavigate }) {
         fullName: user.fullName || '',
         phone: user.phone || '',
       });
+
+      // Tự động điều hướng Doanh nghiệp vừa đăng ký bằng Google OAuth vào thẳng Dashboard tạo Landing Page
+      if (typeof window !== 'undefined' && user.role === 'business_owner') {
+        const pendingRedirect = sessionStorage.getItem(POST_AUTH_REDIRECT_KEY);
+        if (pendingRedirect === 'partner-portal') {
+          sessionStorage.removeItem(POST_AUTH_REDIRECT_KEY);
+          onNavigate('partner-portal');
+        }
+      }
     }
-  }, [user]);
+  }, [user, onNavigate]);
+
+  const toggleBusinessCategory = (catId) => {
+    setForm((prev) => {
+      const exists = prev.businessCategoryIds.includes(catId);
+      const next = exists
+        ? prev.businessCategoryIds.filter((id) => id !== catId)
+        : [...prev.businessCategoryIds, catId];
+      return { ...prev, businessCategoryIds: next.length ? next : prev.businessCategoryIds };
+    });
+  };
 
   const switchMode = (nextMode) => {
     setMode(nextMode);
@@ -216,6 +255,14 @@ export default function AccountPage({ onNavigate }) {
       return;
     }
 
+    if (form.role === 'business_owner' && !form.businessName.trim()) {
+      setFeedback({
+        type: 'error',
+        text: 'Vui lòng nhập Tên thương hiệu / Doanh nghiệp để khởi tạo Landing Page trên OneTouch.',
+      });
+      return;
+    }
+
     setSubmitting(true);
     const res = await registerUnifiedAccount({
       fullName: form.fullName,
@@ -223,11 +270,23 @@ export default function AccountPage({ onNavigate }) {
       phone: form.phone,
       password: form.password,
       role: form.role,
+      businessProfile:
+        form.role === 'business_owner'
+          ? {
+              name: form.businessName,
+              address: form.businessAddress,
+              categoryIds: form.businessCategoryIds,
+              phone: form.phone,
+            }
+          : null,
     });
     setSubmitting(false);
 
     if (!res.success) {
       setFeedback({ type: 'error', text: res.error });
+    } else if (form.role === 'business_owner') {
+      // Đưa thẳng Doanh nghiệp vào Dashboard để hoàn thiện & xuất bản Landing Page
+      onNavigate('partner-portal');
     } else if (res.emailConfirmationSent) {
       setFeedback({
         type: 'success',
@@ -784,7 +843,9 @@ export default function AccountPage({ onNavigate }) {
                             ? 'Đang chuyển hướng tới Google...'
                             : mode === 'login'
                               ? 'Đăng nhập bằng Google'
-                              : 'Đăng ký nhanh bằng Google'}
+                              : form.role === 'business_owner'
+                                ? 'Đăng ký Doanh nghiệp nhanh bằng Google'
+                                : 'Đăng ký nhanh bằng Google'}
                         </span>
                       </button>
 
@@ -856,6 +917,79 @@ export default function AccountPage({ onNavigate }) {
                               })}
                             </div>
                           </div>
+
+                          {/* Dedicated Business Onboarding Fields when Business role is selected */}
+                          {form.role === 'business_owner' && (
+                            <div className="rounded-2xl border border-[#FF5722]/35 bg-[#FF5722]/10 p-3.5 sm:p-4 space-y-3">
+                              <div className="flex items-start gap-2.5">
+                                <div className="size-8 rounded-xl bg-[#FF5722]/20 border border-[#FF5722]/40 flex items-center justify-center text-[#FF7849] shrink-0">
+                                  <Building2 className="size-4" aria-hidden="true" />
+                                </div>
+                                <div>
+                                  <p className="text-xs font-bold text-white">
+                                    Thông tin Doanh nghiệp · Tạo Landing Page tự động
+                                  </p>
+                                  <p className="text-[11px] text-slate-300">
+                                    Đăng ký xong hệ thống sẽ đưa thẳng vào Dashboard để bạn thiết kế &amp; xuất bản Landing Page riêng.
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="space-y-1.5">
+                                <label className="block text-xs font-semibold text-slate-200">
+                                  Tên thương hiệu / Doanh nghiệp <span className="text-[#FF5722]">*</span>
+                                </label>
+                                <input
+                                  type="text"
+                                  required
+                                  value={form.businessName}
+                                  onChange={(e) => setForm({ ...form, businessName: e.target.value })}
+                                  placeholder="VD: Aura Wellness Studio, Nha Khoa An Tâm..."
+                                  className="w-full h-10 rounded-xl border border-white/15 bg-black/50 px-3.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                                />
+                              </div>
+
+                              <div className="space-y-1.5">
+                                <label className="block text-xs font-semibold text-slate-200">
+                                  Địa chỉ hoạt động (tuỳ chọn)
+                                </label>
+                                <input
+                                  type="text"
+                                  value={form.businessAddress}
+                                  onChange={(e) => setForm({ ...form, businessAddress: e.target.value })}
+                                  placeholder="Số nhà, đường, quận/huyện, TP.HCM"
+                                  className="w-full h-10 rounded-xl border border-white/15 bg-black/50 px-3.5 text-sm text-white placeholder:text-slate-500 outline-none focus:border-[#FF5722]"
+                                />
+                              </div>
+
+                              {categories.length > 0 && (
+                                <div className="space-y-1.5">
+                                  <label className="block text-xs font-semibold text-slate-200">
+                                    Lĩnh vực hoạt động
+                                  </label>
+                                  <div className="flex flex-wrap gap-1.5">
+                                    {categories.map((cat) => {
+                                      const selected = form.businessCategoryIds.includes(cat.id);
+                                      return (
+                                        <button
+                                          key={cat.id}
+                                          type="button"
+                                          onClick={() => toggleBusinessCategory(cat.id)}
+                                          className={`h-7 rounded-full px-2.5 text-[11px] font-medium border transition-colors ${
+                                            selected
+                                              ? 'border-[#FF5722] bg-white text-slate-950 font-semibold'
+                                              : 'border-white/15 bg-black/40 text-slate-300 hover:bg-white/10'
+                                          }`}
+                                        >
+                                          {cat.name}
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
 
                           {/* Full Name & Phone */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1072,7 +1206,9 @@ export default function AccountPage({ onNavigate }) {
                             ? 'Đang xử lý...'
                             : mode === 'login'
                               ? 'Đăng nhập Toàn Mỹ Group'
-                              : 'Tạo tài khoản mới'}
+                              : form.role === 'business_owner'
+                                ? 'Đăng ký Doanh nghiệp & Vào Dashboard'
+                                : 'Tạo tài khoản mới'}
                         </span>
                       </button>
                     </form>

@@ -689,7 +689,7 @@ export function getTenantWorkspaceData(user, businessId) {
 
 export async function addBusinessService(user, businessId, serviceInput) {
   assertTenantAccess(user, businessId, ['business_owner', 'business_manager']);
-  if (!serviceInput?.name?.trim()) throw new Error('Tên dịch vụ không được để trống.');
+  if (!serviceInput?.name?.trim()) throw new Error('Tên sản phẩm / gói dịch vụ không được để trống.');
 
   const state = loadEcosystemState();
   const biz = state.businesses.find((b) => b.id === businessId);
@@ -701,8 +701,9 @@ export async function addBusinessService(user, businessId, serviceInput) {
     name: serviceInput.name.trim(),
     description: (serviceInput.description || '').trim(),
     defaultPrice: Math.max(0, Number(serviceInput.defaultPrice || 0)),
-    priceUnit: (serviceInput.priceUnit || 'lần').trim(),
-    durationMinutes: Number(serviceInput.durationMinutes || 45),
+    priceUnit: (serviceInput.priceUnit || 'gói').trim(),
+    durationMinutes: Math.max(15, Number(serviceInput.durationMinutes || 45)),
+    imageUrl: (serviceInput.imageUrl || '').trim() || biz?.coverImageUrl || '',
     active: true,
   };
 
@@ -715,6 +716,110 @@ export async function addBusinessService(user, businessId, serviceInput) {
     actor: user.id,
   });
   return newService;
+}
+
+export async function updateBusinessProfile(user, businessId, profileInput) {
+  assertTenantAccess(user, businessId, ['business_owner', 'business_manager']);
+  const state = loadEcosystemState();
+  const biz = state.businesses.find((b) => b.id === businessId);
+  if (!biz) throw new Error('Không tìm thấy hồ sơ doanh nghiệp.');
+
+  if (profileInput.name !== undefined) {
+    const cleanName = String(profileInput.name || '').trim();
+    if (!cleanName) throw new Error('Tên doanh nghiệp không được để trống.');
+    biz.name = cleanName;
+  }
+  if (profileInput.tagline !== undefined) biz.tagline = String(profileInput.tagline || '').trim();
+  if (profileInput.description !== undefined) biz.description = String(profileInput.description || '').trim();
+  if (profileInput.phone !== undefined) biz.phone = String(profileInput.phone || '').trim();
+  if (profileInput.email !== undefined) biz.email = String(profileInput.email || '').trim();
+  if (profileInput.address !== undefined) biz.address = String(profileInput.address || '').trim();
+  if (profileInput.district !== undefined) biz.district = String(profileInput.district || '').trim();
+  if (profileInput.city !== undefined) biz.city = String(profileInput.city || '').trim();
+  if (profileInput.websiteUrl !== undefined) biz.websiteUrl = String(profileInput.websiteUrl || '').trim();
+  if (profileInput.coverImageUrl !== undefined && String(profileInput.coverImageUrl).trim()) {
+    biz.coverImageUrl = String(profileInput.coverImageUrl).trim();
+  }
+  if (Array.isArray(profileInput.categoryIds) && profileInput.categoryIds.length > 0) {
+    biz.categoryIds = [...new Set(profileInput.categoryIds)];
+  }
+
+  // Optional landing page highlights & opening hours stored cleanly on business metadata & main location
+  biz.metadata = biz.metadata || {};
+  if (profileInput.highlights !== undefined) {
+    biz.metadata.highlights = Array.isArray(profileInput.highlights)
+      ? profileInput.highlights.map((h) => String(h).trim()).filter(Boolean)
+      : String(profileInput.highlights || '')
+          .split('\n')
+          .map((h) => h.trim())
+          .filter(Boolean);
+  }
+  if (profileInput.openingHours !== undefined) {
+    const cleanHours = String(profileInput.openingHours || '').trim();
+    biz.metadata.openingHours = cleanHours;
+    const mainLoc = state.locations.find((l) => l.businessId === businessId && l.isMain) ||
+      state.locations.find((l) => l.businessId === businessId);
+    if (mainLoc) {
+      if (cleanHours) mainLoc.openingHours = cleanHours;
+      if (profileInput.address !== undefined && biz.address) mainLoc.address = biz.address;
+      if (profileInput.phone !== undefined && biz.phone) mainLoc.phone = biz.phone;
+    }
+  }
+
+  saveEcosystemState(state);
+  await recordAuditLog({
+    action: 'BUSINESS_PROFILE_UPDATED',
+    entity: 'businesses',
+    payload: { businessId, name: biz.name },
+    actor: user.id,
+  });
+
+  return enrichBusiness(biz, state);
+}
+
+export async function updateBusinessService(user, businessId, serviceId, serviceInput) {
+  assertTenantAccess(user, businessId, ['business_owner', 'business_manager']);
+  const state = loadEcosystemState();
+  const srv = state.services.find((s) => s.id === serviceId && s.businessId === businessId);
+  if (!srv) throw new Error('Không tìm thấy sản phẩm / gói dịch vụ.');
+
+  if (serviceInput.name !== undefined) {
+    const cleanName = String(serviceInput.name || '').trim();
+    if (!cleanName) throw new Error('Tên sản phẩm / gói dịch vụ không được để trống.');
+    srv.name = cleanName;
+  }
+  if (serviceInput.description !== undefined) srv.description = String(serviceInput.description || '').trim();
+  if (serviceInput.defaultPrice !== undefined) srv.defaultPrice = Math.max(0, Number(serviceInput.defaultPrice || 0));
+  if (serviceInput.priceUnit !== undefined) srv.priceUnit = String(serviceInput.priceUnit || 'gói').trim();
+  if (serviceInput.durationMinutes !== undefined) srv.durationMinutes = Math.max(15, Number(serviceInput.durationMinutes || 45));
+  if (serviceInput.imageUrl !== undefined) srv.imageUrl = String(serviceInput.imageUrl || '').trim();
+  if (serviceInput.active !== undefined) srv.active = Boolean(serviceInput.active);
+
+  saveEcosystemState(state);
+  await recordAuditLog({
+    action: 'SERVICE_UPDATED',
+    entity: 'services',
+    payload: { businessId, serviceId: srv.id, name: srv.name, price: srv.defaultPrice },
+    actor: user.id,
+  });
+  return srv;
+}
+
+export async function deleteBusinessService(user, businessId, serviceId) {
+  assertTenantAccess(user, businessId, ['business_owner', 'business_manager']);
+  const state = loadEcosystemState();
+  const srv = state.services.find((s) => s.id === serviceId && s.businessId === businessId);
+  if (!srv) throw new Error('Không tìm thấy sản phẩm / gói dịch vụ cần xóa.');
+
+  state.services = state.services.filter((s) => !(s.id === serviceId && s.businessId === businessId));
+  saveEcosystemState(state);
+  await recordAuditLog({
+    action: 'SERVICE_DELETED',
+    entity: 'services',
+    payload: { businessId, serviceId, name: srv.name },
+    actor: user.id,
+  });
+  return true;
 }
 
 export async function addBusinessLocation(user, businessId, locInput) {

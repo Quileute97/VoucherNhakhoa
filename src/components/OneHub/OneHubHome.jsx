@@ -175,10 +175,10 @@ export default function OneHubHome({ onNavigate }) {
 
                 <button
                   type="button"
-                  onClick={() => onNavigate('explore')}
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 backdrop-blur-md px-6 py-3 text-sm font-semibold text-white whitespace-nowrap outline-none hover:bg-white/20 transition-colors"
+                  onClick={() => onNavigate('partner-portal')}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-teal-500/35 bg-teal-500/15 backdrop-blur-md px-6 py-3 text-sm font-semibold text-teal-200 whitespace-nowrap outline-none hover:bg-teal-500/25 transition-colors"
                 >
-                  <span>Khám phá dịch vụ</span>
+                  <span>Cổng Doanh nghiệp</span>
                 </button>
               </div>
 

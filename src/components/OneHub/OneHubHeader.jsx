@@ -130,6 +130,17 @@ export default function OneHubHeader({
 
             <button
               type="button"
+              onClick={() => go('partner-portal')}
+              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${currentRoute === 'partner-portal'
+                ? 'bg-white text-slate-950 shadow-sm'
+                : 'text-teal-300 hover:text-white hover:bg-white/10'
+                }`}
+            >
+              Doanh nghiệp
+            </button>
+
+            <button
+              type="button"
               onClick={() => go('blog')}
               className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${currentRoute === 'blog' || currentRoute === 'blog-post'
                 ? 'bg-white text-slate-950 shadow-sm'
@@ -370,6 +381,17 @@ export default function OneHubHeader({
                 }`}
             >
               Khám phá tất cả dịch vụ
+            </button>
+            <button
+              type="button"
+              tabIndex={mobileOpen ? 0 : -1}
+              onClick={() => go('partner-portal')}
+              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-semibold text-left transition-colors ${currentRoute === 'partner-portal'
+                ? 'bg-white text-slate-950'
+                : 'text-teal-300 hover:bg-white/10 hover:text-white'
+                }`}
+            >
+              Dashboard Doanh nghiệp
             </button>
             <button
               type="button"

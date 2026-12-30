@@ -8,7 +8,10 @@ import {
   registerBusiness,
   canUserAccessBusiness,
   getTenantWorkspaceData,
+  updateBusinessProfile,
   addBusinessService,
+  updateBusinessService,
+  deleteBusinessService,
   upsertCommissionRule,
   calculateCommissionAmount,
   registerOrGetCollaborator,
@@ -281,6 +284,38 @@ async function runOneHubSuite() {
   assert.equal(bkOptionalService.booking.serviceId, null, 'Empty serviceId must remain null when omitted');
   assert.match(bkOptionalService.booking.serviceName, /Chưa chọn gói/);
   console.log('   ✅ Passed: New Hair Salon & optional-service multi-partner booking verified.\n');
+
+  // 10. Business Self-Service Dashboard: Edit Intro, Products & Package Pricing + Tenant Isolation
+  console.log('10. Testing Business Self-Service Dashboard (Intro, Products & Package Pricing)...');
+  const updatedAlpha = await updateBusinessProfile(ownerAlpha, alphaBiz.id, {
+    tagline: 'Phòng thu chuẩn OneTouch Quận 1',
+    description: 'Giới thiệu doanh nghiệp tự cập nhật trực tiếp từ Dashboard riêng.',
+    highlights: 'Thiết bị chuẩn phòng thu\nBảng giá gói công khai\nĐặt lịch QR 30 giây',
+  });
+  assert.equal(updatedAlpha.tagline, 'Phòng thu chuẩn OneTouch Quận 1');
+  assert.equal(updatedAlpha.metadata.highlights.length, 3);
+
+  // Cross-tenant edit must be rejected
+  await assert.rejects(
+    () => updateBusinessProfile(ownerBeta, alphaBiz.id, { tagline: 'Hacked' }),
+    (err) => err.code === 'TENANT_ISOLATION_VIOLATION'
+  );
+
+  // Owner updates product/package price and deletes a temporary package
+  const tempPkg = await addBusinessService(ownerAlpha, alphaBiz.id, {
+    name: 'Gói Thu Âm Demo',
+    defaultPrice: 900000,
+    priceUnit: 'gói',
+  });
+  const editedPkg = await updateBusinessService(ownerAlpha, alphaBiz.id, tempPkg.id, {
+    defaultPrice: 1200000,
+    description: 'Đã cập nhật giá gói từ Dashboard',
+  });
+  assert.equal(editedPkg.defaultPrice, 1200000);
+  await deleteBusinessService(ownerAlpha, alphaBiz.id, tempPkg.id);
+  const alphaAfterDelete = getBusinessBySlugOrId(alphaBiz.id);
+  assert.ok(!alphaAfterDelete.services.some((s) => s.id === tempPkg.id));
+  console.log('   ✅ Passed: Business Dashboard intro, product/package pricing CRUD & tenant isolation verified.\n');
 
   console.log('=== ALL TOÀN MỸ GROUP PHASE 10 UNIT & INTEGRATION TESTS PASSED 100% ===\n');
 }

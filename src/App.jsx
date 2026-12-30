@@ -226,7 +226,10 @@ function OneHubRouterShell() {
       } else if (resolvedRoute === 'reception') {
         path = '/le-tan';
       } else if (resolvedRoute === 'account') {
-        path = '/tai-khoan';
+        const acctQs = new URLSearchParams();
+        if (options.mode) acctQs.set('mode', options.mode);
+        if (options.role) acctQs.set('role', options.role);
+        path = acctQs.toString() ? `/tai-khoan?${acctQs.toString()}` : '/tai-khoan';
       } else if (resolvedRoute === 'blog-post') {
         path = nextSlug ? `/blog/${nextSlug}` : '/blog';
       } else if (resolvedRoute === 'blog') {

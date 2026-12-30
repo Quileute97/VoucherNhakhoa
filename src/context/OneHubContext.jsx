@@ -6,12 +6,15 @@ import {
   syncLiveSupabaseData,
   recordAuditLog,
   registerOrGetCollaborator,
+  registerBusiness,
 } from '../services/onehubService.js';
 import { getAuthRedirectOrigin } from '../config/siteConfig.js';
 
 const AUTH_STORAGE_KEY = 'onehub_active_user_v1';
 const REF_STORAGE_KEY = 'onehub_active_ref_code';
 const PENDING_OAUTH_ROLE_KEY = 'tmg_pending_oauth_role_v1';
+export const POST_AUTH_REDIRECT_KEY = 'tmg_post_auth_redirect_v1';
+export const JUST_REGISTERED_BIZ_KEY = 'tmg_just_registered_biz_v1';
 const VOUCHER_STORAGE_KEY = 'tmg_claimed_voucher_500k_v1';
 
 function localizeAuthError(rawMessage = '') {
@@ -65,6 +68,14 @@ export const DEMO_WORKSPACE_ACCOUNTS = [
     phone: '0938033032',
     role: 'business_owner',
     defaultBusinessId: 'biz-hh-dental',
+  },
+  {
+    id: 'usr-owner-newhair',
+    fullName: 'Chủ cơ sở New Hair Salon',
+    email: 'booking@newhairsalon.vn',
+    phone: '0398501090',
+    role: 'business_owner',
+    defaultBusinessId: 'biz-new-hair-salon',
   },
   {
     id: 'usr-owner-balancelab',
@@ -401,6 +412,11 @@ export function OneHubProvider({ children }) {
     try {
       if (typeof window !== 'undefined' && preferredRole) {
         sessionStorage.setItem(PENDING_OAUTH_ROLE_KEY, preferredRole);
+        if (preferredRole === 'business_owner') {
+          sessionStorage.setItem(POST_AUTH_REDIRECT_KEY, 'partner-portal');
+        } else {
+          sessionStorage.removeItem(POST_AUTH_REDIRECT_KEY);
+        }
       }
       const redirectTo = `${getAuthRedirectOrigin()}/tai-khoan`;
 
@@ -434,7 +450,14 @@ export function OneHubProvider({ children }) {
     }
   };
 
-  const registerUnifiedAccount = async ({ fullName, email, phone, password, role = 'customer' }) => {
+  const registerUnifiedAccount = async ({
+    fullName,
+    email,
+    phone,
+    password,
+    role = 'customer',
+    businessProfile = null,
+  }) => {
     const cleanName = (fullName || '').trim();
     const cleanEmail = (email || '').trim().toLowerCase();
     const cleanPhone = (phone || '').trim().replace(/\s+/g, '');
@@ -526,6 +549,38 @@ export function OneHubProvider({ children }) {
       referralCode,
     };
 
+    // Nếu đăng ký Doanh nghiệp kèm tên thương hiệu → khởi tạo ngay Workspace & Landing Page
+    let createdBusiness = null;
+    if (safeRole === 'business_owner' && businessProfile?.name?.trim()) {
+      try {
+        const catIds =
+          Array.isArray(businessProfile.categoryIds) && businessProfile.categoryIds.length > 0
+            ? businessProfile.categoryIds
+            : [categories[0]?.id || 'cat-dental-care'];
+        createdBusiness = await registerBusiness(newAccount, {
+          name: businessProfile.name.trim(),
+          tagline: (businessProfile.tagline || '').trim(),
+          phone: (businessProfile.phone || cleanPhone || '0900000000').trim(),
+          email: cleanEmail,
+          address: (businessProfile.address || 'TP. Hồ Chí Minh').trim(),
+          categoryIds: catIds,
+          initialServiceName: (businessProfile.initialServiceName || '').trim(),
+          initialServicePrice: Number(businessProfile.initialServicePrice || 0),
+          defaultCommissionRate: 15,
+        });
+        newAccount.defaultBusinessId = createdBusiness.id;
+        if (typeof window !== 'undefined') {
+          sessionStorage.setItem(
+            JUST_REGISTERED_BIZ_KEY,
+            JSON.stringify({ id: createdBusiness.id, name: createdBusiness.name, slug: createdBusiness.slug })
+          );
+        }
+        refreshEcosystem();
+      } catch (bizErr) {
+        console.warn('Auto business init skipped:', bizErr);
+      }
+    }
+
     const filtered = localAccounts.filter((a) => a.email.toLowerCase() !== cleanEmail);
     filtered.push({ ...newAccount, password });
     localStorage.setItem('onehub_registered_accounts_v1', JSON.stringify(filtered));
@@ -535,13 +590,18 @@ export function OneHubProvider({ children }) {
     await recordAuditLog({
       action: 'USER_REGISTERED',
       entity: 'customer_profiles',
-      payload: { email: cleanEmail, role: safeRole },
+      payload: {
+        email: cleanEmail,
+        role: safeRole,
+        createdBusinessId: createdBusiness?.id || null,
+      },
       actor: userId,
     });
 
     return {
       success: true,
       user: newAccount,
+      createdBusiness,
       emailConfirmationSent,
     };
   };
