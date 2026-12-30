@@ -71,7 +71,7 @@ export default function OneHubHeader({
             </div>
           </a>
 
-          {/* Single Unified Navigation (Trang chủ + 5 Chuyên mục + Khám phá) */}
+          {/* Single Unified Navigation (Trang chủ + Brand + Đặt lịch + Blog) */}
           <nav
             aria-label="Điều hướng Toàn Mỹ Group"
             className="hidden lg:flex items-center gap-1 glass-pill rounded-full p-1 overflow-x-auto scrollbar-clean"
@@ -87,24 +87,16 @@ export default function OneHubHeader({
               Trang chủ
             </button>
 
-            {categories.map((cat) => {
-              const isCatActive =
-                (currentRoute === 'dental-vertical' && cat.slug === 'dental-care') ||
-                (currentRoute === 'category-vertical' && activeCategorySlug === cat.slug);
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => go('category-vertical', { category: cat.slug })}
-                  className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${isCatActive
-                    ? 'bg-white text-slate-950 shadow-sm'
-                    : 'text-white/75 hover:text-white hover:bg-white/10'
-                    }`}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
+            <button
+              type="button"
+              onClick={() => go('explore')}
+              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${currentRoute === 'explore' || currentRoute === 'business-profile' || currentRoute === 'dental-vertical' || currentRoute === 'category-vertical'
+                ? 'bg-white text-slate-950 shadow-sm'
+                : 'text-white/75 hover:text-white hover:bg-white/10'
+                }`}
+            >
+              Brand
+            </button>
 
             <button
               type="button"
@@ -115,17 +107,6 @@ export default function OneHubHeader({
                 }`}
             >
               Đặt lịch
-            </button>
-
-            <button
-              type="button"
-              onClick={() => go('explore')}
-              className={`h-8 px-3 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 outline-none transition-all ${currentRoute === 'explore'
-                ? 'bg-white text-slate-950 shadow-sm'
-                : 'text-white/75 hover:text-white hover:bg-white/10'
-                }`}
-            >
-              Khám phá
             </button>
 
             <button
@@ -371,30 +352,18 @@ export default function OneHubHeader({
               Trang chủ Toàn Mỹ Group
             </button>
 
-            <p className="px-3.5 pt-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Chuyên mục dịch vụ
-            </p>
-            {categories.map((cat) => {
-              const isCatActive =
-                (currentRoute === 'dental-vertical' && cat.slug === 'dental-care') ||
-                (currentRoute === 'category-vertical' && activeCategorySlug === cat.slug);
-              return (
-                <button
-                  key={cat.id}
-                  type="button"
-                  tabIndex={mobileOpen ? 0 : -1}
-                  onClick={() => go('category-vertical', { category: cat.slug })}
-                  className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${isCatActive
-                    ? 'bg-white text-slate-950 font-semibold'
-                    : 'text-slate-200 hover:bg-white/10 hover:text-white'
-                    }`}
-                >
-                  {cat.name}
-                </button>
-              );
-            })}
+            <button
+              type="button"
+              tabIndex={mobileOpen ? 0 : -1}
+              onClick={() => go('explore')}
+              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-semibold text-left transition-colors ${currentRoute === 'explore' || currentRoute === 'business-profile'
+                ? 'bg-white text-slate-950'
+                : 'text-slate-200 hover:bg-white/10 hover:text-white'
+                }`}
+            >
+              Brand
+            </button>
 
-            <hr className="my-2 border-white/10" />
             <button
               type="button"
               tabIndex={mobileOpen ? 0 : -1}
@@ -405,17 +374,6 @@ export default function OneHubHeader({
                 }`}
             >
               Đặt lịch đa đối tác
-            </button>
-            <button
-              type="button"
-              tabIndex={mobileOpen ? 0 : -1}
-              onClick={() => go('explore')}
-              className={`flex h-11 w-full items-center rounded-xl px-3.5 text-sm font-medium text-left transition-colors ${currentRoute === 'explore'
-                ? 'bg-white text-slate-950 font-semibold'
-                : 'text-slate-200 hover:bg-white/10 hover:text-white'
-                }`}
-            >
-              Khám phá tất cả dịch vụ
             </button>
             <button
               type="button"

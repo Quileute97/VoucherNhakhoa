@@ -62,8 +62,8 @@ const PARTNER_PILLARS = [
 ];
 
 export default function OneHubHome({ onNavigate }) {
-  const { categories, businesses, activeVoucher, claimVoucher500k } = useOneHub();
-  const featuredBusinesses = businesses.filter((b) => b.isFeatured).slice(0, 6);
+  const { businesses } = useOneHub();
+  const featuredBusinesses = businesses.slice(0, 9);
 
   return (
     <div className="text-slate-100">
@@ -172,13 +172,13 @@ export default function OneHubHome({ onNavigate }) {
               <div className="mt-10 pt-6 border-t border-white/10 grid grid-cols-3 gap-6 w-full max-w-lg">
                 <div>
                   <span className="block text-2xl font-bold text-white tabular-nums font-mono">
-                    {categories.length}
+                    {businesses.length}+
                   </span>
-                  <span className="mt-0.5 block text-xs text-slate-400">Chuyên ngành</span>
+                  <span className="mt-0.5 block text-xs text-slate-400">Brand</span>
                 </div>
                 <div>
                   <span className="block text-2xl font-bold text-white tabular-nums font-mono">
-                    {businesses.length}+
+                    100%
                   </span>
                   <span className="mt-0.5 block text-xs text-slate-400">Đối tác xác thực</span>
                 </div>
@@ -199,62 +199,29 @@ export default function OneHubHome({ onNavigate }) {
         </div>
       </section>
 
-      {/* C. SERVICE CATEGORIES (5 Configurable Verticals) */}
-      <section className="py-16 sm:py-20 border-b border-white/10">
+      {/* D. FEATURED BRANDS */}
+      <section className="py-16 sm:py-20 border-b border-white/10 bg-black/20">
         <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-teal-400">
-                Hệ sinh thái đa ngành · OneTouch
+              <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                Brand · OneTouch
               </p>
               <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white text-balance">
-                Khám phá {categories.length} chuyên trang dịch vụ trên OneTouch
+                Thương hiệu (Brand) nổi bật trên OneTouch
               </h2>
               <p className="mt-2 text-sm sm:text-base text-slate-400 text-pretty">
-                Bấm vào bất kỳ ngành nào để mở chuyên trang riêng đầy đủ bảng giá, quy trình và đặt lịch trực tiếp.
+                Các Brand đã xác thực, công khai sản phẩm, bảng giá gói dịch vụ và sẵn sàng nhận lịch hẹn trực tuyến.
               </p>
             </div>
 
             <button
               type="button"
               onClick={() => onNavigate('explore')}
-              className="inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-white whitespace-nowrap outline-none hover:bg-white/15 transition-colors shrink-0"
-            >
-              <span>Xem tất cả dịch vụ</span>
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </button>
-          </div>
-
-          <CategoryGrid
-            categories={categories}
-            onSelectCategory={(cat) => onNavigate('category-vertical', { category: cat.slug })}
-          />
-        </div>
-      </section>
-
-      {/* D. FEATURED BUSINESSES */}
-      <section className="py-16 sm:py-20 border-b border-white/10 bg-black/20">
-        <div className="max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-10 2xl:px-16">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
-                Đối tác tiêu biểu
-              </p>
-              <h2 className="mt-1.5 text-2xl sm:text-3xl font-bold text-white text-balance">
-                Thương hiệu &amp; Cơ sở dịch vụ nổi bật
-              </h2>
-              <p className="mt-2 text-sm sm:text-base text-slate-400 text-pretty">
-                Các đơn vị đã xác thực pháp lý, công khai bảng giá dịch vụ và sẵn sàng nhận lịch hẹn trực tuyến.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('dental-vertical')}
               className="inline-flex min-h-10 w-fit items-center gap-2 rounded-full border border-teal-500/30 bg-teal-500/15 px-4 py-2 text-xs font-semibold text-teal-300 whitespace-nowrap outline-none hover:bg-teal-500/25 transition-colors shrink-0"
             >
-              <ShieldCheck className="size-4" aria-hidden="true" />
-              <span>Chuyên trang Nha Khoa Toàn Mỹ</span>
+              <span>Xem tất cả Brand</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
             </button>
           </div>
 

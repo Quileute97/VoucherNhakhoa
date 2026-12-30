@@ -3,7 +3,7 @@ import { useOneHub } from '../../context/OneHubContext.jsx';
 import OneHubLogo from './shared/OneHubLogo.jsx';
 
 export default function OneHubFooter({ onNavigate }) {
-  const { categories } = useOneHub();
+  const { businesses } = useOneHub();
 
   return (
     <footer className="bg-[#06090F] text-slate-300 border-t border-white/10">
@@ -30,20 +30,26 @@ export default function OneHubFooter({ onNavigate }) {
             </div>
           </div>
 
-          {/* Service Categories */}
+          {/* Brands */}
           <div className="lg:col-span-3 space-y-3">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
-              Chuyên mục dịch vụ
+              Brand
             </h3>
             <ul className="flex flex-col gap-1 text-sm text-slate-400">
-              {categories.map((cat) => (
-                <li key={cat.id}>
+              {businesses.slice(0, 8).map((biz) => (
+                <li key={biz.id}>
                   <button
                     type="button"
-                    onClick={() => onNavigate('category-vertical', { category: cat.slug })}
-                    className="flex min-h-9 w-full items-center rounded-lg px-2 -mx-2 hover:bg-white/5 hover:text-white text-left outline-none transition-colors whitespace-nowrap"
+                    onClick={() =>
+                      biz.slug === 'hh-dental'
+                        ? onNavigate('dental-vertical')
+                        : biz.slug === 'new-hair-salon'
+                          ? onNavigate('category-vertical', { category: 'new-hair-salon' })
+                          : onNavigate('business-profile', { slug: biz.slug })
+                    }
+                    className="flex min-h-9 w-full items-center rounded-lg px-2 -mx-2 hover:bg-white/5 hover:text-white text-left outline-none transition-colors whitespace-nowrap truncate"
                   >
-                    {cat.name}
+                    {biz.name}
                   </button>
                 </li>
               ))}

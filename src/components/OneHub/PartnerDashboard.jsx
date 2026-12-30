@@ -819,31 +819,6 @@ export default function PartnerDashboard({ onNavigate }) {
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <label className="block text-xs font-semibold text-slate-200">
-                        Chuyên mục hiển thị trên OneTouch
-                      </label>
-                      <div className="flex flex-wrap gap-2">
-                        {categories.map((cat) => {
-                          const active = brandForm.categoryIds.includes(cat.id);
-                          return (
-                            <button
-                              key={cat.id}
-                              type="button"
-                              onClick={() => toggleBrandCategory(cat.id)}
-                              className={`h-8 rounded-full px-3 text-xs font-medium border transition-colors ${
-                                active
-                                  ? 'border-[#FF5722] bg-white text-slate-950 font-semibold'
-                                  : 'border-white/15 bg-black/40 text-slate-300 hover:bg-white/10'
-                              }`}
-                            >
-                              {cat.name}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
                     <div className="pt-2 flex flex-wrap items-center gap-3">
                       <button
                         type="submit"
