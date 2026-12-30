@@ -62,7 +62,7 @@ const PARTNER_PILLARS = [
 ];
 
 export default function OneHubHome({ onNavigate }) {
-  const { businesses } = useOneHub();
+  const { businesses, activeVoucher, claimVoucher500k } = useOneHub();
   const featuredBusinesses = businesses.slice(0, 9);
 
   return (

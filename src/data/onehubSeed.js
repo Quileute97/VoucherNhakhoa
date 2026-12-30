@@ -643,6 +643,15 @@ export const INITIAL_BUSINESS_MEMBERS = [
     role: 'business_owner',
     status: 'active',
   },
+  {
+    id: 'mem-newhair-voduytan',
+    businessId: 'biz-new-hair-salon',
+    userId: 'usr-manager-newhair-voduytan',
+    fullName: 'Võ Duy Tân (Quản lý New Hair Salon)',
+    email: 'voduytan.2204@gmail.com',
+    role: 'business_manager',
+    status: 'active',
+  },
 ];
 
 export const INITIAL_COMMISSION_RULES = [

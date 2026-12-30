@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase.js';
 import {
   getCategories,
   getBusinesses,
+  loadEcosystemState,
   syncLiveSupabaseData,
   recordAuditLog,
   registerOrGetCollaborator,
@@ -77,6 +78,14 @@ export const DEMO_WORKSPACE_ACCOUNTS = [
     email: 'booking@newhairsalon.vn',
     phone: '0398501090',
     role: 'business_owner',
+    defaultBusinessId: 'biz-new-hair-salon',
+  },
+  {
+    id: 'usr-manager-newhair-voduytan',
+    fullName: 'Võ Duy Tân (Quản lý New Hair Salon)',
+    email: 'voduytan.2204@gmail.com',
+    phone: '0398501090',
+    role: 'business_manager',
     defaultBusinessId: 'biz-new-hair-salon',
   },
   {
@@ -297,6 +306,28 @@ export function OneHubProvider({ children }) {
       }
     }
 
+    // Tự động ánh xạ quyền Quản lý / Chủ Thương hiệu nếu email đã được phân quyền trong businessMembers
+    let defaultBusinessId;
+    const cleanSupaEmail = String(supaUser.email || '').trim().toLowerCase();
+    if (cleanSupaEmail && !['super_admin', 'platform_admin'].includes(resolvedRole)) {
+      try {
+        const eco = loadEcosystemState();
+        const assignedMember = (eco.businessMembers || []).find(
+          (m) =>
+            m.status === 'active' &&
+            m.email &&
+            String(m.email).trim().toLowerCase() === cleanSupaEmail &&
+            ['business_owner', 'business_manager'].includes(m.role)
+        );
+        if (assignedMember) {
+          resolvedRole = assignedMember.role;
+          defaultBusinessId = assignedMember.businessId;
+        }
+      } catch {
+        // Ignore
+      }
+    }
+
     const provider =
       appMeta.provider ||
       (Array.isArray(appMeta.providers) && appMeta.providers.includes('google') ? 'google' : 'email');
@@ -310,6 +341,7 @@ export function OneHubProvider({ children }) {
       authProvider: provider,
       role: resolvedRole,
       referralCode,
+      defaultBusinessId,
       dataConsent,
       isSupabaseSession: true,
     };
@@ -416,6 +448,22 @@ export function OneHubProvider({ children }) {
 
     if (matched) {
       const { password: _pw, ...safeUser } = matched;
+      try {
+        const eco = loadEcosystemState();
+        const assignedMember = (eco.businessMembers || []).find(
+          (m) =>
+            m.status === 'active' &&
+            m.email &&
+            String(m.email).trim().toLowerCase() === cleanEmail &&
+            ['business_owner', 'business_manager'].includes(m.role)
+        );
+        if (assignedMember && !['super_admin', 'platform_admin'].includes(safeUser.role)) {
+          safeUser.role = assignedMember.role;
+          safeUser.defaultBusinessId = assignedMember.businessId;
+        }
+      } catch {
+        // Ignore
+      }
       setUser(safeUser);
       localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(safeUser));
       await recordAuditLog({
