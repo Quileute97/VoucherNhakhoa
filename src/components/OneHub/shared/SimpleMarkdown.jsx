@@ -1,4 +1,5 @@
 import React from 'react';
+import { normalizeEmbedImageUrl, handleEmbedImageError } from '../../../utils/imageUrl.js';
 
 function renderInline(text) {
   if (!text) return null;
@@ -130,9 +131,11 @@ export default function SimpleMarkdown({ content = '' }) {
       blocks.push(
         <figure key={`img-${idx}`} className="my-4 space-y-1.5">
           <img
-            src={imgMatch[2]}
+            src={normalizeEmbedImageUrl(imgMatch[2])}
             alt={imgMatch[1] || 'Toàn Mỹ Group Blog'}
+            referrerPolicy="no-referrer"
             className="w-full rounded-2xl border border-white/10 object-cover max-h-[420px]"
+            onError={(e) => handleEmbedImageError(e, imgMatch[2], '/hhdental/tech-ct-cone-beam.webp')}
           />
           {imgMatch[1] && (
             <figcaption className="text-xs text-slate-400 text-center">{imgMatch[1]}</figcaption>

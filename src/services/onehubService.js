@@ -82,7 +82,7 @@ Chụp phim **CT Cone Beam 3D** giúp bác sĩ quan sát chính xác mật độ
 1. Truy cập chuyên trang **Dental Care** trên Toàn Mỹ Group.
 2. Chọn khung giờ phù hợp từ 08:30 – 19:30 (Thứ 2 – Thứ 7).
 3. Nhận mã xác nhận ưu tiên tiếp đón đồng bộ trực tiếp tới Quầy Lễ Tân Nha Khoa Toàn Mỹ CRM.`,
-    coverImageUrl: '/hhdental/hero-implant.webp',
+    coverImageUrl: '/hhdental/tech-ct-cone-beam.webp',
     categorySlug: 'dental-care',
     tags: ['Nha khoa Quận 10', 'CT Cone Beam 3D', 'Khám răng miễn phí'],
     focusKeyword: 'chụp phim CT 3D',
@@ -177,10 +177,11 @@ export function loadEcosystemState() {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const migratedRaw = raw
+          .replace(/\/Nha Khoa Toàn Mỹ\//g, '/hhdental/')
           .replace(/ONE HUB/g, 'Toàn Mỹ Group')
           .replace(/@onehub\.vn/gi, '@toanmygroup.vn')
-          .replace(/Nha\s*Khoa\s*HH\s*Dental/gi, 'Nha Khoa Toàn Mỹ')
-          .replace(/HH\s*Dental/gi, 'Nha Khoa Toàn Mỹ')
+          .replace(/Nha\s+Khoa\s+HH\s+Dental/gi, 'Nha Khoa Toàn Mỹ')
+          .replace(/\bHH\s+Dental\b/gi, 'Nha Khoa Toàn Mỹ')
           .replace(/hhdental\.vn/gi, 'onetouch-toanmygroup.cloud')
           .replace(/https:\/\/(onehub|toanmygroup)\.vn/gi, 'https://onetouch-toanmygroup.cloud')
           .replace(/https:\/\/hh-dental-crm\.drminhdat-work\.workers\.dev\/?/gi, 'https://crm-toanmygroup.cloud/');

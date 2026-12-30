@@ -4,6 +4,7 @@ import { useOneHub } from '../../context/OneHubContext.jsx';
 import { getBlogPosts, getBlogPostBySlug } from '../../services/onehubService.js';
 import SimpleMarkdown from './shared/SimpleMarkdown.jsx';
 import { SITE_ORIGIN } from '../../config/siteConfig.js';
+import { normalizeEmbedImageUrl, handleEmbedImageError } from '../../utils/imageUrl.js';
 
 export default function BlogPage({ postSlug = '', onNavigate }) {
   const { categories, version } = useOneHub();
@@ -113,9 +114,11 @@ export default function BlogPage({ postSlug = '', onNavigate }) {
           {activePost.coverImageUrl && (
             <div className="aspect-[21/10] w-full overflow-hidden rounded-3xl border border-white/10 bg-slate-900">
               <img
-                src={activePost.coverImageUrl}
+                src={normalizeEmbedImageUrl(activePost.coverImageUrl)}
                 alt={activePost.title}
+                referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
+                onError={(e) => handleEmbedImageError(e, activePost.coverImageUrl, '/hhdental/tech-ct-cone-beam.webp')}
               />
             </div>
           )}
@@ -221,9 +224,11 @@ export default function BlogPage({ postSlug = '', onNavigate }) {
                   <div>
                     <div className="aspect-[16/10] w-full bg-slate-900 overflow-hidden">
                       <img
-                        src={post.coverImageUrl}
+                        src={normalizeEmbedImageUrl(post.coverImageUrl) || '/hhdental/tech-ct-cone-beam.webp'}
                         alt={post.title}
+                        referrerPolicy="no-referrer"
                         className="w-full h-full object-cover"
+                        onError={(e) => handleEmbedImageError(e, post.coverImageUrl, '/hhdental/tech-ct-cone-beam.webp')}
                       />
                     </div>
                     <div className="p-5 space-y-2.5">
